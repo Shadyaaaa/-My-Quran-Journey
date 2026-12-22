@@ -40,7 +40,7 @@ export default function lesson(root, app, { id }) {
     return mic.end;
   }
   function trace(c) {
-    c.g.tell(`هيّا نكتب حرف ${l.name} بالإصبع، من النقطة الخضراء.`);
+    c.g.tell(`هيّا نكتب حرف ${l.name} بالإصبع، من النقطة الخضراء.`, ['هيّا نكتب', `حرف ${l.name}`, 'بالإصبع، من النقطة الخضراء.']);
     const t = tracer(l, { onStroke: n => { effect('good'); if (n < l.strokes.length) c.g.tell(l.strokes[n].dot ? 'رائع! والآن النقطة.' : 'رائع! والآن هذا الجزء.'); },
       onDone: () => { effect('win'); c.g.tell(wrote(c.name), undefined, 'cheer'); c.ready(); } });
     c.stage.append(h('div', { class: 'trace' }, t.el, button('round again', 'هيّا نكتبه من جديد', icon.repeat, () => t.reset())));
@@ -69,7 +69,7 @@ export default function lesson(root, app, { id }) {
     }
     const note = h('p', { class: 'note', hidden: true }, 'التلاوة غير متوفرة على هذا الجهاز الآن.');
     c.stage.append(h('div', { class: 'ayah' }, page, h('p', { class: 'from' }, `سورة ${s.name}`), button('listen', 'لنستمع إلى الآية', icon.sound, play), note));
-    c.g.tell(`انظر يا ${c.name}! حرف ${l.name} في القرآن الكريم. هيّا نستمع.`, `انظر يا ${c.name}! حرف ${l.name} في القرآن الكريم`).then(r => { if (here() && r !== 'stopped') play(); });
+    c.g.tell(`انظر يا ${c.name}! حرف ${l.name} في القرآن الكريم. هيّا نستمع.`, [`انظر يا ${c.name}!`, `حرف ${l.name}`, 'في القرآن الكريم. هيّا نستمع.']).then(r => { if (here() && r !== 'stopped') play(); });
     const t = setTimeout(() => here() && c.ready(), 9000);
     return () => clearTimeout(t);
   }

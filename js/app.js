@@ -1,5 +1,5 @@
 import * as P from './progress.js';
-import { configure, stopReciting } from './audio.js';
+import { configure, setChildName, stopReciting } from './audio.js';
 import { startHelper } from './helper.js';
 import * as accounts from './accounts.js';
 import map from './screens/map.js';
@@ -30,7 +30,7 @@ startHelper(root);
 let state = P.empty(), saved = true;
 try { state = P.parse(localStorage.getItem(P.KEY)); } catch { saved = false; }
 
-const dress = () => { configure(state.settings); document.documentElement.dataset.look = state.settings.look; const c = P.child(state); setLanguage(state.settings.lang, c?.gender === 'girl'); setCompanion(c?.gender); };
+const dress = () => { configure(state.settings); document.documentElement.dataset.look = state.settings.look; const c = P.child(state); setLanguage(state.settings.lang, c?.gender === 'girl'); setCompanion(c?.gender); setChildName(c?.name); };
 export const app = {
   get state() { return state; },
   get child() { return P.child(state); },

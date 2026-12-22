@@ -34,7 +34,7 @@ export default function parents(root, app) {
   }
   function voicePick() { // only where the page offers natural voices
     const row = h('div', { class: 'row', hidden: true }, h('span', { class: 'lab', id: 'v-l' }, 'اختيار الصوت'));
-    naturalVoice.then(ok => { if (!ok) return; row.hidden = false; const b = VOICES.map((v, i) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(app.state.settings.speaker === v), onclick: e => { app.set({ ...app.state, settings: { ...app.state.settings, speaker: v } }); b.forEach(x => x.setAttribute('aria-pressed', String(x === e.currentTarget))); say([`أحسنت يا ${app.child.name}! إجابة صحيحة.`]); } }, `صوت ${arabicDigits(i + 1)}`)); row.append(h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'v-l' }, b)); });
+    naturalVoice.then(ok => { if (!ok) return; row.hidden = false; const all = ['auto', ...VOICES], b = all.map((v, i) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(app.state.settings.speaker === v), onclick: e => { app.set({ ...app.state, settings: { ...app.state.settings, speaker: v } }); b.forEach(x => x.setAttribute('aria-pressed', String(x === e.currentTarget))); say([`أحسنت يا ${app.child.name}! إجابة صحيحة.`]); } }, i ? `صوت ${arabicDigits(i)}` : 'زيد وليلى')); row.append(h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'v-l' }, b)); });
     return row;
   }
   function accountBox() {

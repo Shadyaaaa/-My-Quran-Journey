@@ -1,5 +1,5 @@
 // Keeps the whole app on the device after the first visit. Raise VERSION with every release.
-const VERSION = 'journey-9';
+const VERSION = 'journey-10';
 const FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -96,10 +96,15 @@ const FILES = [
   './assets/pics/wrapped_gift.webp',
   './assets/pics/yoyo.webp',
   './assets/pics/zebra.webp',
+  './assets/voice/boy-core.mp3',
+  './assets/voice/girl-core.mp3',
+  './assets/voice/girl-lessons.mp3',
   './css/app.css',
   './js/accounts.js',
   './js/app.js',
   './js/audio.js',
+  './js/clips-key.js',
+  './js/clips.js',
   './js/content.js',
   './js/family.js',
   './js/friends.js',

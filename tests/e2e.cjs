@@ -123,7 +123,7 @@ async function reading(browser) { // words by building, and finding ayahs, to th
   }
   await p.waitForSelector('.done'); await p.waitForTimeout(700); await noSpill(p, 'words done'); assert.equal(await p.locator('.done .on').count(), 3); if (shots) await p.screenshot({ path: `${shots}/words-done.png` }); await p.click('.done .primary');
   await world(p, 3); await stopAt(p, 'find-112').click();
-  for (let i = 0; i < 3; i++) { await p.waitForTimeout(1300);
+  for (let i = 0; i < 3; i++) { await p.waitForFunction(() => !document.querySelector('.area.right') && document.querySelector('.area')); await p.waitForTimeout(1300); // the companion finishes speaking first
     for (let k = 1; k <= 4 && !(await p.locator('.area.right').count()); k++) { await p.locator(`.area[data-ayah="${k}"]`).first().click(); await p.waitForTimeout(60); } await p.waitForTimeout(1300); }
   await p.waitForSelector('.done'); await p.click('.done .primary'); await chatThrough(p); await p.waitForSelector('.stop'); await stopAt(p, 'surah-108').click(); // by heart, and options that stay
   await p.click('.modes button >> nth=2'); await p.waitForTimeout(200); await noSpill(p, 'my recitation'); if (shots) await p.screenshot({ path: `${shots}/recite-wide.png` });
@@ -161,6 +161,13 @@ async function helping(browser) { // the hand appears after a pause, on the righ
   await at('.chest'); await p.click('.chest'); await at('.next'); await p.click('.next'); await at('.choose .listen'); if (shots) await p.screenshot({ path: `${shots}/hand-choose.png` });
   for (let i = 0; i < 2; i++) { await p.locator('.card:not([data-answer])').nth(i).click(); await p.waitForTimeout(100); } await at('.card.hint'); assert.deepEqual(p.errors, []); console.log('ok helping');
 }
+async function chosenVoices(browser) { // Zaid and Layla speak with their own recorded voices, without a missing file
+  const p = await open(browser, { width: 390, height: 844 }, { stored: kid({}, { gender: 'girl' }) }), got = new Set();
+  p.on('response', r => { if (r.url().includes('/assets/voice/')) got.add(`${r.url().split('/').pop()} ${r.ok()}`); });
+  const lengths = await p.evaluate(async () => { const { say } = await import('/js/audio.js'), out = []; for (const l of ['هذا', 'أحسنت يا سارة! إجابة صحيحة.', 'أَسَد']) { const t = performance.now(), r = await say(l); out.push([r, performance.now() - t]); } return out; });
+  for (const [r, ms] of lengths) { assert.equal(r, 'ended'); assert.ok(ms > 250 && ms < 6000, `${ms}`); }
+  assert.ok(got.has('girl-lessons.mp3 true'), [...got].join()); assert.deepEqual(p.errors, []); console.log('ok chosen voices');
+}
 async function trouble(browser) {
   const p = await open(browser, { width: 390, height: 844 }, { audio: false, stored: '{"children":[null,7],"active":3' }); await p.waitForSelector('.welcome'); assert.deepEqual(p.errors, []);
   const q = await open(browser, { width: 390, height: 844 }, { audio: false, stored: kid({ alif: 3, 'surah-1': 3 }), reducedMotion: 'reduce', permissions: [] }); await q.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; }); await q.reload();
@@ -178,7 +185,7 @@ server.listen(0, async () => {
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }); let code = 0;
   // E2E_ONLY=letters or E2E_ONLY=rest runs one half, so the two halves can run side by side.
   const only = process.env.E2E_ONLY, letterRuns = () => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => letters(browser, i));
-  const rest = () => [journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), reading(browser), extras(browser), languages(browser), helping(browser), trouble(browser), offline(browser)];
+  const rest = () => [journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), reading(browser), extras(browser), languages(browser), helping(browser), chosenVoices(browser), trouble(browser), offline(browser)];
   const all = await Promise.allSettled(only === 'letters' ? letterRuns() : only === 'rest' ? rest() : [...rest(), ...letterRuns()]);
   for (const r of all) if (r.status === 'rejected') { code = 1; console.error('FAIL', r.reason.stack.split('\n').slice(0, 9).join('\n')); }
   for (const x of problems) { code = 1; console.error('LAYOUT', x); }

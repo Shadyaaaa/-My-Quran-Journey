@@ -1,6 +1,8 @@
 // Three kinds of sound, never mixed: recitation (a real reciter), the guide's voice, small effects.
 import { recorded } from './voices.js';
-import { spoken, isGirl } from './i18n.js';
+import { spoken, isGirl, isEnglish } from './i18n.js';
+import { bare } from './clips-key.js';
+import { CLIPS } from './clips.js';
 import { TIMES } from './recitation-times.js';
 
 let settings = { voice: true, sfx: true };
@@ -64,12 +66,35 @@ function naturalSay(texts) {
     natural.speak(texts.map(text => ({ text, voice, language: langOf(text), rate: 0.9 }))).then(() => 'ended', e => e?.code === 'interrupted' || finish !== mine ? 'stopped' : 'missing').then(r => { if (finish === mine) finish = null; resolve(r); });
   });
 }
+// Zaid and Layla's own recorded lines. A parent who picks another voice in settings hears that one instead.
+let childName = '';
+export const setChildName = n => { childName = n ?? ''; if (n && clipOf('هذا')) pack(clipOf('هذا')[0]); }; // ready before the first word
+const packs = new Map(), clips = new Map();
+function clipOf(line) {
+  if (isEnglish() || (settings.speaker && settings.speaker !== 'auto')) return null;
+  return CLIPS[isGirl() ? 'girl' : 'boy'][bare(line, childName)] ?? null;
+}
+function pack(name) {
+  if (!packs.has(name)) packs.set(name, fetch(`assets/voice/${name}.mp3`).then(async r => { if (!r.ok) throw new Error('missing'); return r.blob(); }).catch(() => { packs.delete(name); return null; }));
+  return packs.get(name);
+}
+async function loadClip([name, from, to]) {
+  const key = `${name}:${from}`; if (clips.has(key)) return clips.get(key);
+  const b = await pack(name); if (!b) return null;
+  if (!clips.has(key)) clips.set(key, URL.createObjectURL(b.slice(from, to, 'audio/mpeg')));
+  return clips.get(key);
+}
 /** The companion speaks one line or several in a row. A line the family recorded is played in their voice.
  *  Letters and words only: this must never be given an ayah. */
 export async function say(items) {
   hush(); const mine = turn;
   if (!settings.voice) return 'off';
   const all = [].concat(items);
+  const files = all.map(l => recorded(l) ? null : clipOf(l));
+  if (all.every((l, i) => recorded(l) || files[i])) { // one voice from start to end
+    const urls = await Promise.all(all.map((l, i) => recorded(l) ?? loadClip(files[i]))); if (mine !== turn) return 'stopped';
+    if (urls.every(Boolean)) { let r; for (const u of urls) { r = await playUrl(u); if (mine !== turn) return 'stopped'; if (r === 'blocked') return r; } return r; }
+  }
   if (natural && !all.some(recorded)) {
     const r = await naturalSay(all.map(spoken)); if (mine !== turn) return 'stopped';
     if (r === 'ended') return r; // otherwise the device voice takes over

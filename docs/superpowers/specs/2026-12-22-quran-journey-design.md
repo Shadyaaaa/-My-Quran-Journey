@@ -48,3 +48,9 @@
 - **Microphone** (`js/mic.js`): one button everywhere, with a live level, a time limit, and a plain reason when it is blocked. Nothing is stored or sent. It does not work inside the Claude mobile app.
 - **My recitation:** the child recites an ayah, hears it, then hears the sheikh. The app does not judge recitation.
 - Nothing may cover the mushaf page (checked in the browser tests).
+
+## Sixth round: recorded voices
+- Zaid and Layla have their own voices, chosen by the owner and made with ElevenLabs (built-in voices Harry and Matilda, unedited pitch). `tools/voice-lines.mjs` lists the lines, `tools/record-voices.mjs` records missing ones, `tools/pack-voices.py` packs them.
+- Names cannot be recorded ahead, so a recorded line leaves the name out. An utterance is spoken in one voice from start to end; if any part is not recorded, the page's natural voice or the device voice says all of it.
+- Still to record: the letters for Zaid, a few letters for Layla, the reading and English lines (about 2,980 characters).
+- **Licence:** ElevenLabs' free plan is for non-commercial use with credit to elevenlabs.io. A paid plan is needed, and the lines recorded again under it, before the app is sold.
