@@ -99,3 +99,6 @@ export function confetti(host) {
       { duration: 1800 + Math.random() * 1200, delay: Math.random() * 300, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'both' }).onfinish = () => c.remove();
   }
 }
+
+// The letter or word being spoken lights up exactly while it is heard.
+document.addEventListener?.('line', e => document.querySelectorAll('[data-says]').forEach(x => x.classList.toggle('said', !!e.detail && x.dataset.says.split('|').includes(e.detail))));

@@ -99,7 +99,7 @@ export const ENGLISH = [
   ['D', 'Duck', 'بَطّة', 'duck', line('92 50', '92 250'), curve('M92 50 C270 50 270 250 92 250')],
   ['E', 'Elephant', 'فيل', 'elephant', line('96 50', '96 250'), line('96 50', '216 50'), line('96 150', '196 150'), line('96 250', '216 250')],
   ['F', 'Fish', 'سَمَكة', 'fish', line('96 50', '96 250'), line('96 50', '216 50'), line('96 150', '196 150')],
-  ['G', 'Giraffe', 'زَرافة', 'giraffe', curve('M226 92 C180 28 74 52 74 150 C74 262 226 272 226 162 L164 162')],
+  ['G', 'Grapes', 'عِنَب', 'grapes', curve('M226 92 C180 28 74 52 74 150 C74 262 226 272 226 162 L164 162')],
   ['H', 'Horse', 'حِصان', 'horse', line('82 50', '82 250'), line('218 50', '218 250'), line('82 150', '218 150')],
   ['I', 'Ice cream', 'مُثَلَّجات', 'ice_cream', line('150 50', '150 250')],
   ['J', 'Jeans', 'بِنطال', 'jeans', curve('M196 50 L196 190 C196 262 92 262 86 196')],
@@ -120,6 +120,10 @@ export const ENGLISH = [
   ['Y', 'Yo-yo', 'يويو', 'yoyo', line('76 50', '150 150'), line('224 50', '150 150', '150 250')],
   ['Z', 'Zebra', 'حِمار وَحشيّ', 'zebra', line('80 50', '220 50', '80 250', '220 250')],
 ].map(([char, word, ar, pic, ...strokes]) => ({ id: `en-${char.toLowerCase()}`, en: true, char, base: char, name: char, sound: char, word, ar, pic, strokes, ayah: null }));
+/** The sound each English letter makes at the start of its word, spelled the way a voice reads it. */
+const PHONICS = Object.fromEntries('A:ah B:buh C:kuh D:duh E:eh F:fuh G:guh H:huh I:eye J:juh K:kuh L:luh M:muh N:nuh O:oh P:puh Q:kwuh R:ruh S:suh T:tuh U:uh V:vuh W:wuh X:ks Y:yuh Z:zuh'.split(' ').map(x => x.split(':')));
+/** A letter as the companion reads it: its sound, twice. English says the letter's name first. */
+export const reads = l => l.en ? [l.char, PHONICS[l.char], PHONICS[l.char]] : [l.sound, l.sound];
 export const letter = id => LETTERS.find(l => l.id === id) ?? ENGLISH.find(l => l.id === id);
 /** What each picture is called in English, for the English and two-language versions. */
 export const MEANING = Object.fromEntries('lion:lion duck:duck crown:crown fox:fox camel:camel horse:horse ewe:lamb bear:bear wolf:wolf feather:feather giraffe:giraffe fish:fish sun:sun rocket:rocket frog:frog airplane:airplane envelope:envelope grapes:grapes deer:gazelle elephant:elephant crescent_moon:moon green_book:book lemon:lemon key:key honeybee:bee wrapped_gift:gift rose:rose hand:hand door:door house:house pencil:pencil banana:banana tree:tree red_apple:apple'.split(' ').map(x => x.split(':')));

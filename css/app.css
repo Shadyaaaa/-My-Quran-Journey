@@ -92,7 +92,7 @@ span.on-isle{width:116px;margin-left:-58px;top:4px}span.on-isle.live-pic{positio
 .reveal .big-letter{grid-column:1;grid-row:1}
 @keyframes jump{from{opacity:0;transform:translateY(60px) scale(.8)}}
 .word{grid-column:3;grid-row:1;text-align:center;animation:jump 520ms 120ms var(--spring) backwards}.word img{width:clamp(96px,28vmin,210px);margin:0 auto}
-.word figcaption{display:inline-block;background:var(--paper);border-radius:18px;padding:2px 20px 4px;font-weight:700;font-size:clamp(24px,5vmin,38px);margin-top:6px}
+.word .cap{color:var(--ink);display:inline-block;background:var(--paper);border-radius:18px;padding:2px 20px 4px;font-weight:700;font-size:clamp(24px,5vmin,38px);margin-top:6px}
 
 .choose{display:grid;justify-items:center;gap:clamp(14px,4vmin,34px);width:min(760px,100%)}
 .listen{background:var(--ink);color:#fff;border-radius:50%;width:84px;height:84px;padding:0;box-shadow:inset 0 -6px 0 #171133,0 4px 10px rgb(43 35 80/.25)}.listen .ico{width:44px;height:44px}
@@ -283,5 +283,7 @@ input:not([type=checkbox]){width:100%;min-height:56px;border-radius:18px;border:
 @media(max-height:480px){.modes button{font-size:14.5px!important;padding-inline:7px!important}[data-mode=recite] .circle{display:none}.reciting{gap:6px}}
 [data-mode=recite] .guide{display:none!important}.circle{margin-top:62px;height:clamp(118px,22dvh,230px)}.cue{inset:auto 0 calc(100% - 6px)}
 @media(orientation:portrait) and (max-width:760px){.circle{height:clamp(110px,21dvh,200px)}[data-mode=recite] .circle{height:88px;margin-top:46px}.reciting .btn:not(.round),[data-mode=recite] .controls>.btn{min-height:50px;font-size:17px;padding-inline:14px}[data-mode=recite] .controls{padding-top:8px;gap:8px}html[data-lang=both] .turn{line-height:1.2}}
+/* said aloud */
+:where(.tap){appearance:none;border:0;background:none;padding:0;font-family:inherit;cursor:pointer;color:inherit}.tap{transition:scale 180ms ease-out}.tap.said{scale:1.1}.word .cap{transition:background 160ms}.said .cap{background:var(--sun,#ffb52e)}
 /* the helping hand */
 .hand{position:fixed;left:0;top:0;z-index:20;width:58px;pointer-events:none}.hand svg{width:100%;animation:tap 900ms ease-in-out infinite;filter:drop-shadow(0 5px 5px rgb(43 35 80/.35))}@keyframes tap{0%,100%{transform:translate(4px,12px)}50%{transform:none}}

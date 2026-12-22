@@ -22,12 +22,13 @@ addEventListener('pointerdown', () => {
   }
 }, { once: true, capture: true });
 
+let cancelled = -1e3;          // when the device voice was last cut short
 let turn = 0;                 // a new sound always ends the one before
 function silence() {
-  reciting = false; player.pause(); window.speechSynthesis?.cancel();
+  reciting = false; player.pause(); if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) { window.speechSynthesis.cancel(); cancelled = performance.now(); }
   const f = finish; finish = null; f?.('stopped');
 }
-export function hush() { turn++; silence(); }
+export function hush() { turn++; silence(); document.dispatchEvent(new CustomEvent('line', { detail: null })); }
 
 function playUrl(url) {
   silence();
@@ -52,27 +53,29 @@ function deviceVoice(text) {
     const end = () => { clearTimeout(t); if (finish === resolve) { finish = null; resolve('ended'); } };
     const t = setTimeout(end, 1500 + text.length * 160); // some devices never report the end
     u.onend = u.onerror = end;
-    synth.speak(u);
+    const go = () => { if (finish === resolve) synth.speak(u); };
+    if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(go, 90); } else if (performance.now() - cancelled < 90) setTimeout(go, 90); else go(); // iPhones garble a line that starts while the last one is stopping
   });
 }
 // The page on claude.ai can offer a natural voice. Elsewhere this stays null and the device voice is used.
 let natural = null;
 export const VOICES = ['airy', 'glassy', 'buttery', 'rounded'];
 export const naturalVoice = window.claude?.use ? window.claude.use('tts').then(t => { natural = t; return !!t; }).catch(() => false) : Promise.resolve(false);
-function naturalSay(texts) {
+function naturalSay(texts, onLine) {
   return new Promise(resolve => {
     finish = r => { natural.stop?.(); resolve(r); };
     const mine = finish, voice = VOICES.includes(settings.speaker) ? settings.speaker : isGirl() ? 'airy' : 'rounded';
-    natural.speak(texts.map(text => ({ text, voice, language: langOf(text), rate: 0.9 }))).then(() => 'ended', e => e?.code === 'interrupted' || finish !== mine ? 'stopped' : 'missing').then(r => { if (finish === mine) finish = null; resolve(r); });
+    const off = natural.onLine?.(e => onLine(e.line));
+    natural.speak(texts.map(text => ({ text, voice, language: langOf(text), rate: 0.9 }))).then(() => 'ended', e => ['stopped', 'not_granted', 'busy'].includes(e?.code) || finish !== mine ? 'stopped' : 'missing').then(r => { off?.(); if (finish === mine) finish = null; resolve(r); });
   });
 }
 // Zaid and Layla's own recorded lines. A parent who picks another voice in settings hears that one instead.
 let childName = '';
 export const setChildName = n => { childName = n ?? ''; if (n && clipOf('هذا')) pack(clipOf('هذا')[0]); }; // ready before the first word
 const packs = new Map(), clips = new Map();
-function clipOf(line) {
+function clipOf(line, who = isGirl() ? 'girl' : 'boy') {
   if (isEnglish() || (settings.speaker && settings.speaker !== 'auto')) return null;
-  return CLIPS[isGirl() ? 'girl' : 'boy'][bare(line, childName)] ?? null;
+  return CLIPS[who][bare(line, childName)] ?? null;
 }
 function pack(name) {
   if (!packs.has(name)) packs.set(name, fetch(`assets/voice/${name}.mp3`).then(async r => { if (!r.ok) throw new Error('missing'); return r.blob(); }).catch(() => { packs.delete(name); return null; }));
@@ -84,27 +87,33 @@ async function loadClip([name, from, to]) {
   if (!clips.has(key)) clips.set(key, URL.createObjectURL(b.slice(from, to, 'audio/mpeg')));
   return clips.get(key);
 }
+// Tells the page which line is being heard, so the word on the screen lights up with the voice.
+const now = line => document.dispatchEvent(new CustomEvent('line', { detail: line }));
+let lastSaid = '', lastAt = 0;
 /** The companion speaks one line or several in a row. A line the family recorded is played in their voice.
  *  Letters and words only: this must never be given an ayah. */
 export async function say(items) {
+  const all = [].concat(items), same = all.join('|');
+  if (same === lastSaid && performance.now() - lastAt < 450) return 'stopped'; // a double tap says it once
+  lastSaid = same; lastAt = performance.now();
   hush(); const mine = turn;
   if (!settings.voice) return 'off';
-  const all = [].concat(items);
-  const files = all.map(l => recorded(l) ? null : clipOf(l));
-  if (all.every((l, i) => recorded(l) || files[i])) { // one voice from start to end
+  const own = isGirl() ? 'girl' : 'boy', from = who => all.map(l => recorded(l) ? null : clipOf(l, who)), full = f => all.every((l, i) => recorded(l) || f[i]);
+  let files = from(own); if (!full(files)) { const friend = from(own === 'girl' ? 'boy' : 'girl'); if (full(friend)) files = friend; } // the friend helps before any device voice
+  if (full(files)) { // one voice from start to end
     const urls = await Promise.all(all.map((l, i) => recorded(l) ?? loadClip(files[i]))); if (mine !== turn) return 'stopped';
-    if (urls.every(Boolean)) { let r; for (const u of urls) { r = await playUrl(u); if (mine !== turn) return 'stopped'; if (r === 'blocked') return r; } return r; }
+    if (urls.every(Boolean)) { let r; for (const [i, u] of urls.entries()) { now(all[i]); r = await playUrl(u); if (mine !== turn) return 'stopped'; if (r === 'blocked') return r; } now(null); return r; }
   }
   if (natural && !all.some(recorded)) {
-    const r = await naturalSay(all.map(spoken)); if (mine !== turn) return 'stopped';
-    if (r === 'ended') return r; // otherwise the device voice takes over
+    const r = await naturalSay(all.map(spoken), i => mine === turn && now(all[i])); if (mine !== turn) return 'stopped';
+    now(null); if (r !== 'missing') return r; // otherwise the device voice takes over
   }
   let r = 'ended';
   for (const line of all) {
-    r = await (recorded(line) ? playUrl(recorded(line)) : deviceVoice(spoken(line)));
+    now(line); r = await (recorded(line) ? playUrl(recorded(line)) : deviceVoice(spoken(line)));
     if (mine !== turn) return 'stopped';
   }
-  return r;
+  now(null); return r;
 }
 /** Plays one recorded line, for checking it. */
 export const playRecorded = line => { hush(); return recorded(line) ? playUrl(recorded(line)) : Promise.resolve('missing'); };

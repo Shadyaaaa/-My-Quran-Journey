@@ -166,6 +166,12 @@ async function chosenVoices(browser) { // Zaid and Layla speak with their own re
   p.on('response', r => { if (r.url().includes('/assets/voice/')) got.add(`${r.url().split('/').pop()} ${r.ok()}`); });
   const lengths = await p.evaluate(async () => { const { say } = await import('/js/audio.js'), out = []; for (const l of ['هذا', 'أحسنت يا سارة! إجابة صحيحة.', 'أَسَد']) { const t = performance.now(), r = await say(l); out.push([r, performance.now() - t]); } return out; });
   for (const [r, ms] of lengths) { assert.equal(r, 'ended'); assert.ok(ms > 250 && ms < 6000, `${ms}`); }
+  // Taps: no device voice for a recorded word, one voice at a time, and the word lights up while it is heard.
+  await p.evaluate(() => { window.robot = 0; const s = window.speechSynthesis; if (s) s.speak = () => { window.robot++; }; window.lit = []; document.addEventListener('line', e => window.lit.push(e.detail)); });
+  await stopAt(p, 'alif').click(); await p.click('.chest'); await p.waitForSelector('.word.tap'); for (let i = 0; i < 4; i++) { await p.click('.word.tap'); await p.waitForTimeout(120); }
+  await p.waitForSelector('.word.said'); await p.waitForFunction(() => !document.querySelector('.said')); await p.click('.big-letter.tap'); await p.waitForSelector('.big-letter.said'); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.word')).opacity + document.querySelector('.word').getAnimations().filter(a => a.animationName === 'jump' && a.playState === 'running').length), '10', 'the picture stays'); if (shots) await p.screenshot({ path: `${shots}/said.png` });
+  assert.equal(await p.evaluate(() => window.robot), 0); const b = await open(browser, { width: 390, height: 844 }, { stored: kid({}, { gender: 'boy' }) }); await b.evaluate(() => { window.robot = 0; if (window.speechSynthesis) speechSynthesis.speak = () => { window.robot++; }; });
+  await stopAt(b, 'alif').click(); await b.click('.chest'); await b.waitForSelector('.word.said', { timeout: 15000 }); assert.equal(await b.evaluate(() => window.robot), 0, 'a boy hears the recorded letters too');
   assert.ok(got.has('girl-lessons.mp3 true'), [...got].join()); assert.deepEqual(p.errors, []); console.log('ok chosen voices');
 }
 async function trouble(browser) {

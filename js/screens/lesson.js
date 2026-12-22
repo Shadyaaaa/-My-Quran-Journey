@@ -1,6 +1,6 @@
 import { h, button, icon } from '../ui.js';
 import { recite, loadAyah, effect, playOwn } from '../audio.js';
-import { letter, choicesFor, distractorsFor, MEANING } from '../content.js';
+import { letter, reads, choicesFor, distractorsFor, MEANING } from '../content.js';
 import { SURAHS } from '../quran-data.js';
 import { praise, comfort, wrote } from '../talk.js';
 import { live } from '../friends.js';
@@ -21,19 +21,19 @@ export default function lesson(root, app, { id }) {
   function chest(c) {
     let open = false;
     const box = h('button', { type: 'button', class: 'chest', 'aria-label': 'الصندوق', svg: CHEST, onclick: async () => {
-      if (open) return void c.g.tell(`${l.sound} … ${l.word}`, [l.sound, l.word]);
+      if (open) return void c.g.tell(`${l.sound} … ${l.word}`, [...reads(l), l.word]);
       open = true; effect('good'); box.classList.add('open'); card.hidden = word.hidden = false;
-      await c.g.tell(`هذا حرف ${l.name}. ${l.sound} … ${l.word}`, ['هذا', `حرف ${l.name}`, l.sound, l.word, ...(l.en ? [l.ar] : [])], 'point');
+      await c.g.tell(`هذا حرف ${l.name}. ${l.sound} … ${l.word}`, ['هذا', `حرف ${l.name}`, ...reads(l), l.word, ...(l.en ? [l.ar] : [])], 'point');
       if (c.alive && c.step === 0) c.ready();
     } });
-    const card = h('div', { class: 'big-letter', hidden: true }, l.en ? `${l.char}${l.char.toLowerCase()}` : l.char);
-    const word = h('figure', { class: 'word', hidden: true }, live(l.pic), h('figcaption', {}, l.word, l.en ? h('small', { class: 'gloss' }, l.ar) : language() !== 'ar' && MEANING[l.pic] ? h('small', { class: 'gloss', lang: 'en', dir: 'ltr' }, MEANING[l.pic]) : ''));
+    const card = h('button', { type: 'button', class: 'big-letter tap', hidden: true, 'data-says': [...new Set(reads(l))].join('|'), onclick: () => open && c.g.tell(`${l.sound} … ${l.word}`, reads(l), 'point') }, l.en ? `${l.char}${l.char.toLowerCase()}` : l.char);
+    const word = h('button', { type: 'button', class: 'word tap', hidden: true, 'data-says': l.word, onclick: () => open && c.g.tell(l.word, [l.word], 'point') }, live(l.pic), h('span', { class: 'cap' }, l.word, l.en ? h('small', { class: 'gloss' }, l.ar) : language() !== 'ar' && MEANING[l.pic] ? h('small', { class: 'gloss', lang: 'en', dir: 'ltr' }, MEANING[l.pic]) : ''));
     c.stage.append(h('div', { class: 'reveal' }, card, box, word));
     c.g.tell(`هل نحن مستعدّون يا ${c.name}؟ هيّا نفتح الصندوق!`, undefined, 'wave');
   }
-  const pick = c => choose(c, { ask: `أين حرف ${l.name}؟`, spoken: ['أين؟', `حرف ${l.name}`, l.sound], options: choicesFor(id, c.age >= 7 ? 4 : 3), first: l.char });
+  const pick = c => choose(c, { ask: `أين حرف ${l.name}؟`, spoken: ['أين؟', `حرف ${l.name}`, ...reads(l)], options: choicesFor(id, c.age >= 7 ? 4 : 3), first: l.char });
   function together(c) { // the child says the letter and hears it back; the recording stays on the device
-    const line = [l.sound, l.sound, l.word]; let own = null; const back = button('', '', icon.sound, () => playOwn(own), 'نسمع صوتنا'); back.hidden = true;
+    const line = [...reads(l), l.word]; let own = null; const back = button('', '', icon.sound, () => playOwn(own), 'نسمع صوتنا'); back.hidden = true;
     const mic = micButton({ max: 6, onDone: url => { own = url; back.hidden = false; playOwn(url); } });
     c.stage.append(h('div', { class: 'together' }, h('div', { class: 'big-letter' }, l.sound), h('div', { class: 'row-mid' }, mic.el, back), button('primary', '', icon.check, () => c.advance(), 'قلتها!')));
     c.g.tell(`هيّا نقولها معًا: ${l.sound}`, ['هيّا نقولها معًا', ...line], 'point');
