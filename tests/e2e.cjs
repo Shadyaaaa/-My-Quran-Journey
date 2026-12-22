@@ -166,6 +166,8 @@ async function chosenVoices(browser) { // Zaid and Layla speak with their own re
   p.on('response', r => { if (r.url().includes('/assets/voice/')) got.add(`${r.url().split('/').pop()} ${r.ok()}`); });
   const lengths = await p.evaluate(async () => { const { say } = await import('/js/audio.js'), out = []; for (const l of ['هذا', 'أحسنت يا سارة! إجابة صحيحة.', 'أَسَد']) { const t = performance.now(), r = await say(l); out.push([r, performance.now() - t]); } return out; });
   for (const [r, ms] of lengths) { assert.equal(r, 'ended'); assert.ok(ms > 250 && ms < 6000, `${ms}`); }
+  const short = await p.evaluate(async () => { const { CLIPS } = await import('/js/clips.js'), packs = {}, bad = []; for (const who in CLIPS) for (const [t, [f, a, b]] of Object.entries(CLIPS[who])) { packs[f] ??= await (await fetch(`/assets/voice/${f}.mp3`)).blob(); const d = await new Promise(ok => { const x = new Audio(); x.onloadedmetadata = () => ok(x.duration); x.onerror = () => ok(0); x.src = URL.createObjectURL(packs[f].slice(a, b, 'audio/mpeg')); }); if (Math.abs(d - (b - a) / 8000) > .35) bad.push([who, t, d]); } return bad; });
+  assert.deepEqual(short, [], 'every clip has its full length');
   // Taps: no device voice for a recorded word, one voice at a time, and the word lights up while it is heard.
   await p.evaluate(() => { window.robot = 0; const s = window.speechSynthesis; if (s) s.speak = () => { window.robot++; }; window.lit = []; document.addEventListener('line', e => window.lit.push(e.detail)); });
   await stopAt(p, 'alif').click(); await p.click('.chest'); await p.waitForSelector('.word.tap'); for (let i = 0; i < 4; i++) { await p.click('.word.tap'); await p.waitForTimeout(120); }
@@ -173,6 +175,17 @@ async function chosenVoices(browser) { // Zaid and Layla speak with their own re
   assert.equal(await p.evaluate(() => window.robot), 0); const b = await open(browser, { width: 390, height: 844 }, { stored: kid({}, { gender: 'boy' }) }); await b.evaluate(() => { window.robot = 0; if (window.speechSynthesis) speechSynthesis.speak = () => { window.robot++; }; });
   await stopAt(b, 'alif').click(); await b.click('.chest'); await b.waitForSelector('.word.said', { timeout: 15000 }); assert.equal(await b.evaluate(() => window.robot), 0, 'a boy hears the recorded letters too');
   assert.ok(got.has('girl-lessons.mp3 true'), [...got].join()); assert.deepEqual(p.errors, []); console.log('ok chosen voices');
+}
+async function reciters(browser) { // every reciter plays the right part, and the chosen one is kept
+  const p = await open(browser, { width: 390, height: 844 }, { stored: kid() });
+  if (require('fs').existsSync('assets/quran/audio/sudais.mp3')) await p.unroute('**/quran/audio/**'); // the real recordings are on the test machine only
+  else return console.log('skipped reciters: recordings not here');
+  const bad = await p.evaluate(async () => { const { READERS } = await import('/js/readers.js'), { loadAyah, ayahSeconds } = await import('/js/audio.js'), bad = [];
+    const long = url => new Promise(ok => { const a = new Audio(); a.onloadedmetadata = () => ok(a.duration); a.onerror = () => ok(0); a.src = url; });
+    for (const [r] of READERS) for (const [s, n] of [[1, 1], [112, 1], [114, 6]]) { const u = await loadAyah(s, n, r), d = u ? await long(u) : 0, want = ayahSeconds(s, n, r) * (r === 'teacher' ? 2 : 1); if (!d || !['hosary', 'menshawey'].includes(r) && Math.abs(d - want) > 0.3) bad.push([r, s, n, d, want]); } return bad; });
+  assert.deepEqual(bad, []); await world(p, 3); await stopAt(p, 'surah-1').click(); await p.click('text=خيارات'); await p.click('.sheet .level:has-text("السديس")'); if (shots) await p.screenshot({ path: `${shots}/reciters.png` }); await noSpill(p, 'reciters');
+  await p.click('text=خيارات'); await p.click('.controls > .primary'); await p.waitForFunction(() => document.querySelector('.circle').dataset.turn === 'teacher'); assert.ok(await p.locator('.note').isHidden());
+  assert.equal(await p.evaluate(() => JSON.parse(Object.values(localStorage).find(x => x.includes('"children"'))).settings.quran.reader), 'sudais'); assert.deepEqual(p.errors, []); console.log('ok reciters');
 }
 async function trouble(browser) {
   const p = await open(browser, { width: 390, height: 844 }, { audio: false, stored: '{"children":[null,7],"active":3' }); await p.waitForSelector('.welcome'); assert.deepEqual(p.errors, []);
@@ -191,7 +204,7 @@ server.listen(0, async () => {
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }); let code = 0;
   // E2E_ONLY=letters or E2E_ONLY=rest runs one half, so the two halves can run side by side.
   const only = process.env.E2E_ONLY, letterRuns = () => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => letters(browser, i));
-  const rest = () => [journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), reading(browser), extras(browser), languages(browser), helping(browser), chosenVoices(browser), trouble(browser), offline(browser)];
+  const rest = () => [journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), reading(browser), extras(browser), languages(browser), helping(browser), chosenVoices(browser), reciters(browser), trouble(browser), offline(browser)];
   const all = await Promise.allSettled(only === 'letters' ? letterRuns() : only === 'rest' ? rest() : [...rest(), ...letterRuns()]);
   for (const r of all) if (r.status === 'rejected') { code = 1; console.error('FAIL', r.reason.stack.split('\n').slice(0, 9).join('\n')); }
   for (const x of problems) { code = 1; console.error('LAYOUT', x); }

@@ -1,5 +1,5 @@
 // Keeps the whole app on the device after the first visit. Raise VERSION with every release.
-const VERSION = 'journey-11';
+const VERSION = 'journey-12';
 const FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -115,6 +115,8 @@ const FILES = [
   './js/pictures.js',
   './js/progress.js',
   './js/quran-data.js',
+  './js/readers.js',
+  './js/recitation-packs.js',
   './js/recitation-times.js',
   './js/screens/account.js',
   './js/screens/activity.js',

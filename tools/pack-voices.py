@@ -10,7 +10,7 @@ def pack(job):
     if not os.path.exists(a): return None
     level = subprocess.run(['ffmpeg', '-hide_banner', '-i', a, '-af', f'{TRIM},volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr
     gain = min(-19 - float(level.split('mean_volume: ')[1].split(' dB')[0]), 14)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-af', f'{TRIM},volume={gain:.1f}dB,alimiter=limit=0.89', '-ac', '1', '-b:a', '64k', '-map_metadata', '-1', '-id3v2_version', '0', '-write_xing', '0', b], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-af', f'{TRIM},volume={gain:.1f}dB,alimiter=limit=0.89', '-ac', '1', '-b:a', '64k', '-map_metadata', '-1', '-id3v2_version', '0', b], check=True)
     return who, line, open(b, 'rb').read()
 with ThreadPoolExecutor(4) as pool: done = [x for x in pool.map(pack, [(w, l) for w in lines for l in lines[w]]) if x]
 # One file per companion for the everyday lines, one for the lessons. A line is found by its place: [file, start, end].

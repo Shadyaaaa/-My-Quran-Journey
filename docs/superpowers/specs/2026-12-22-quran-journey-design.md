@@ -54,3 +54,8 @@
 - Names cannot be recorded ahead, so a recorded line leaves the name out. An utterance is spoken in one voice from start to end; if any part is not recorded, the page's natural voice or the device voice says all of it.
 - Still to record: the letters for Zaid, a few letters for Layla, the reading and English lines (about 2,980 characters).
 - **Licence:** ElevenLabs' free plan is for non-commercial use with credit to elevenlabs.io. A paid plan is needed, and the lines recorded again under it, before the app is sold.
+
+## Seventh round: more reciters
+- 15 choices (`js/readers.js`): Al-Husary's teaching recitation, Al-Minshawi, his teaching recitation where children repeat, and twelve more from everyayah.com, one file per ayah, packed by `tools/pack-recitation.py`. Mustafa Ismail's basmala is split from the first ayah at the pause.
+- **Private testing only.** The recordings are not in git and not in the online build. Each needs its owner's permission before release.
+- Not found ayah by ayah: Al-Ausi, Hazza Al-Balushi, Idris Abkar, Al-Naehi, and the young reciters the owner listed. For minors, a guardian's consent is needed too.

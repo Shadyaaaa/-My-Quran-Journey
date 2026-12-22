@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { linesFor } from './voice-lines.mjs';
 const [, , out, wanted] = process.argv, groups = wanted.split(',');
-const VOICE = { boy: 'SOYHLrjzK2X1ezoPC6cr', girl: 'XrExE9yKIg1WjnnlVkGX' }; // Harry, Matilda
+const VOICE = { boy: 'SOYHLrjzK2X1ezoPC6cr', girl: 'XrExE9yKIg1WjnnlVkGX' }; // Harry, Matilda. Chosen for the English version, still to record: boy TX3LPaxmHKxFdv7VOQHJ (Liam), girl hpp4J3VqNfWAUOO0d1Us (Bella)
 const todo = groups.flatMap(g => ['girl', 'boy'].flatMap(k => linesFor(k).filter(l => l.group === g).map(l => ({ ...l, k, file: `${out}/${k}/${l.id}.mp3` })))).filter(l => !existsSync(l.file));
 for (const k in VOICE) mkdirSync(`${out}/${k}`, { recursive: true });
 let made = 0, cost = 0, stop = '';

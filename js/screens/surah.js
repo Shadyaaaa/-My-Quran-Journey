@@ -4,6 +4,7 @@ import { say, recite, loadAyah, stopReciting, playOwn, ayahSeconds, effect } fro
 import { listen } from '../voices.js';
 import { SURAHS } from '../quran-data.js';
 import { arabicDigits } from '../content.js';
+import { READERS } from '../readers.js';
 import { micButton } from '../mic.js';
 import { teacher, pupils } from '../people.js';
 
@@ -45,7 +46,7 @@ export default function surah(root, app, { id, surah: n }) {
   async function compare(url) { const mine = ++turn; light(at, 'ours'); scene('kids', 'هذا صوتنا!'); await playOwn(url); if (alive && mine === turn) sheikh(); }
   function options() {
     const row = (label, key, list) => h('div', { class: 'opt', role: 'group', 'aria-label': label }, h('b', {}, label), h('div', { class: 'levels' }, list.map(([v, t]) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(q()[key] === v), onclick: () => { pause(); set({ [key]: v }); if (key === 'reader') preload(); options(); } }, t))));
-    sheet.replaceChildren(row('القارئ', 'reader', [['hosary', 'الحصري المعلّم'], ['menshawey', 'المنشاوي']]), row('تكرار الآية', 'times', [[1, 'مرة'], [2, 'مرتان'], [3, '٣ مرات']]), row('وقت القراءة لنا', 'turn', [[1, 'عادي'], [1.5, 'أطول'], [2, 'أطول كثيرًا']]),
+    sheet.replaceChildren(row('القارئ', 'reader', READERS), row('تكرار الآية', 'times', [[1, 'مرة'], [2, 'مرتان'], [3, '٣ مرات']]), row('وقت القراءة لنا', 'turn', [[1, 'عادي'], [1.5, 'أطول'], [2, 'أطول كثيرًا']]),
       row('سرعة القارئ', 'slow', [[false, 'عادية'], [true, 'أبطأ']]), row('تسجيل صوتنا لنسمعه', 'record', [[false, 'لا'], [true, 'نعم']]), h('p', { class: 'help' }, 'التسجيل لا يُحفظ ولا يُرسل، ويزول عند الخروج من السورة.'));
   }
   function modes() {

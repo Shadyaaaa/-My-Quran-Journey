@@ -1,4 +1,5 @@
 // Pure progress rules. Every function returns a new state.
+import { READERS } from './readers.js';
 export const KEY = 'quran-journey-v1';
 const obj = v => v && typeof v === 'object' && !Array.isArray(v);
 
@@ -18,7 +19,7 @@ export function parse(raw) {
   if (obj(d.settings)) for (const k of ['voice', 'sfx']) if (typeof d.settings[k] === 'boolean') s.settings[k] = d.settings[k];
   if (obj(d.settings) && LOOKS.includes(d.settings.look)) s.settings.look = d.settings.look;
   const q = obj(d.settings) && obj(d.settings.quran) ? d.settings.quran : {}, z = s.settings.quran;
-  for (const [k, ok] of Object.entries({ mode: ['after', 'listen', 'recite', 'heart'], reader: ['hosary', 'menshawey'], times: [1, 2, 3], turn: [1, 1.5, 2], slow: [true, false], record: [true, false] })) if (ok.includes(q[k])) z[k] = q[k];
+  for (const [k, ok] of Object.entries({ mode: ['after', 'listen', 'recite', 'heart'], reader: READERS.map(r => r[0]), times: [1, 2, 3], turn: [1, 1.5, 2], slow: [true, false], record: [true, false] })) if (ok.includes(q[k])) z[k] = q[k];
   if (obj(d.settings) && ['ar', 'en', 'both'].includes(d.settings.lang)) s.settings.lang = d.settings.lang;
   if (obj(d.settings) && typeof d.settings.speaker === 'string') s.settings.speaker = d.settings.speaker === 'airy' ? 'auto' : d.settings.speaker.slice(0, 12);
   if (typeof d.owner === 'string') s.owner = d.owner;
