@@ -1,5 +1,5 @@
 // Keeps the whole app on the device after the first visit. Raise VERSION with every release.
-const VERSION = 'journey-3';
+const VERSION = 'journey-4';
 const FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -65,12 +65,15 @@ const FILES = [
   './assets/pics/wolf.webp',
   './assets/pics/wrapped_gift.webp',
   './css/app.css',
+  './js/accounts.js',
   './js/app.js',
   './js/audio.js',
   './js/content.js',
+  './js/family.js',
   './js/pictures.js',
   './js/progress.js',
   './js/quran-data.js',
+  './js/screens/account.js',
   './js/screens/activity.js',
   './js/screens/balloons.js',
   './js/screens/board.js',
@@ -85,11 +88,13 @@ const FILES = [
   './js/screens/surah.js',
   './js/screens/talk.js',
   './js/screens/tracer.js',
+  './js/screens/voices.js',
   './js/screens/welcome.js',
   './js/screens/words.js',
   './js/talk.js',
   './js/trace.js',
   './js/ui.js',
+  './js/voices.js',
 ];
 // Not in the repository (see docs), so a missing file must not stop the installation.
 const RECITATION = ['001001', '001002', '001003', '001004', '001005', '001006', '001007', '112001', '112002', '112003', '112004', '113001', '113002', '113003', '113004', '113005', '114001', '114002', '114003', '114004', '114005', '114006'].map(n => `./assets/quran/audio/${n}.mp3`);

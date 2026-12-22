@@ -1,9 +1,8 @@
 // Three kinds of sound, never mixed: recitation (a real reciter), the guide's voice, small effects.
+import { recorded } from './voices.js';
+
 let settings = { voice: true, sfx: true };
 export const configure = s => { settings = s; if (!s.voice) hush(); };
-
-// Human recordings replace the device voice here: { 'أَسَد': 'assets/voice/asad.mp3' }
-const RECORDINGS = {};
 
 const player = new Audio();
 let finish = null;            // resolves the sound that is playing now
@@ -19,15 +18,15 @@ addEventListener('pointerdown', () => {
   }
 }, { once: true, capture: true });
 
-export function hush() {
-  reciting = false;
-  player.pause();
-  window.speechSynthesis?.cancel();
+let turn = 0;                 // a new sound always ends the one before
+function silence() {
+  reciting = false; player.pause(); window.speechSynthesis?.cancel();
   const f = finish; finish = null; f?.('stopped');
 }
+export function hush() { turn++; silence(); }
 
 function playUrl(url) {
-  hush();
+  silence();
   return new Promise(resolve => {
     finish = resolve;
     const end = r => { if (finish === resolve) { finish = null; reciting = false; resolve(r); } };
@@ -37,14 +36,8 @@ function playUrl(url) {
     player.play().catch(e => { if (e.name !== 'AbortError') end(e.name === 'NotAllowedError' ? 'blocked' : 'missing'); });
   });
 }
-
-/** The guide speaks. Letters and words only: this must never be given an ayah. */
-export function say(text) {
-  hush();
-  if (!settings.voice) return Promise.resolve('off');
-  if (RECORDINGS[text]) return playUrl(RECORDINGS[text]);
-  const synth = window.speechSynthesis;
-  const voice = synth?.getVoices().find(v => /^ar\b/i.test(v.lang));
+function deviceVoice(text) {
+  const synth = window.speechSynthesis, voice = synth?.getVoices().find(v => /^ar\b/i.test(v.lang));
   if (!synth || (synth.getVoices().length && !voice)) return Promise.resolve('missing');
   return new Promise(resolve => {
     finish = resolve;
@@ -57,6 +50,20 @@ export function say(text) {
     synth.speak(u);
   });
 }
+/** The guide speaks one line or several in a row. A line the family recorded is played in their voice.
+ *  Letters and words only: this must never be given an ayah. */
+export async function say(lines) {
+  hush(); const mine = turn;
+  if (!settings.voice) return 'off';
+  let r = 'ended';
+  for (const line of [].concat(lines)) {
+    r = await (recorded(line) ? playUrl(recorded(line)) : deviceVoice(line));
+    if (mine !== turn) return 'stopped';
+  }
+  return r;
+}
+/** Plays one recorded line, for checking it. */
+export const playRecorded = line => { hush(); return recorded(line) ? playUrl(recorded(line)) : Promise.resolve('missing'); };
 export const hasArabicVoice = () => !!window.speechSynthesis?.getVoices().some(v => /^ar\b/i.test(v.lang));
 window.speechSynthesis?.getVoices(); // starts loading the list
 
@@ -70,17 +77,17 @@ export function loadAyah(s, n) {
   }).catch(() => { cache.delete(f); return null; }));
   return cache.get(f);
 }
-let request = 0;
-/** Plays a reciter's recording of one ayah. */
+export const ayahLine = (s, n) => `ayah:${s}:${n}`;
+/** Plays a real person reciting one ayah: the reciter, or else a family member's recording. */
 export async function recite(s, n) {
-  hush(); const mine = ++request;
-  const url = await loadAyah(s, n);
-  if (mine !== request) return 'stopped';
+  hush(); const mine = turn;
+  const url = await loadAyah(s, n) ?? recorded(ayahLine(s, n));
+  if (mine !== turn) return 'stopped';
   if (!url) return 'missing';
   const p = playUrl(url); reciting = true;
   return p;
 }
-export const stopReciting = () => { request++; hush(); };
+export const stopReciting = hush;
 
 export function effect(kind) {
   if (!settings.sfx || !ctx || reciting) return;

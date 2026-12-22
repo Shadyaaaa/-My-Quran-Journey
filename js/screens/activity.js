@@ -28,7 +28,7 @@ export function activity(root, app, { id, theme, steps, finish }) {
     const onward = n === 1 ? ['talk', { kind: 'brave' }] : after > before && after % 5 === 0 ? ['talk', { kind: 'milestone', count: `${arabicDigits(after)} ${after <= 10 ? 'دروس' : 'درسًا'}` }] : ['map'];
     effect('win'); if (!f.quiet) confetti(root);
     stage.append(h('div', { class: 'done' }, f.show, stars(n), button('primary wide', '', icon.next, () => app.go(...onward), 'نُكمل الرحلة')));
-    g.tell(f.say);
+    g.tell(f.say, f.spoken);
   }
   run();
   return () => { alive = false; tidy?.(); };
@@ -43,7 +43,7 @@ export function choose(ctx, { ask, spoken = ask, options, first = options[0], sh
       if (solved) return;
       if (o === first) {
         solved = true; effect('good'); b.classList.add('yes'); if (tries) ctx.miss();
-        await Promise.all([ctx.g.tell(yes || praise(ctx.name)), wait(1100)]); if (ctx.alive) on();
+        await Promise.all([yes ? ctx.g.tell(yes.show, yes.spoken) : ctx.g.tell(praise(ctx.name)), wait(1100)]); if (ctx.alive) on();
       } else {
         tries++; effect('soft'); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400);
         if (tries > 1) cards.find(c => c.dataset.answer).classList.add('hint');

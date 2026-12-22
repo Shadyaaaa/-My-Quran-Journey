@@ -2,9 +2,12 @@
 let last = -1;
 const pick = list => { let i; do i = Math.floor(Math.random() * list.length); while (list.length > 1 && i === last); last = i; return list[i]; };
 
-export const praise = n => pick([`أحسنت يا ${n}! إجابة صحيحة.`, `رائع يا ${n}! هذا صحيح.`, `ما شاء الله يا ${n}!`, `ممتاز يا ${n}! عينان ذكيّتان.`, `نعم يا ${n}! عرفناها.`]);
-export const comfort = n => pick([`لا بأس يا ${n}، هيّا نحاول مرة أخرى.`, `قريب جدًّا يا ${n}! هيّا ننظر جيدًا.`, `كل محاولة تجعلنا أقوى يا ${n}.`, `خطوة خطوة يا ${n}، أنا هنا.`]);
-export const wrote = n => pick([`خطّ جميل يا ${n}!`, `ما أجمل ما كتبنا يا ${n}!`, `يد ماهرة يا ${n}!`]);
+export const PRAISE = n => [`أحسنت يا ${n}! إجابة صحيحة.`, `رائع يا ${n}! هذا صحيح.`, `ما شاء الله يا ${n}!`, `ممتاز يا ${n}! عينان ذكيّتان.`, `نعم يا ${n}! عرفناها.`];
+export const praise = n => pick(PRAISE(n));
+export const COMFORT = n => [`لا بأس يا ${n}، هيّا نحاول مرة أخرى.`, `قريب جدًّا يا ${n}! هيّا ننظر جيدًا.`, `كل محاولة تجعلنا أقوى يا ${n}.`, `خطوة خطوة يا ${n}، أنا هنا.`];
+export const comfort = n => pick(COMFORT(n));
+export const WROTE = n => [`خطّ جميل يا ${n}!`, `ما أجمل ما كتبنا يا ${n}!`, `يد ماهرة يا ${n}!`];
+export const wrote = n => pick(WROTE(n));
 
 const hello = () => { const t = new Date().getHours(); return t < 12 ? 'صباح الخير' : 'مساء الخير'; };
 const CAN = { text: 'أنا أستطيع!', big: true };

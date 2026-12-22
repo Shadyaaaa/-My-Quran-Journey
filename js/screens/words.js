@@ -8,8 +8,9 @@ export default function words(root, app, { id }) {
   const set = WORDS.find(w => w.id === id), child = app.child, all = set.items.map(i => i[0]), picOf = Object.fromEntries(set.items);
   set.items.forEach(([, p]) => { new Image().src = pic(p); }); // ready before the cards appear
   const others = w => [w, ...all.filter(x => x !== w)];
-  const read = w => c => choose(c, { ask: 'هيّا نقرأ الكلمة، ثم نختار صورتها.', options: others(w), show: h('div', { class: 'read' }, w), picture: o => pic(picOf[o]), yes: `${w}! ${praise(child.name)}` });
-  const name = w => c => choose(c, { ask: 'أيّ كلمة تناسب الصورة؟', options: others(w), wide: true, show: h('img', { class: 'show', src: pic(picOf[w]), alt: '' }), yes: `${w}! ${praise(child.name)}` });
+  const cheer = w => { const p = praise(child.name); return { show: `${w}! ${p}`, spoken: [w, p] }; };
+  const read = w => c => choose(c, { ask: 'هيّا نقرأ الكلمة، ثم نختار صورتها.', options: others(w), show: h('div', { class: 'read' }, w), picture: o => pic(picOf[o]), yes: cheer(w) });
+  const name = w => c => choose(c, { ask: 'أيّ كلمة تناسب الصورة؟', options: others(w), wide: true, show: h('img', { class: 'show', src: pic(picOf[w]), alt: '' }), yes: cheer(w) });
   const build = w => c => {
     const parts = pieces(w); let at = 0, missed = 0;
     const slots = parts.map(() => h('span', { class: 'slot' }));
@@ -20,7 +21,7 @@ export default function words(root, app, { id }) {
         if (b.disabled) return;
         if (parts[i] !== parts[at]) { effect('soft'); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); if (++missed === 2) c.miss(); if (missed > 1) tiles.find(t => !t.disabled && t.dataset.letter === parts[at]).classList.add('hint'); c.g.tell(comfort(c.name)); return; }
         b.disabled = true; tiles.forEach(t => t.classList.remove('hint')); slots[at].textContent = parts[i]; slots[at].classList.add('full'); at++; effect('pop');
-        if (at === parts.length) { out.replaceChildren(h('span', { class: 'joined' }, w)); effect('good'); await Promise.all([c.g.tell(`${w}! ${praise(c.name)}`), wait(1300)]); if (c.alive) c.advance(); }
+        if (at === parts.length) { out.replaceChildren(h('span', { class: 'joined' }, w)); effect('good'); await Promise.all([c.g.tell(cheer(w).show, cheer(w).spoken), wait(1300)]); if (c.alive) c.advance(); }
       } }, parts[i]);
       return b;
     });

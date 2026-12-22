@@ -133,7 +133,7 @@ async function trouble(browser) {
   const p = await open(browser, { width: 390, height: 844 }, { audio: false, stored: '{"children":[null,7],"active":3' }); await p.waitForSelector('.welcome'); assert.deepEqual(p.errors, []);
   const q = await open(browser, { width: 390, height: 844 }, { audio: false, stored: kid({ alif: 3, 'surah-1': 3 }), reducedMotion: 'reduce' });
   await world(q, 3); await stopAt(q, 'surah-1').click(); await q.click('.controls .primary'); await q.waitForSelector('.note:not([hidden])'); assert.equal(await q.locator('.finish:not([hidden])').count(), 0);
-  await q.click('.bar .round'); await world(q, 3); await stopAt(q, 'find-1').click(); await q.waitForSelector('.note:not([hidden])');
+  await q.click('.bar .round'); await world(q, 3); await stopAt(q, 'find-1').click(); await q.waitForFunction(() => /رقم/.test(document.querySelector('.bubble').textContent)); // asks by number instead
   await q.click('.bar .round'); await q.click('.play button:nth-child(2)'); await pops(q, 'أ', 6); await q.waitForSelector('div.again'); assert.deepEqual(q.errors, []); console.log('ok trouble');
 }
 async function offline(browser) {

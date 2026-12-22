@@ -24,10 +24,9 @@ export default function find(root, app, { id, surah: n }) {
       if (k === a) { solved = true; effect('good'); mark(k, 'right'); if (tries) c.miss(); await Promise.all([c.g.tell(praise(c.name)), wait(1200)]); if (here()) c.advance(); }
       else { tries++; effect('soft'); mark(k, 'other', 500); if (tries > 1) mark(a, 'on'); c.g.tell(comfort(c.name)).then(() => {}); }
     }
-    const note = h('p', { class: 'note', hidden: true }, 'التلاوة غير متوفرة على هذا الجهاز الآن.');
-    async function play() { heard = true; const r = await recite(n, a); if (here() && r === 'missing') { heard = false; note.hidden = false; } }
+      async function play() { heard = true; const r = await recite(n, a); if (here() && r === 'missing') c.g.tell(`أين الآية رقم ${arabicDigits(a)}؟`); }
     c.stage.dataset.step = 'find';
-    c.stage.append(h('div', { class: 'page-box' }, page), h('div', { class: 'hear' }, button('listen', 'لنستمع إلى الآية مرة أخرى', icon.sound, play), note));
+    c.stage.append(h('div', { class: 'page-box' }, page), h('div', { class: 'hear' }, button('listen', 'لنستمع إلى الآية مرة أخرى', icon.sound, play)));
     c.g.tell('هيّا نستمع، ثم نلمس الآية التي سمعناها.').then(r => { if (here() && r !== 'stopped') play(); });
   };
   return activity(root, app, { id, theme: 'quran', steps: asked.map(round), finish: () => ({ quiet: true, show: h('p', { class: 'verse-done' }, `سورة ${s.name}`), say: `ما شاء الله يا ${child.name}! أذنان منتبهتان وعينان تقرآن.` }) });

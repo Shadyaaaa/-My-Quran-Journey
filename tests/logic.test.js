@@ -109,5 +109,5 @@ test('offline list holds every shipped file and nothing missing', () => {
   const list = [...readFileSync('sw.js', 'utf8').matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
   for (const f of list) assert.ok(existsSync(f), f);
   const walk = d => readdirSync(d).flatMap(f => statSync(`${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : [`${d}/${f}`]);
-  for (const f of ['css', 'js', 'assets'].flatMap(walk).filter(f => !/LICENSE|quran\/audio|\.txt$/.test(f))) assert.ok(list.includes(f), f);
+  for (const f of ['css', 'js', 'assets'].flatMap(walk).filter(f => !/LICENSE|quran\/audio|\.txt$|admin\.|vendor/.test(f))) assert.ok(list.includes(f), f);
 });

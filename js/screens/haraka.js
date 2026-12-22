@@ -13,10 +13,10 @@ export default function haraka(root, app, { id }) {
       h('button', { type: 'button', class: 'card', 'aria-label': `لنستمع إلى ${a}`, onclick: e => { effect('tap'); e.currentTarget.classList.add('yes'); heard.add(i); c.g.tell(a); if (heard.size >= 2) c.ready(); } }, a)))));
     c.g.tell(`${k.hint} هيّا نلمس البطاقات ونستمع.`);
   }
-  const rounds = k.rounds.map(r => c => choose(c, { ask: `أين ${r[0]}؟`, spoken: `أين؟ ${r[0]}`, options: r }));
+  const rounds = k.rounds.map(r => c => choose(c, { ask: `أين ${r[0]}؟`, spoken: ['أين؟', r[0]], options: r }));
   function pop(c) {
     const r = k.rounds[0]; let missed = 0; c.stage.dataset.step = 'pop';
-    c.g.tell(`هيّا نفرقع بالونات ${r[0]}`);
+    c.g.tell(`هيّا نفرقع بالونات ${r[0]}`, ['هيّا نفرقع بالونات', r[0]]);
     return balloonRound(c.stage, { target: r[0], others: r.slice(1), goal: c.age <= 5 ? 4 : 5, onPop: n => { if (n === 3) c.g.tell(praise(c.name)); },
       onMiss: () => { if (++missed === 3) c.miss(); c.g.tell(comfort(c.name)); }, onDone: () => c.advance() });
   }

@@ -3,12 +3,17 @@ import { say, hasArabicVoice } from '../audio.js';
 import { WORLDS, ALL_STOPS, AGES, arabicDigits, pic } from '../content.js';
 import { patchChild, removeChild, streak, dayKey, totalStars } from '../progress.js';
 import { boardGrid } from './board.js';
+import * as accounts from '../accounts.js';
+
+const LOOK = { sun: 'الشمس', sea: 'البحر', rose: 'الورد', forest: 'الغابة' };
 
 let passed = 0; // the gate stays open for five minutes
 
 export default function parents(root, app) {
+  let unwatch = null;
   root.append(h('header', { class: 'bar' }, button('round', 'رجوع إلى الخريطة', icon.close, () => app.go('map')), h('h1', {}, 'ركن الأهل')));
   if (Date.now() - passed < 300000) area(); else gate();
+  return () => unwatch?.();
 
   function gate() {
     const a = 6 + Math.floor(Math.random() * 4), b = 3 + Math.floor(Math.random() * 6);
@@ -19,6 +24,20 @@ export default function parents(root, app) {
       const v = input.value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
       if (Number(v) === a * b) { passed = Date.now(); app.go('parents'); } else { msg.textContent = 'الناتج غير صحيح. يمكنكم المحاولة مرة أخرى.'; input.value = ''; input.focus(); }
     } }, h('label', { for: 'gate' }, 'هذا القسم للأهل. كم الناتج؟'), h('p', { class: 'sum' }, `${arabicDigits(a)} × ${arabicDigits(b)}`), input, msg, h('button', { class: 'btn primary wide', type: 'submit' }, 'دخول')));
+  }
+
+  function savedNote() {
+    const p = h('p', { class: 'help' }), now = () => { p.textContent = accounts.lastSaved() ? 'التقدّم محفوظ في الحساب.' : navigator.onLine === false ? 'سيُحفظ التقدّم عند توفّر الإنترنت.' : 'يُحفظ التقدّم الآن…'; };
+    now(); unwatch = accounts.watch(now); return p;
+  }
+  function accountBox() {
+    const s = accounts.status(), msg = h('p', { class: 'error', role: 'alert' });
+    if (s === 'setup') return h('p', {}, 'لم يُفعَّل تسجيل الدخول بعد. يُحفظ التقدّم على هذا الجهاز.');
+    if (s !== 'in') return h('div', {}, h('p', {}, 'التقدّم محفوظ على هذا الجهاز، وسيُرسل إلى الحساب عند الدخول.'), button('', '', null, () => app.go('account'), 'تسجيل الدخول'));
+    const box = h('div', { class: 'remove' }), leave = async f => { msg.textContent = ''; if (await f().catch(() => false)) app.go('account'); else msg.textContent = 'لم تنجح العملية. تأكّدوا من الإنترنت ثم حاولوا مرة أخرى.'; };
+    const usual = () => box.replaceChildren(button('', '', null, () => leave(accounts.logout), 'تسجيل الخروج'), button('quiet danger', '', icon.clear, () => box.replaceChildren(h('p', {}, 'سيُحذف الحساب وكل بيانات الأطفال نهائيًا، من كل الأجهزة.'), button('danger', '', null, () => leave(accounts.remove), 'نعم، احذف كل شيء'), button('', '', null, usual, 'إبقاء')), 'حذف الحساب'));
+    usual();
+    return h('div', {}, h('p', {}, h('b', { dir: 'ltr' }, accounts.email())), savedNote(), box, msg);
   }
 
   function area() {
@@ -52,14 +71,17 @@ export default function parents(root, app) {
         button('', '', icon.repeat, () => app.go('pretest'), 'إعادة اختبار البداية')),
       h('section', {}, h('h2', {}, 'الإعدادات'),
         toggle('فتح كل المحطات', 'اختيار أي درس بحرّية', c.openAll, v => set({ openAll: v })),
+        h('div', { class: 'row' }, h('span', { class: 'lab', id: 'look-l' }, 'ألوان التطبيق'), h('div', { class: 'looks', role: 'group', 'aria-labelledby': 'look-l' }, Object.entries(LOOK).map(([k, t]) => h('button', { type: 'button', class: 'look', 'data-look': k, 'aria-pressed': String(app.state.settings.look === k), onclick: () => { settings({ look: k }); app.go('parents'); } }, h('i'), h('span', {}, t))))),
+        button('', '', icon.sound, () => app.go('voices'), 'تسجيل الأصوات بصوت العائلة'),
         toggle('صوت الهدهد', 'نطق الحروف والكلمات', app.state.settings.voice, v => settings({ voice: v })),
         toggle('المؤثرات الصوتية', 'لا تعمل أبدًا أثناء التلاوة', app.state.settings.sfx, v => settings({ sfx: v })),
         h('div', { class: 'row' }, h('label', { for: 'rename' }, 'اسم الطفل'), name), remove),
+      accounts.status() !== 'none' && h('section', { class: 'about' }, h('h2', {}, 'الحساب'), accountBox()),
       h('section', { class: 'about' }, h('h2', {}, 'عن هذه النسخة'),
-        h('p', {}, 'نسخة تجريبية خاصة. يُحفظ التقدّم على هذا الجهاز فقط، ولا توجد إعلانات.'),
+        h('p', {}, accounts.status() === 'none' ? 'نسخة تجريبية خاصة. يُحفظ التقدّم على هذا الجهاز فقط، ولا توجد إعلانات.' : 'لا توجد إعلانات. نحفظ اسم الطفل وعمره وتقدّمه ورسوماته فقط.'),
         h('p', {}, h('b', {}, 'المصحف: '), 'مصحف المدينة النبوية الرقمي، رواية حفص، مجمع الملك فهد لطباعة المصحف الشريف.'),
         h('p', {}, h('b', {}, 'التلاوة: '), 'المصحف المعلّم بصوت الشيخ محمود خليل الحصري. للتجربة الخاصة فقط، ويلزم إذن قبل النشر.'),
-        h('p', {}, h('b', {}, 'نطق الحروف: '), 'صوت الجهاز مؤقتًا، إلى أن تُضاف تسجيلات معلّم. ', !hasArabicVoice() && 'لم نجد صوتًا عربيًا على هذا الجهاز. يمكن إضافته من إعدادات الجهاز.'),
+        h('p', {}, h('b', {}, 'نطق الحروف: '), 'صوت الجهاز، ما لم تسجّل العائلة صوتها. ', !hasArabicVoice() && 'لم نجد صوتًا عربيًا على هذا الجهاز. يمكن إضافته من إعدادات الجهاز.'),
         button('', '', icon.sound, () => say('أسد. بطة. تفاحة'), 'تجربة الصوت'),
         h('p', {}, h('small', {}, 'الرسوم: Fluent Emoji من Microsoft برخصة MIT. الخط: Baloo Bhaijaan 2 برخصة OFL.')))));
   }

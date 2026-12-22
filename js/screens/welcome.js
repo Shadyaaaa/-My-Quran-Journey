@@ -1,6 +1,7 @@
 import { h, button, icon, guide, land } from '../ui.js';
 import { say } from '../audio.js';
 import { AVATARS, AGES, arabicDigits, pic } from '../content.js';
+import * as accounts from '../accounts.js';
 import { addChild } from '../progress.js';
 
 const NAMES = { rabbit_face: 'أرنب', cat_face: 'قطة', lion: 'أسد', panda: 'باندا', fox: 'ثعلب', bear: 'دب', frog: 'ضفدع', elephant: 'فيل' };
@@ -23,7 +24,7 @@ export default function welcome(root, app) {
     h('fieldset', {}, h('legend', {}, 'كم عمره؟'), h('div', { class: 'ages' }, ages)),
     h('fieldset', {}, h('legend', {}, 'من يرافقنا في الرحلة؟'), h('div', { class: 'avatars' }, picks)), note,
     h('button', { class: 'btn primary wide', type: 'submit' }, h('span', { class: 'ico', svg: icon.next }), h('span', {}, 'التالي')));
-  root.append(land('letters'), app.child ? button('round close', 'رجوع', icon.close, () => app.go('parents')) : '',
+  root.append(land('letters'), !app.child && accounts.status() === 'in' ? button('quiet out', '', null, () => app.go('account'), 'الحساب') : '', app.child ? button('round close', 'رجوع', icon.close, () => app.go('parents')) : '',
     h('div', { class: 'welcome' }, h('div', { class: 'hello' }, h('h1', {}, 'رحلتي مع القرآن'), g.el), form));
   g.tell('أهلًا بالأهل! عرّفوني على بطل الرحلة.');
 }

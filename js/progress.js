@@ -3,15 +3,19 @@ export const KEY = 'quran-journey-v1';
 const obj = v => v && typeof v === 'object' && !Array.isArray(v);
 
 const whole = (v, lo, hi, other) => Number.isInteger(v) && v >= lo && v <= hi ? v : other;
-const profile = c => ({ age: whole(c.age, 4, 10, null), level: whole(c.level, 1, 4, 1), talked: typeof c.talked === 'string' ? c.talked : '' });
+const profile = c => ({ age: whole(c.age, 4, 10, null), level: whole(c.level, 1, 4, 1), talked: typeof c.talked === 'string' ? c.talked.slice(0, 10) : '', updated: whole(c.updated, 0, Number.MAX_SAFE_INTEGER, 0) });
 
-export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true } });
+export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun' }, owner: null, deleted: [] });
+export const LOOKS = ['sun', 'sea', 'rose', 'forest'];
 
 export function parse(raw) {
   let d; try { d = JSON.parse(raw); } catch { d = null; }
   const s = empty();
   if (!obj(d)) return s;
   if (obj(d.settings)) for (const k of ['voice', 'sfx']) if (typeof d.settings[k] === 'boolean') s.settings[k] = d.settings[k];
+  if (obj(d.settings) && LOOKS.includes(d.settings.look)) s.settings.look = d.settings.look;
+  if (typeof d.owner === 'string') s.owner = d.owner;
+  if (Array.isArray(d.deleted)) s.deleted = d.deleted.filter(x => typeof x === 'string').slice(-50);
   const list = Array.isArray(d.children) ? d.children : [];
   s.children = list.filter(c => obj(c) && c.id != null).map(c => ({
     id: String(c.id), name: String(c.name || 'بطل'), avatar: String(c.avatar || 'rabbit'),
@@ -25,13 +29,13 @@ export const child = s => s.children.find(c => c.id === s.active) ?? null;
 
 export function addChild(s, { name, avatar, age = null }) {
   const id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], openAll: false, art: {}, age, level: 1, talked: '' }] };
+  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], openAll: false, art: {}, age, level: 1, talked: '', updated: Date.now() }] };
 }
 export function removeChild(s, id) {
   const children = s.children.filter(c => c.id !== id);
-  return { ...s, children, active: s.active === id ? children[0]?.id ?? null : s.active };
+  return { ...s, children, deleted: [...s.deleted, id].slice(-50), active: s.active === id ? children[0]?.id ?? null : s.active };
 }
-export const patchChild = (s, id, patch) => ({ ...s, children: s.children.map(c => c.id === id ? { ...c, ...patch } : c) });
+export const patchChild = (s, id, patch) => ({ ...s, children: s.children.map(c => c.id === id ? { ...c, ...patch, updated: Date.now() } : c) });
 
 export function complete(s, id, stop, stars, day) {
   const c = s.children.find(x => x.id === id);

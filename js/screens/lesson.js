@@ -18,9 +18,9 @@ export default function lesson(root, app, { id }) {
   function chest(c) {
     let open = false;
     const box = h('button', { type: 'button', class: 'chest', 'aria-label': 'الصندوق', svg: CHEST, onclick: async () => {
-      if (open) return void c.g.tell(`${l.sound} … ${l.word}`, `${l.sound}. ${l.word}`);
+      if (open) return void c.g.tell(`${l.sound} … ${l.word}`, [l.sound, l.word]);
       open = true; effect('good'); box.classList.add('open'); card.hidden = word.hidden = false;
-      await c.g.tell(`هذا حرف ${l.name}. ${l.sound} … ${l.word}`, `هذا حرف ${l.name}. ${l.sound}. ${l.word}`);
+      await c.g.tell(`هذا حرف ${l.name}. ${l.sound} … ${l.word}`, ['هذا', `حرف ${l.name}`, l.sound, l.word]);
       if (c.alive && c.step === 0) c.ready();
     } });
     const card = h('div', { class: 'big-letter', hidden: true }, l.char);
@@ -28,7 +28,7 @@ export default function lesson(root, app, { id }) {
     c.stage.append(h('div', { class: 'reveal' }, card, box, word));
     c.g.tell(`هل نحن مستعدّون يا ${c.name}؟ هيّا نفتح الصندوق!`);
   }
-  const pick = c => choose(c, { ask: `أين حرف ${l.name}؟`, spoken: `أين حرف ${l.name}؟ ${l.sound}`, options: choicesFor(id, c.age >= 7 ? 4 : 3), first: l.char });
+  const pick = c => choose(c, { ask: `أين حرف ${l.name}؟`, spoken: ['أين؟', `حرف ${l.name}`, l.sound], options: choicesFor(id, c.age >= 7 ? 4 : 3), first: l.char });
   function trace(c) {
     c.g.tell(`هيّا نكتب حرف ${l.name} بالإصبع، من النقطة الخضراء.`);
     const t = tracer(l, { onStroke: n => { effect('good'); if (n < l.strokes.length) c.g.tell(l.strokes[n].dot ? 'رائع! والآن النقطة.' : 'رائع! والآن هذا الجزء.'); },
@@ -37,10 +37,10 @@ export default function lesson(root, app, { id }) {
   }
   function pop(c) {
     let missed = 0; c.stage.dataset.step = 'pop';
-    c.g.tell(`هيّا نفرقع بالونات حرف ${l.name}: ${l.char}`, `هيّا نفرقع بالونات حرف ${l.name}`);
+    c.g.tell(`هيّا نفرقع بالونات حرف ${l.name}: ${l.char}`, ['هيّا نفرقع بالونات', `حرف ${l.name}`]);
     return balloonRound(c.stage, { target: l.char, others: distractorsFor(id), goal: c.age <= 5 ? 4 : 6,
       onPop: n => { if (n === 3) c.g.tell(praise(c.name)); },
-      onMiss: () => { if (++missed === 3) c.miss(); c.g.tell(`${comfort(c.name)} نبحث عن ${l.char}`, `نبحث عن حرف ${l.name}`); }, onDone: () => c.advance() });
+      onMiss: () => { if (++missed === 3) c.miss(); const kind = comfort(c.name); c.g.tell(`${kind} نبحث عن ${l.char}`, [kind, `حرف ${l.name}`]); }, onDone: () => c.advance() });
   }
   function ayah(c) {
     const s = SURAHS[l.ayah.surah], [x, y, w, ht] = l.ayah.box, rects = s.rects[l.ayah.n], mine = c.step;
@@ -64,5 +64,5 @@ export default function lesson(root, app, { id }) {
     return () => clearTimeout(t);
   }
   return activity(root, app, { id, theme: 'letters', steps: [chest, pick, trace, pop, l.ayah && ayah].filter(Boolean),
-    finish: () => ({ show: h('div', { class: 'big-letter' }, l.char), say: `أحسنت يا ${child.name}! أضاء حرف ${l.name}.` }) });
+    finish: () => ({ show: h('div', { class: 'big-letter' }, l.char), say: `أحسنت يا ${child.name}! أضاء حرف ${l.name}.`, spoken: [praise(child.name), `حرف ${l.name}`] }) });
 }
