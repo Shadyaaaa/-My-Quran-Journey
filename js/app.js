@@ -14,16 +14,21 @@ import words from './screens/words.js';
 import find from './screens/find.js';
 import account from './screens/account.js';
 import voices from './screens/voices.js';
+import memory from './screens/memory.js';
+import album from './screens/album.js';
+import { setLanguage } from './i18n.js';
+import { setCompanion } from './ui.js';
 import board from './screens/board.js';
 import parents from './screens/parents.js';
 
-const screens = { map, welcome, lesson, talk, pretest, haraka, words, find, surah, balloons, colour, board, parents, account, voices };
+const screens = { map, welcome, lesson, talk, pretest, haraka, words, find, surah, balloons, colour, board, parents, account, voices, memory, album };
 const ACTIVITY = new Set(['lesson', 'haraka', 'words', 'find']);
 const root = document.getElementById('app');
 
 let state = P.empty(), saved = true;
 try { state = P.parse(localStorage.getItem(P.KEY)); } catch { saved = false; }
 
+const dress = () => { configure(state.settings); document.documentElement.dataset.look = state.settings.look; const c = P.child(state); setLanguage(state.settings.lang, c?.gender === 'girl'); setCompanion(c?.gender); };
 export const app = {
   get state() { return state; },
   get child() { return P.child(state); },
@@ -41,13 +46,12 @@ export const app = {
     stopReciting(); leave?.(); leave = null;
     if (!state.owner && accounts.wanted() && !['account', 'welcome'].includes(name)) name = 'account';
     if (!app.child && !['welcome', 'account'].includes(name)) name = 'welcome';
-    root.replaceChildren(); root.className = `screen-${name}${ACTIVITY.has(name) ? ' activity' : ''}`; scrollTo(0, 0);
+    dress(); root.replaceChildren(); root.className = `screen-${name}${ACTIVITY.has(name) ? ' activity' : ''}`; scrollTo(0, 0);
     leave = screens[name](root, app, params) || null;
     root.querySelector('[data-focus]')?.focus({ preventScroll: true });
   },
 };
 let leave = null;
-const dress = () => { configure(state.settings); document.documentElement.dataset.look = state.settings.look; };
 dress();
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopReciting(); });
 accounts.start(app).then(to => app.go(...to));

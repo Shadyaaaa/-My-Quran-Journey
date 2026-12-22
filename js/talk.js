@@ -1,4 +1,5 @@
-// What the hoopoe says. Gentle, short, always "we". `n` is the child's name.
+import { companionName } from './ui.js';
+// What the companion says. Gentle, short, always "we". `n` is the child's name.
 let last = -1;
 const pick = list => { let i; do i = Math.floor(Math.random() * list.length); while (list.length > 1 && i === last); last = i; return list[i]; };
 
@@ -12,10 +13,10 @@ export const wrote = n => pick(WROTE(n));
 const hello = () => { const t = new Date().getHours(); return t < 12 ? 'صباح الخير' : 'مساء الخير'; };
 const CAN = { text: 'أنا أستطيع!', big: true };
 
-/** Conversations. Each part: what the hoopoe says, and the answers the child can tap (`to` = next part). */
+/** Conversations. Each part: what the companion says, and the answers the child can tap (`to` = next part). */
 export const TALKS = {
   first: n => ({
-    start: { say: `السلام عليكم يا ${n}! أنا الهدهد، صديق الرحلة.`, answers: [{ text: 'وعليكم السلام!', to: 'plan' }] },
+    start: { say: `السلام عليكم يا ${n}! أنا ${companionName()}، صديق الرحلة.`, answers: [{ text: 'وعليكم السلام!', to: 'plan' }] },
     plan: { say: 'سنتعلّم خطوة صغيرة كل يوم، حتى نقرأ القرآن بأنفسنا.', answers: [{ text: 'وإن أخطأت؟', to: 'wrong' }, { text: 'هيّا بنا!', to: 'can' }] },
     wrong: { say: 'الخطأ صديقنا! كل من تعلّم القراءة أخطأ ثم حاول من جديد.', answers: [{ text: 'فهمت!', to: 'can' }] },
     can: { say: `هيّا نقولها بصوت قويّ يا ${n}: أنا أستطيع!`, answers: [CAN] },

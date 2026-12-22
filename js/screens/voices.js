@@ -1,5 +1,5 @@
 // The family records the guide's lines in a real voice: a parent, a brother, a sister.
-import { h, button, icon } from '../ui.js';
+import { h, button, icon, put } from '../ui.js';
 import { hush, playRecorded, ayahLine } from '../audio.js';
 import { keep, forget, recorded, listen, canKeep, ready } from '../voices.js';
 import { LETTERS, HARAKAT, WORDS, arabicDigits } from '../content.js';
@@ -18,10 +18,10 @@ export default function voices(root, app) {
   const all = groups(app.child.name); let at = all[0], stop = null, live = null;
   const tabs = h('div', { class: 'levels' }), list = h('ul', { class: 'lines' }), hint = h('p', { class: 'help' }), msg = h('p', { class: 'error', role: 'alert' });
   root.append(h('header', { class: 'bar' }, button('round', 'رجوع', icon.back, () => app.go('parents')), h('h1', {}, 'تسجيل الأصوات')),
-    h('div', { class: 'parent one' }, h('p', {}, 'سجّلوا بصوتكم، أو بصوت أخ أو أخت، ليتكلّم الهدهد بصوت حقيقي. ما لم يُسجَّل يُنطق بصوت الجهاز.'), h('p', { class: 'help' }, 'تبقى التسجيلات على هذا الجهاز فقط، ولا تُرفع إلى الإنترنت.'), tabs, hint, msg, list));
+    h('div', { class: 'parent one' }, h('p', {}, 'سجّلوا بصوتكم، أو بصوت أخ أو أخت، ليتكلّم الرفيق بصوت حقيقي. ما لم يُسجَّل يُنطق بصوت الجهاز.'), h('p', { class: 'help' }, 'تبقى التسجيلات على هذا الجهاز فقط، ولا تُرفع إلى الإنترنت.'), tabs, hint, msg, list));
   function draw() {
     tabs.replaceChildren(...all.map(g => h('button', { type: 'button', class: 'level', 'aria-pressed': String(g === at), onclick: () => { finish(); at = g; draw(); } }, `${g.name} ${arabicDigits(g.lines.filter(l => recorded(l.key)).length)}/${arabicDigits(g.lines.length)}`)));
-    hint.textContent = at.hint;
+    put(hint, at.hint);
     list.replaceChildren(...at.lines.map(l => { const have = !!recorded(l.key), on = live === l.key;
       return h('li', { class: on ? 'live' : have ? 'have' : '', 'data-line': l.key }, h('span', {}, l.show),
         have && !on && button('mini', `سماع ${l.show}`, icon.play, () => playRecorded(l.key)),
@@ -30,17 +30,17 @@ export default function voices(root, app) {
   }
   async function store(key, blob) {
     stop = null; live = null;
-    try { if (blob.size > 200) await keep(key, blob); else msg.textContent = 'كان التسجيل قصيرًا جدًّا. هيّا نحاول مرة أخرى.'; } catch { msg.textContent = 'لم يُحفظ التسجيل. قد تكون مساحة الجهاز ممتلئة.'; }
+    try { if (blob.size > 200) await keep(key, blob); else put(msg, 'كان التسجيل قصيرًا جدًّا. هيّا نحاول مرة أخرى.'); } catch { put(msg, 'لم يُحفظ التسجيل. قد تكون مساحة الجهاز ممتلئة.'); }
     if (root.contains(list)) draw();
   }
   async function finish() { if (!stop) return; const s = stop, k = live; stop = null; await store(k, await s()); }
   async function begin(l) {
     if (live) await finish();
-    hush(); msg.textContent = ''; live = l.key;
+    hush(); put(msg, ''); live = l.key;
     try { const s = await listen(l.max, b => store(l.key, b)); if (!root.contains(list) || live !== l.key) { s(); return; } stop = s; draw(); }
-    catch (e) { live = null; msg.textContent = e?.name === 'NotFoundError' ? 'لم نجد ميكروفونًا في هذا الجهاز.' : 'لم يُسمح باستخدام الميكروفون. التسجيل يعمل في الموقع بعد السماح به، وليس في صفحة التجربة.'; }
+    catch (e) { live = null; put(msg, e?.name === 'NotFoundError' ? 'لم نجد ميكروفونًا في هذا الجهاز.' : 'لم يُسمح باستخدام الميكروفون. التسجيل يعمل في الموقع بعد السماح به، وليس في صفحة التجربة.'); }
   }
-  ready.then(() => { if (!canKeep()) msg.textContent = 'هذا المتصفح لا يسمح بحفظ التسجيلات.'; draw(); });
+  ready.then(() => { if (!canKeep()) put(msg, 'هذا المتصفح لا يسمح بحفظ التسجيلات.'); draw(); });
   draw();
   return () => { stop?.(); stop = null; };
 }

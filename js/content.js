@@ -90,9 +90,41 @@ export const LETTERS = [
     strokes: [{ d: 'M232 92 C196 58 140 78 152 112 C164 138 222 128 220 164 C212 214 72 222 58 136' }, dot(166, 264), dot(116, 264)],
     ayah: { surah: 1, n: 4, box: [28.4, 32.7, 8.4, 11.3] } },
 ];
-export const letter = id => LETTERS.find(l => l.id === id);
+// English letters, explained in Arabic. Capital letters are traced.
+const line = (...p) => ({ d: 'M' + p.join(' L') }), curve = d => ({ d });
+export const ENGLISH = [
+  ['A', 'Apple', 'تُفّاحة', 'red_apple', line('150 50', '72 250'), line('150 50', '228 250'), line('102 178', '198 178')],
+  ['B', 'Bear', 'دُبّ', 'bear', line('92 50', '92 250'), curve('M92 50 C220 50 220 145 92 145 C240 145 240 250 92 250')],
+  ['C', 'Cat', 'قِطّة', 'cat', curve('M226 92 C180 28 74 52 74 150 C74 250 182 272 226 208')],
+  ['D', 'Duck', 'بَطّة', 'duck', line('92 50', '92 250'), curve('M92 50 C270 50 270 250 92 250')],
+  ['E', 'Elephant', 'فيل', 'elephant', line('96 50', '96 250'), line('96 50', '216 50'), line('96 150', '196 150'), line('96 250', '216 250')],
+  ['F', 'Fish', 'سَمَكة', 'fish', line('96 50', '96 250'), line('96 50', '216 50'), line('96 150', '196 150')],
+  ['G', 'Giraffe', 'زَرافة', 'giraffe', curve('M226 92 C180 28 74 52 74 150 C74 262 226 272 226 162 L164 162')],
+  ['H', 'Horse', 'حِصان', 'horse', line('82 50', '82 250'), line('218 50', '218 250'), line('82 150', '218 150')],
+  ['I', 'Ice cream', 'مُثَلَّجات', 'ice_cream', line('150 50', '150 250')],
+  ['J', 'Jeans', 'بِنطال', 'jeans', curve('M196 50 L196 190 C196 262 92 262 86 196')],
+  ['K', 'Key', 'مِفتاح', 'key', line('92 50', '92 250'), line('216 50', '96 156'), line('130 128', '220 250')],
+  ['L', 'Lion', 'أَسَد', 'lion', line('96 50', '96 250', '216 250')],
+  ['M', 'Moon', 'قَمَر', 'crescent_moon', line('68 250', '68 50', '150 176', '232 50', '232 250')],
+  ['N', 'Nut', 'فول', 'nut', line('80 250', '80 50', '220 250', '220 50')],
+  ['O', 'Orange', 'بُرتُقالة', 'orange', curve('M150 50 C50 50 50 250 150 250 C250 250 250 50 156 50')],
+  ['P', 'Panda', 'باندا', 'panda', line('92 50', '92 250'), curve('M92 50 C240 50 240 162 92 162')],
+  ['Q', 'Queen', 'مَلِكة', 'crown', curve('M150 50 C50 50 50 250 150 250 C250 250 250 50 156 50'), line('172 196', '232 262')],
+  ['R', 'Rabbit', 'أَرنَب', 'rabbit_face', line('92 50', '92 250'), curve('M92 50 C234 50 234 156 92 156'), line('136 156', '220 250')],
+  ['S', 'Sun', 'شَمس', 'sun', curve('M216 92 C192 34 86 38 90 102 C94 156 216 140 216 200 C216 266 100 272 80 206')],
+  ['T', 'Tree', 'شَجَرة', 'tree', line('72 50', '228 50'), line('150 50', '150 250')],
+  ['U', 'Umbrella', 'مِظَلّة', 'umbrella', curve('M82 50 L82 170 C82 276 218 276 218 170 L218 50')],
+  ['V', 'Violin', 'كَمان', 'violin', line('72 50', '150 250', '228 50')],
+  ['W', 'Wolf', 'ذِئب', 'wolf', line('56 50', '104 250', '150 96', '196 250', '244 50')],
+  ['X', 'Fox', 'ثَعلَب', 'fox', line('80 50', '220 250'), line('220 50', '80 250')],
+  ['Y', 'Yo-yo', 'يويو', 'yoyo', line('76 50', '150 150'), line('224 50', '150 150', '150 250')],
+  ['Z', 'Zebra', 'حِمار وَحشيّ', 'zebra', line('80 50', '220 50', '80 250', '220 250')],
+].map(([char, word, ar, pic, ...strokes]) => ({ id: `en-${char.toLowerCase()}`, en: true, char, base: char, name: char, sound: char, word, ar, pic, strokes, ayah: null }));
+export const letter = id => LETTERS.find(l => l.id === id) ?? ENGLISH.find(l => l.id === id);
+/** What each picture is called in English, for the English and two-language versions. */
+export const MEANING = Object.fromEntries('lion:lion duck:duck crown:crown fox:fox camel:camel horse:horse ewe:lamb bear:bear wolf:wolf feather:feather giraffe:giraffe fish:fish sun:sun rocket:rocket frog:frog airplane:airplane envelope:envelope grapes:grapes deer:gazelle elephant:elephant crescent_moon:moon green_book:book lemon:lemon key:key honeybee:bee wrapped_gift:gift rose:rose hand:hand door:door house:house pencil:pencil banana:banana tree:tree red_apple:apple'.split(' ').map(x => x.split(':')));
 export const byChar = ch => LETTERS.find(l => l.char === ch || l.base === ch);
-export const pic = name => `assets/pics/${name === 'rabbit' ? 'rabbit_face' : name}.webp`;
+export const pic = name => `assets/pics/${({ rabbit: 'rabbit_face', cat_face: 'cat' })[name] ?? name}.webp`;
 
 // Short vowels. In every round the first option is the answer.
 export const HARAKAT = [
@@ -117,6 +149,7 @@ export const WORLDS = [
   { id: 'harakat', name: 'الحركات', stops: HARAKAT.map(h => ({ id: h.id, kind: 'haraka' })) },
   { id: 'words', name: 'الكلمات', stops: WORDS.map(w => ({ id: w.id, kind: 'words' })) },
   { id: 'quran', name: 'القرآن', stops: Q.flatMap(n => [{ id: `surah-${n}`, kind: 'surah', surah: n }, { id: `find-${n}`, kind: 'find', surah: n }]) },
+  { id: 'english', name: 'English', stops: ENGLISH.map(l => ({ id: l.id, kind: 'letter' })) },
 ];
 export const ALL_STOPS = WORLDS.flatMap(w => w.stops);
 
@@ -127,30 +160,39 @@ export function shuffle(a) {
 }
 const FAMILIES = ['بتثني', 'جحخ', 'دذرز', 'سشصض', 'طظ', 'عغ', 'فقو', 'كلأ', 'مه'];
 const alike = ch => [...FAMILIES.find(f => f.includes(ch))].filter(c => c !== ch);
+const LIKE_EN = ['EFLT', 'OQCG', 'MNWV', 'BPRD', 'IJL', 'KXYZ', 'SZ', 'UV', 'AHV'];
+const near = l => l.en ? [...new Set(LIKE_EN.filter(f => f.includes(l.char)).join(''))].filter(c => c !== l.char) : alike(l.char);
+const family = l => (l.en ? ENGLISH : LETTERS).map(x => x.char);
 /** The answer, one look-alike, and clearly different letters. */
 export function choicesFor(id, count = 3) {
-  const ch = letter(id).char, near = shuffle(alike(ch))[0];
-  const far = shuffle(LETTERS.map(l => l.char).filter(c => c !== ch && !alike(ch).includes(c)));
-  return shuffle([ch, near, ...far.slice(0, count - 2)]);
+  const l = letter(id), like = near(l), far = shuffle(family(l).filter(c => c !== l.char && !like.includes(c)));
+  return shuffle([l.char, shuffle(like)[0], ...far.slice(0, count - 2)]);
 }
 /** Letters to float beside the target in the balloon game. */
 export function distractorsFor(id) {
-  const ch = letter(id).char;
-  return [...alike(ch), ...shuffle(LETTERS.map(l => l.char).filter(c => c !== ch && !alike(ch).includes(c))).slice(0, 4)];
+  const l = letter(id), like = near(l);
+  return [...like, ...shuffle(family(l).filter(c => c !== l.char && !like.includes(c))).slice(0, 4)];
 }
 
-// The pre-test: three questions for each stage. The first option is the answer.
-const ask = (q, options, picture) => ({ q, options, picture });
+// The skill test: up to five questions for each stage. The first option is the answer.
+const ask = (q, options, more = {}) => ({ q, options, ...more });
 const VOWEL = [['الفتحة', 'َ'], ['الكسرة', 'ِ'], ['الضمّة', 'ُ']];
+const SENTENCES = [['السَّمَكَةُ تَسْبَحُ في الماء', 'fish', 'lion', 'camel'], ['أَكَلَ الوَلَدُ مَوْزَةً صَفْراء', 'banana', 'red_apple', 'grapes'], ['ظَهَرَ القَمَرُ في اللَّيْل', 'crescent_moon', 'sun', 'rose'], ['في الحَديقَةِ وَرْدَةٌ حَمْراء', 'rose', 'tree', 'lemon'],
+  ['تَأْكُلُ الزَّرافَةُ مِنَ الشَّجَرِ العالي', 'giraffe', 'duck', 'frog'], ['كَتَبَتْ سارَةُ بِالقَلَم', 'pencil', 'key', 'door'], ['طارَتِ الطّائِرَةُ فَوْقَ البُيوت', 'airplane', 'horse', 'fish']];
+const LOOKALIKE_WORDS = [[['قَمَر', 'قَلَم', 'جَمَل'], 'crescent_moon'], [['باب', 'بَيْت', 'تاج'], 'door'], [['سَمَكَة', 'شَجَرَة', 'سَمَاء'], 'fish'], [['مِفْتاح', 'مِصْباح', 'تُفّاح'], 'key'], [['جَمَل', 'جَبَل', 'قَمَر'], 'camel'], [['تاج', 'باب', 'دَجاج'], 'crown'], [['شَجَرَة', 'سَمَكَة', 'شَعْرَة'], 'tree']];
 export function questionsFor(stage) {
-  if (stage === 1) return shuffle(LETTERS).slice(0, 3).map(l => ask(`أين حرف ${l.name}؟`, [l.char, ...choicesFor(l.id, 4).filter(c => c !== l.char)]));
-  if (stage === 2) return shuffle(['ba', 'seen', 'meem', 'lam', 'noon', 'fa']).slice(0, 3).map((id, i) => {
-    const l = letter(id), v = VOWEL[i]; return ask(`أين ${l.name} مع ${v[0]}؟`, [v, ...VOWEL.filter(x => x !== v)].map(x => l.char + x[1]));
+  if (stage === 1) { // from every shape family, so the result covers the alphabet
+    const one = shuffle(FAMILIES).slice(0, 5).map(f => byChar(shuffle([...f])[0]));
+    return one.map(l => ask(`أين حرف ${l.name}؟`, [l.char, ...choicesFor(l.id, 4).filter(c => c !== l.char)], { tests: l.id }));
+  }
+  if (stage === 2) return shuffle(['ba', 'seen', 'meem', 'lam', 'noon', 'fa', 'kaf']).slice(0, 5).map((id, i) => {
+    const l = letter(id), v = VOWEL[i % 3]; return ask(`أين ${l.name} مع ${v[0]}؟`, [v, ...VOWEL.filter(x => x !== v)].map(x => l.char + x[1]), { tests: v[0] });
   });
-  return shuffle([[['قَمَر', 'قَلَم', 'جَمَل'], 'crescent_moon'], [['باب', 'بَيْت', 'تاج'], 'door'], [['سَمَكَة', 'شَجَرَة', 'سَمَاء'], 'fish'], [['مِفْتاح', 'مِصْباح', 'تُفّاح'], 'key'], [['جَمَل', 'جَبَل', 'قَمَر'], 'camel']])
-    .slice(0, 3).map(([o, p]) => ask('هيّا نقرأ: أيّ كلمة تناسب الصورة؟', o, p));
+  if (stage === 3) return shuffle(LOOKALIKE_WORDS).slice(0, 5).map(([o, p]) => ask('هيّا نقرأ: أيّ كلمة تناسب الصورة؟', o, { picture: p }));
+  return shuffle(SENTENCES).slice(0, 5).map(([text, ...pics]) => ask('هيّا نقرأ الجملة، ثم نختار صورتها.', pics, { text }));
 }
+export const SKILLS = ['معرفة الحروف', 'قراءة الحركات', 'قراءة الكلمات', 'فهم الجمل'];
 
-export const AVATARS = ['rabbit_face', 'cat_face', 'lion', 'panda', 'fox', 'bear', 'frog', 'elephant'];
-export const AGES = [4, 5, 6, 7, 8, 9, 10];
+export const AVATARS = ['rabbit_face', 'cat', 'lion', 'panda', 'fox', 'bear', 'frog', 'elephant'];
+export const AGES = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 export const arabicDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);

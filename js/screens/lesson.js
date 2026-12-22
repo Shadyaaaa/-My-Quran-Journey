@@ -1,9 +1,11 @@
 import { h, button, icon } from '../ui.js';
-import { recite, loadAyah, effect } from '../audio.js';
-import { letter, choicesFor, distractorsFor } from '../content.js';
+import { recite, loadAyah, effect, playOwn } from '../audio.js';
+import { letter, choicesFor, distractorsFor, MEANING } from '../content.js';
 import { SURAHS } from '../quran-data.js';
 import { praise, comfort, wrote } from '../talk.js';
 import { live } from '../friends.js';
+import { listen } from '../voices.js';
+import { language } from '../i18n.js';
 import { activity, choose } from './activity.js';
 import { balloonRound } from './round.js';
 import { tracer } from './tracer.js';
@@ -21,26 +23,39 @@ export default function lesson(root, app, { id }) {
     const box = h('button', { type: 'button', class: 'chest', 'aria-label': 'الصندوق', svg: CHEST, onclick: async () => {
       if (open) return void c.g.tell(`${l.sound} … ${l.word}`, [l.sound, l.word]);
       open = true; effect('good'); box.classList.add('open'); card.hidden = word.hidden = false;
-      await c.g.tell(`هذا حرف ${l.name}. ${l.sound} … ${l.word}`, ['هذا', `حرف ${l.name}`, l.sound, l.word]);
+      await c.g.tell(`هذا حرف ${l.name}. ${l.sound} … ${l.word}`, ['هذا', `حرف ${l.name}`, l.sound, l.word, ...(l.en ? [l.ar] : [])], 'point');
       if (c.alive && c.step === 0) c.ready();
     } });
-    const card = h('div', { class: 'big-letter', hidden: true }, l.char);
-    const word = h('figure', { class: 'word', hidden: true }, live(l.pic), h('figcaption', {}, l.word));
+    const card = h('div', { class: 'big-letter', hidden: true }, l.en ? `${l.char}${l.char.toLowerCase()}` : l.char);
+    const word = h('figure', { class: 'word', hidden: true }, live(l.pic), h('figcaption', {}, l.word, l.en ? h('small', { class: 'gloss' }, l.ar) : language() !== 'ar' && MEANING[l.pic] ? h('small', { class: 'gloss', lang: 'en', dir: 'ltr' }, MEANING[l.pic]) : ''));
     c.stage.append(h('div', { class: 'reveal' }, card, box, word));
-    c.g.tell(`هل نحن مستعدّون يا ${c.name}؟ هيّا نفتح الصندوق!`);
+    c.g.tell(`هل نحن مستعدّون يا ${c.name}؟ هيّا نفتح الصندوق!`, undefined, 'wave');
   }
   const pick = c => choose(c, { ask: `أين حرف ${l.name}؟`, spoken: ['أين؟', `حرف ${l.name}`, l.sound], options: choicesFor(id, c.age >= 7 ? 4 : 3), first: l.char });
+  function together(c) { // the child says the letter; hearing it back needs a microphone and stays on the device
+    let stop = null, own = null; const line = [l.sound, l.sound, l.word], back = button('', '', icon.sound, () => playOwn(own), 'نسمع صوتنا'); back.hidden = true;
+    const mic = h('button', { type: 'button', class: 'listen mic', 'aria-label': 'لنسجّل صوتنا', svg: icon.mic, onclick: async () => {
+      if (stop) return end(); mic.disabled = true;
+      try { stop = await listen(6, keep); mic.classList.add('on'); } catch { mic.hidden = true; } mic.disabled = false;
+    } });
+    const keep = b => { stop = null; mic.classList.remove('on'); if (!c.alive || b.size < 200) return; if (own) URL.revokeObjectURL(own); own = URL.createObjectURL(b); back.hidden = false; playOwn(own); };
+    const end = async () => { const s = stop; stop = null; keep(await s()); };
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) mic.hidden = true;
+    c.stage.append(h('div', { class: 'together' }, h('div', { class: 'big-letter' }, l.sound), h('div', { class: 'row-mid' }, mic, back), button('primary', '', icon.check, () => c.advance(), 'قلتها!')));
+    c.g.tell(`هيّا نقولها معًا: ${l.sound}`, ['هيّا نقولها معًا', ...line]);
+    return () => { stop?.(); if (own) URL.revokeObjectURL(own); };
+  }
   function trace(c) {
     c.g.tell(`هيّا نكتب حرف ${l.name} بالإصبع، من النقطة الخضراء.`);
     const t = tracer(l, { onStroke: n => { effect('good'); if (n < l.strokes.length) c.g.tell(l.strokes[n].dot ? 'رائع! والآن النقطة.' : 'رائع! والآن هذا الجزء.'); },
-      onDone: () => { effect('win'); c.g.tell(wrote(c.name)); c.ready(); } });
+      onDone: () => { effect('win'); c.g.tell(wrote(c.name), undefined, 'cheer'); c.ready(); } });
     c.stage.append(h('div', { class: 'trace' }, t.el, button('round again', 'هيّا نكتبه من جديد', icon.repeat, () => t.reset())));
   }
   function pop(c) {
     let missed = 0; c.stage.dataset.step = 'pop';
     c.g.tell(`هيّا نفرقع بالونات حرف ${l.name}: ${l.char}`, ['هيّا نفرقع بالونات', `حرف ${l.name}`]);
     return balloonRound(c.stage, { target: l.char, others: distractorsFor(id), goal: c.age <= 5 ? 4 : 6,
-      onPop: n => { if (n === 3) c.g.tell(praise(c.name)); },
+      onPop: n => { if (n === 3) c.g.tell(praise(c.name), undefined, 'cheer'); },
       onMiss: () => { if (++missed === 3) c.miss(); const kind = comfort(c.name); c.g.tell(`${kind} نبحث عن ${l.char}`, [kind, `حرف ${l.name}`]); }, onDone: () => c.advance() });
   }
   function ayah(c) {
@@ -64,6 +79,6 @@ export default function lesson(root, app, { id }) {
     const t = setTimeout(() => here() && c.ready(), 9000);
     return () => clearTimeout(t);
   }
-  return activity(root, app, { id, theme: 'letters', steps: [chest, pick, trace, pop, l.ayah && ayah].filter(Boolean),
+  return activity(root, app, { id, theme: l.en ? 'english' : 'letters', steps: [chest, pick, together, trace, pop, l.ayah && ayah].filter(Boolean),
     finish: () => ({ show: h('div', { class: 'big-letter' }, l.char), say: `أحسنت يا ${child.name}! أضاء حرف ${l.name}.`, spoken: [praise(child.name), `حرف ${l.name}`] }) });
 }

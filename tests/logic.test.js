@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { parse as parseCode } from 'acorn';
 import { SURAHS } from '../js/quran-data.js';
 import { LETTERS, WORLDS, ALL_STOPS, HARAKAT, WORDS, ALPHABET, AVATARS, choicesFor, distractorsFor, questionsFor, pieces, pic } from '../js/content.js';
 import * as P from '../js/progress.js';
+import { english, spoken, arabic, setLanguage } from '../js/i18n.js';
 import { TIMES } from '../js/recitation-times.js';
 import { advance, isDone } from '../js/trace.js';
 
@@ -34,7 +36,7 @@ test('content: a full lesson for each of the 28 letters', () => {
     const [x, y, w, h] = l.ayah.box;
     assert.ok(SURAHS[l.ayah.surah].rects[l.ayah.n].some(r => x >= r[0] - 2 && x + w <= r[0] + r[2] + 2 && y + h / 2 > r[1] && y + h / 2 < r[1] + r[3]), `${l.char} box sits on its ayah`);
   }
-  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 5 + 4 + 20);
+  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 5 + 4 + 20 + 26);
   for (const a of AVATARS) assert.ok(existsSync(pic(a)));
   for (const h of HARAKAT) for (const r of h.rounds) assert.equal(new Set(r).size, 3);
   for (const w of WORDS) for (const [t, p] of w.items) { assert.ok(existsSync(pic(p))); assert.equal(pieces(t).join(''), t); }
@@ -46,20 +48,38 @@ test('choices: different letters including the answer', () => {
   }
 });
 test('pre-test questions are answerable: distinct options, real pictures', () => {
-  for (const s of [1, 2, 3]) for (let i = 0; i < 40; i++) {
-    const q = questionsFor(s); assert.equal(q.length, 3);
+  for (const s of [1, 2, 3, 4]) for (let i = 0; i < 40; i++) {
+    const q = questionsFor(s); assert.equal(q.length, 5); if (s === 4) for (const x of q) for (const o of x.options) assert.ok(existsSync(pic(o)));
     for (const x of q) { assert.equal(new Set(x.options).size, x.options.length); assert.ok(x.options.length >= 3); if (x.picture) assert.ok(existsSync(pic(x.picture))); }
   }
 });
 test('pre-test starts by age and always ends with the right level', () => {
-  assert.deepEqual([4, 5, 6, 7, 8, 10, null].map(P.firstStage), [1, 1, 2, 2, 3, 3, 1]);
-  const place = (age, knows) => { const r = {}; let s = P.firstStage(age), n = 0; while (s) { r[s] = s <= knows; s = P.nextStage(s, r); assert.ok(++n <= 3); } return P.levelFrom(r); };
-  for (const age of [4, 6, 9]) for (const knows of [0, 1, 2, 3]) assert.equal(place(age, knows), knows + 1, `age ${age} knows ${knows}`);
+  assert.deepEqual([3, 5, 6, 7, 8, 12, null].map(P.firstStage), [1, 1, 2, 2, 3, 3, 1]);
+  const place = (age, knows) => { const r = {}; let s = P.firstStage(age), n = 0; while (s) { r[s] = s <= knows; s = P.nextStage(s, r); assert.ok(++n <= 4); } return P.levelFrom(r); };
+  for (const age of [3, 6, 9, 12]) for (const knows of [0, 1, 2, 3, 4]) assert.equal(place(age, knows), Math.min(4, knows + 1), `age ${age} knows ${knows}`);
 });
 const base = () => P.addChild(P.empty(), { name: 'سارة', avatar: 'panda', age: 5 });
+test('a guessing child is not placed too high; a careful one is not held back', () => {
+  const run = p => { let right = 0, asked = 0; while (!P.stageOver(right, asked)) { asked++; if (Math.random() < p) right++; } return [right >= 4, asked]; };
+  const pass = p => Array.from({ length: 6000 }, () => run(p)).filter(r => r[0]).length / 6000;
+  assert.ok(pass(.25) < .04, 'four choices by luck'); assert.ok(pass(1 / 3) < .08, 'three choices by luck'); assert.ok(pass(.95) > .95);
+  for (let i = 0; i < 200; i++) assert.ok(run(.5)[1] <= 5);
+});
+test('every line the app shows or says has English, and girls and boys are spoken to correctly', () => {
+  const files = ['js', 'js/screens'].flatMap(d => readdirSync(d).filter(f => /\.js$/.test(f) && !/quran-data|recitation|admin|content|pictures|i18n|progress/.test(f)).map(f => `${d}/${f}`)), missing = [];
+  // Words that are taught or shown as they are, or that only appear inside a longer line.
+  const asIs = new Set(['أَسَد', 'بَطّة', 'تاج', 'العربية + English', 'عربي', 'عربي + English', 'صباح الخير', 'مساء الخير', 'قرأنا', 'استمعنا إلى', 'دروس', 'درسًا', '٠١٢٣٤٥٦٧٨٩', '، ']);
+  const check = (f, s) => { if (/[\u0600-\u06ff]/.test(s) && !/<svg/.test(s) && !asIs.has(s) && !/^(X|[٪:،،.!… ])+$/.test(s) && !/^الآية X: X$/.test(s) && s !== 'X هيّا نلمس البطاقات ونستمع.' && english(s) === null) missing.push(`${f}: ${s}`); };
+  const walk = (f, n) => { if (!n || typeof n !== 'object') return; if (n.type === 'Literal' && typeof n.value === 'string') check(f, n.value); if (n.type === 'TemplateLiteral') check(f, n.quasis.map(q => q.value.cooked).join('X').replace('XX يا X! كيف', 'صباح الخير يا X! كيف').replace(/^X يا X! كيف/, 'صباح الخير يا X! كيف').replace(/X سورة X كاملة/, 'قرأنا سورة X كاملة')); for (const v of Object.values(n)) Array.isArray(v) ? v.forEach(x => walk(f, x)) : walk(f, v); };
+  for (const f of files) walk(f, parseCode(readFileSync(f, 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' }));
+  assert.deepEqual(missing, []);
+  for (const k of HARAKAT) { assert.ok(english(`${k.hint} هيّا نلمس البطاقات ونستمع.`)); assert.ok(english(k.name)); }
+  for (const w of [...WORLDS, ...WORDS]) assert.ok(english(w.name) !== null || w.id === 'english', w.name); for (const l of LETTERS) assert.ok(english(l.name), l.name); for (const x of Object.values(SURAHS)) assert.ok(english(x.name), x.name);
+  assert.equal(english('أين حرف الباء؟'), 'Where is the letter Ba?'); assert.equal(english('أحسنت يا سام! أضاء حرف الألِف.'), 'Well done سام! The letter Alif is glowing.'); assert.equal(english('بَيْت'), null);
+});
 test('stops open one after another; the Quran world is open to everyone', () => {
   let s = base(); const id = s.active, open = (w, i) => P.isOpen(P.child(s), WORLDS, w, i), first = WORLDS[0].stops[0].id;
-  assert.ok(open(0, 0) && !open(0, 1) && !open(1, 0) && !open(2, 0) && open(3, 0) && !open(3, 1));
+  assert.ok(open(0, 0) && !open(0, 1) && !open(1, 0) && !open(2, 0) && open(3, 0) && open(4, 0) && !open(3, 1));
   s = P.complete(s, id, first, 3, '2026-12-22'); s = P.complete(s, id, first, 1, '2026-12-22');
   assert.equal(P.child(s).done[first], 3); assert.ok(open(0, 1) && !open(0, 2));
   for (const x of WORLDS[0].stops) s = P.complete(s, id, x.id, 2, '2026-12-22');
@@ -96,7 +116,7 @@ test('damaged saved data never breaks the app', () => {
   }
   const s = base(); assert.deepEqual(P.parse(JSON.stringify(s)), s);
   const old = P.child(P.parse('{"active":"a","children":[{"id":"a","name":"س","avatar":"rabbit","done":{"alif":3,"surah-1":3},"age":99,"level":"x"}]}'));
-  assert.deepEqual([old.age, old.level, old.done.alif, old.done['surah-1']], [null, 1, 3, 3]); assert.ok(existsSync(pic(old.avatar)));
+  assert.deepEqual([old.age, old.level, old.done.alif, old.done['surah-1'], old.gender, old.tests.length], [null, 1, 3, 3, 'boy', 0]); assert.ok(existsSync(pic(old.avatar)));
 });
 const line = Array.from({ length: 11 }, (_, i) => ({ x: i * 10, y: 0 }));
 test('tracing follows the direction, resumes after lifting, ignores shortcuts', () => {

@@ -21,8 +21,8 @@ export default function find(root, app, { id, surah: n }) {
     const mark = (k, cls, ms) => { areas[k].forEach(e => e.classList.add(cls)); if (ms) setTimeout(() => areas[k].forEach(e => e.classList.remove(cls)), ms); };
     async function tap(k) {
       if (solved || !heard) return;
-      if (k === a) { solved = true; effect('good'); mark(k, 'right'); if (tries) c.miss(); await Promise.all([c.g.tell(praise(c.name)), wait(1200)]); if (here()) c.advance(); }
-      else { tries++; effect('soft'); mark(k, 'other', 500); if (tries > 1) mark(a, 'on'); c.g.tell(comfort(c.name)).then(() => {}); }
+      if (k === a) { solved = true; effect('good'); mark(k, 'right'); if (tries) c.miss(); await Promise.all([c.g.tell(praise(c.name), undefined, 'cheer'), wait(1200)]); if (here()) c.advance(); }
+      else { tries++; effect('soft'); mark(k, 'other', 500); if (tries > 1) mark(a, 'on'); c.g.tell(comfort(c.name), undefined, 'think').then(() => {}); }
     }
       async function play() { heard = true; const r = await recite(n, a); if (here() && r === 'missing') c.g.tell(`أين الآية رقم ${arabicDigits(a)}؟`); }
     c.stage.dataset.step = 'find';

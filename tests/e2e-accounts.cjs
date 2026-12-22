@@ -47,7 +47,7 @@ export const oauthLogin = () => { location.href = '/fake/google'; }, requestPass
     await enter(p, 'mom@x.test', 'long-enough'); await p.waitForSelector('.okay:not(:empty)'); assert.equal(data.size, 0);
     await p.click('text=لدينا حساب'); await enter(p, 'mom@x.test', 'long-enough'); await p.waitForSelector('.error:not(:empty)'); assert.match(await p.textContent('.error'), /لم يُؤكَّد/);
     users.get('mom@x.test').confirmedAt = 'now'; await p.click('form .primary'); await p.waitForSelector('#child-name');
-    await p.fill('#child-name', 'سام'); await p.click('.age >> nth=2'); await p.click('form .primary'); await p.click('text=نبدأ من الحروف دون أسئلة'); await p.click('.panel .primary'); await chat(p);
+    await p.fill('#child-name', 'سام'); await p.click('.who.boy'); await p.click('.age >> nth=3'); await p.click('form .primary'); await p.click('text=نبدأ من الحروف دون أسئلة'); await chat(p);
     await parents(p); await p.locator('.looks .look').nth(1).click(); assert.equal(await p.getAttribute('html', 'data-look'), 'sea'); await p.waitForFunction(() => document.body.textContent.includes('محفوظ في الحساب'), null, { timeout: 6000 }); if (shots) { await p.setViewportSize({ width: 390, height: 2500 }); await snap(p, 'parents-account'); await p.setViewportSize({ width: 390, height: 844 }); }
     await p.waitForFunction(() => 1); assert.equal(data.get('u1').children[0].name, 'سام'); console.log('ok signup and saving');
 

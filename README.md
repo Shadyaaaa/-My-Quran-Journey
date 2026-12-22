@@ -1,6 +1,6 @@
 # رحلتي مع القرآن · My Quran Journey
 
-An Arabic app for children aged 4–10: from the first letters to reading from the mushaf.
+An Arabic app for children aged 3–12: from the first letters to reading from the mushaf.
 
 - Start: `npm start`, then open http://localhost:8080
 - Recitation for private testing (not in this repository, rights reserved): `npm run recitation`

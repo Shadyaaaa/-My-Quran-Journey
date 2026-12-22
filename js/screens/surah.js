@@ -1,5 +1,5 @@
 // The mushaf page with the Quran circle: repeat after the teacher, listen, or say it by heart.
-import { h, button, icon, guide, stars } from '../ui.js';
+import { h, button, icon, guide, stars, put } from '../ui.js';
 import { say, recite, loadAyah, stopReciting, playOwn, ayahSeconds, effect } from '../audio.js';
 import { listen } from '../voices.js';
 import { SURAHS } from '../quran-data.js';
@@ -26,7 +26,7 @@ export default function surah(root, app, { id, surah: n }) {
   // the circle
   const banner = h('p', { class: 'turn', role: 'status' }), bar = h('i'), clock = h('div', { class: 'clock', hidden: true }, bar);
   const circle = h('div', { class: 'circle', 'data-turn': 'rest' }, h('div', { class: 'pupils', 'aria-hidden': 'true' }, pupils().map(p => h('div', { class: 'pupil', svg: p }))), h('div', { class: 'teacher', 'aria-hidden': 'true', svg: teacher() }), h('div', { class: 'cue' }, banner, clock));
-  const scene = (who, text) => { circle.dataset.turn = who; banner.textContent = text; clock.hidden = who !== 'ours'; };
+  const scene = (who, text) => { circle.dataset.turn = who; put(banner, text); clock.hidden = who !== 'ours'; };
 
   // controls
   const playIcon = h('span', { class: 'ico' }), playText = h('span', {}), playBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => playing ? pause() : from(at) }, playIcon, playText);
@@ -44,7 +44,7 @@ export default function surah(root, app, { id, surah: n }) {
     root.dataset.mode = q().mode; const heart = q().mode === 'heart'; heard.clear(); end.hidden = true;
     areas.forEach((els, a) => els.forEach(e => { e.classList.remove('heard'); e.classList.toggle('veil', heart && !!a); })); at = order[0]; playBtn.hidden = heart; sheet.hidden = true; optBtn.setAttribute('aria-expanded', 'false'); scene('rest', HELLO[q().mode]); show(false);
   }
-  function show(p) { playing = p; playIcon.innerHTML = p ? icon.pause : icon.play; playText.textContent = p ? 'توقّف' : heard.size ? 'نُكمل' : 'هيّا نبدأ'; if (!p) readBtn.hidden = true; }
+  function show(p) { playing = p; playIcon.innerHTML = p ? icon.pause : icon.play; put(playText, p ? 'توقّف' : heard.size ? 'نُكمل' : 'هيّا نبدأ'); if (!p) readBtn.hidden = true; }
   function pause() { turn++; endTurn?.(true); stopReciting(); light(null); scene('rest', ''); show(false); }
   function mark(a) { heard.add(a); each(a, e => e.classList.add('heard')); }
   function touch(a) {
@@ -62,7 +62,7 @@ export default function surah(root, app, { id, surah: n }) {
   async function ours(a) {
     const secs = Math.max(3, ayahSeconds(...where(a), q().reader) * 1.25 * q().turn / (q().slow ? .8 : 1));
     light(a, 'ours'); scene('ours', `دورك يا ${name}!`); readBtn.hidden = false;
-    let stop = null; if (q().record) stop = await listen(60, () => {}).catch(() => { set({ record: false }); options(); banner.textContent = `دورك يا ${name}! (لم نستطع التسجيل)`; return null; });
+    let stop = null; if (q().record) stop = await listen(60, () => {}).catch(() => { set({ record: false }); options(); put(banner, `دورك يا ${name}! (لم نستطع التسجيل)`); return null; });
     const run = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: secs * 1000, fill: 'both' });
     const cut = await new Promise(ok => { const t = setTimeout(() => ok(false), secs * 1000); endTurn = c => { clearTimeout(t); ok(!!c); }; });
     endTurn = null; run.cancel(); readBtn.hidden = true;
@@ -91,7 +91,7 @@ export default function surah(root, app, { id, surah: n }) {
   function finished() {
     app.finish(id, 3); effect('win'); g.el.classList.remove('quiet'); circle.dataset.turn = 'joy'; banner.textContent = '';
     end.replaceChildren(stars(3), button('primary', '', icon.next, () => app.go('map', { world: 3 }), 'نُكمل الرحلة')); end.hidden = false;
-    g.tell(`ما شاء الله يا ${name}! ${reading || q().mode !== 'listen' ? 'قرأنا' : 'استمعنا إلى'} سورة ${s.name} كاملة.`);
+    g.tell(`ما شاء الله يا ${name}! ${reading || q().mode !== 'listen' ? 'قرأنا' : 'استمعنا إلى'} سورة ${s.name} كاملة.`, undefined, 'cheer');
   }
   root.append(h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go('map', { world: 3 })), h('h1', {}, `سورة ${s.name}`)), tabs,
     h('section', { class: 'stage' }, page), circle, h('div', { class: 'controls' }, sheet, playBtn, readBtn, optBtn, ownBtn, note, end), g.el);

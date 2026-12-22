@@ -15,9 +15,9 @@ export default function balloons(root, app) {
     count.replaceChildren(...Array.from({ length: 6 }, () => h('i', { svg: STAR })));
     g.tell(`هيّا نفرقع بالونات حرف ${l.name}: ${l.char}`, ['هيّا نفرقع بالونات', `حرف ${l.name}`]);
     stop = balloonRound(stage, { target: l.char, others: distractorsFor(l.id), goal: 6,
-      onPop: n => { count.children[n - 1].classList.add('on'); if (n === 3) g.tell(praise(app.child.name)); },
+      onPop: n => { count.children[n - 1].classList.add('on'); if (n === 3) g.tell(praise(app.child.name), undefined, 'cheer'); },
       onMiss: () => { const kind = comfort(app.child.name); g.tell(`${kind} نبحث عن ${l.char}`, [kind, `حرف ${l.name}`]); },
-      onDone: () => { stop?.(); effect('win'); confetti(root); g.tell(`${praise(app.child.name)} فرقعنا كل البالونات.`);
+      onDone: () => { stop?.(); effect('win'); confetti(root); g.tell(`${praise(app.child.name)} فرقعنا كل البالونات.`, praise(app.child.name), 'cheer');
         stage.append(h('div', { class: 'again' }, button('primary', '', icon.repeat, start, 'مرة أخرى'), button('', '', icon.back, () => app.go('map'), 'إلى الخريطة'))); } });
   }
   root.append(land('letters'), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go('map')), count), stage, g.el);

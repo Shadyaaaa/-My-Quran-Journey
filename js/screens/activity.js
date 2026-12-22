@@ -6,7 +6,7 @@ import { starsFor } from '../progress.js';
 import { live } from '../friends.js';
 import { praise, comfort } from '../talk.js';
 
-const WORLD = ['letters', 'harakat', 'words', 'quran'];
+const WORLD = ['letters', 'harakat', 'words', 'quran', 'english'];
 export function activity(root, app, { id, theme, steps, finish }) {
   const home = ['map', { world: WORLD.indexOf(theme) }];
   const g = guide(say), fill = h('i'), stage = h('section', { class: 'stage' });
@@ -31,7 +31,7 @@ export function activity(root, app, { id, theme, steps, finish }) {
     const onward = n === 1 ? ['talk', { kind: 'brave', then: home }] : after > before && after % 5 === 0 ? ['talk', { kind: 'milestone', then: home, count: `${arabicDigits(after)} ${after <= 10 ? 'دروس' : 'درسًا'}` }] : home;
     effect('win'); if (!f.quiet) confetti(root);
     stage.append(h('div', { class: 'done' }, h('div', { class: 'party' }, f.show, !f.quiet && live(app.child.avatar, 'dance')), stars(n), button('primary wide', '', icon.next, () => app.go(...onward), 'نُكمل الرحلة')));
-    g.tell(f.say, f.spoken);
+    g.tell(f.say, f.spoken, 'cheer');
   }
   run();
   return () => { alive = false; tidy?.(); };
@@ -40,17 +40,17 @@ export function activity(root, app, { id, theme, steps, finish }) {
 /** One question with big cards. `first` is the answer. */
 export function choose(ctx, { ask, spoken = ask, options, first = options[0], show, picture, wide, yes, on = () => ctx.advance() }) {
   let tries = 0, solved = false;
-  const again = () => ctx.g.tell(ask, spoken);
+  const again = () => ctx.g.tell(ask, spoken, 'point');
   const cards = shuffle(options).map(o => {
     const b = h('button', { type: 'button', class: 'card', 'aria-label': picture ? o : `الإجابة ${o}`, 'data-answer': o === first ? 'yes' : null, onclick: async () => {
       if (solved) return;
       if (o === first) {
         solved = true; effect('good'); b.classList.add('yes'); if (tries) ctx.miss();
-        await Promise.all([yes ? ctx.g.tell(yes.show, yes.spoken) : ctx.g.tell(praise(ctx.name)), wait(1100)]); if (ctx.alive) on();
+        await Promise.all([yes ? ctx.g.tell(yes.show, yes.spoken, 'cheer') : ctx.g.tell(praise(ctx.name), undefined, 'cheer'), wait(1100)]); if (ctx.alive) on();
       } else {
         tries++; effect('soft'); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400);
         if (tries > 1) cards.find(c => c.dataset.answer).classList.add('hint');
-        ctx.g.tell(comfort(ctx.name));
+        ctx.g.tell(comfort(ctx.name), undefined, 'think');
       }
     } }, picture ? h('img', { src: picture(o), alt: '' }) : o);
     return b;

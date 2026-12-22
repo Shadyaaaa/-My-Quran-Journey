@@ -1,13 +1,13 @@
-import { h, button, icon, stars, guide, hudhud } from '../ui.js';
+import { h, button, icon, stars, guide, STAR } from '../ui.js';
 import { say, effect } from '../audio.js';
-import { WORLDS, letter, HARAKAT, WORDS, pic } from '../content.js';
+import { WORLDS, letter, HARAKAT, WORDS, pic, arabicDigits } from '../content.js';
 import { SURAHS } from '../quran-data.js';
 import { live } from '../friends.js';
 import { isOpen, worldOpen, homeWorld, dayKey } from '../progress.js';
 
 const ISLAND = (id, a, b, c, d) => `<svg viewBox="0 0 200 150" aria-hidden="true"><defs><linearGradient id="${id}g" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${id}r" x2=".3" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs><path d="M18 62c2 26 20 34 26 50 8 22 32 34 56 34s46-10 54-32c6-16 26-26 28-52z" fill="url(#${id}r)"/><path d="M44 112c18 8 30 4 42-4 16 12 34 12 48 2 8 6 14 6 20 4-8 22-30 32-54 32s-48-12-56-34z" fill="${d}" opacity=".55"/><path d="M58 78c4 10 4 20 0 28M140 80c-3 8-2 18 2 26" stroke="${d}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/><path d="M12 60c-4 12 6 26 18 20 6 14 22 14 28 2 8 14 26 12 32 0 8 14 26 14 34 0 8 10 22 10 28-2 12 8 40 2 36-20z" fill="${b}"/><path d="M100 24c50 0 90 16 90 38s-40 32-90 32S10 84 10 62s40-38 90-38z" fill="url(#${id}g)"/><path d="M40 46c16-10 38-14 60-14" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".45"/></svg>`;
-const LAND = [ISLAND('a', '#a5e88f', '#4db56a', '#c98552', '#7d4527'), ISLAND('b', '#ffc6e4', '#d77fc0', '#b98be0', '#6b4aa3'), ISLAND('c', '#ffe39a', '#eeb04e', '#d98a56', '#8f4a2c'), ISLAND('d', '#8fe0c0', '#2f9c78', '#8a78c8', '#43337d')];
-const PROPS = [['tree', 'sunflower', 'mushroom', 'rose'], ['mushroom', 'rose', 'tree'], ['cactus', 'palm_tree'], ['palm_tree', 'mosque']];
+const LAND = [ISLAND('a', '#a5e88f', '#4db56a', '#c98552', '#7d4527'), ISLAND('b', '#ffc6e4', '#d77fc0', '#b98be0', '#6b4aa3'), ISLAND('c', '#ffe39a', '#eeb04e', '#d98a56', '#8f4a2c'), ISLAND('d', '#8fe0c0', '#2f9c78', '#8a78c8', '#43337d'), ISLAND('e', '#a9e6ff', '#4aa9dc', '#c98552', '#7d4527')];
+const PROPS = [['tree', 'sunflower', 'mushroom', 'rose'], ['mushroom', 'rose', 'tree'], ['cactus', 'palm_tree'], ['palm_tree', 'mosque'], ['tree', 'house', 'mushroom']];
 const MUSHAF = `<svg viewBox="0 0 140 120" aria-hidden="true"><path d="M30 112L104 62M110 112L36 62" stroke="#a5613a" stroke-width="12" stroke-linecap="round"/><path d="M70 74C52 58 30 54 8 58V18C32 14 54 18 70 32c16-14 38-18 62-14v40c-22-4-44 0-62 16z" fill="#1f7a55"/><path d="M70 66C54 52 34 48 16 51V14c20-3 40 1 54 13 14-12 34-16 54-13v37c-18-3-38 1-54 15z" fill="#fffaf0"/><path d="M70 27v39" stroke="#d9c79a" stroke-width="3"/><path d="M27 24c11-1 21 1 31 6M27 34c11-1 21 1 31 6M27 43c9-1 17 0 26 4M113 24c-11-1-21 1-31 6M113 34c-11-1-21 1-31 6M113 43c-9-1-17 0-26 4" stroke="#7fb79c" stroke-width="3.500" stroke-linecap="round" fill="none"/></svg>`;
 
 /** What stands on an island: screen to open, spoken label, sign, picture. */
@@ -45,7 +45,7 @@ export default function map(root, app, { world } = {}) {
       const open = isOpen(c, WORLDS, at, i), a = about(s), props = PROPS[at];
       return h('button', { type: 'button', class: `stop ${s.kind}${open ? '' : ' locked'}${i === waiting ? ' current' : ''}`, 'data-stop': s.id, 'aria-label': open ? a.label : `${a.label}، يُفتح لاحقًا`, style: `left:${pts[i].x}px;top:${pts[i].y}px`,
         onclick: () => {
-          if (!open) { effect('soft'); g.tell(`سنصل إلى هنا قريبًا يا ${c.name}. هيّا إلى الجزيرة المضيئة أولًا.`); return; }
+          if (!open) { effect('soft'); g.tell(`سنصل إلى هنا قريبًا يا ${c.name}. هيّا إلى الجزيرة المضيئة أولًا.`, undefined, 'point'); return; }
           effect('tap'); app.go(a.to, { id: s.id, surah: s.surah });
         } },
         h('span', { class: 'isle', svg: LAND[at] }), h('img', { class: `prop ${i % 2 ? 'left' : ''}`, src: pic(props[i % props.length]), alt: '' }),
@@ -58,12 +58,14 @@ export default function map(root, app, { world } = {}) {
     return h('button', { type: 'button', class: open ? '' : 'shut', 'aria-current': i === at ? 'page' : null, 'aria-label': open ? w.name : `${w.name}، يُفتح لاحقًا`, onclick: () => {
       if (open) { effect('tap'); app.go('map', { world: i }); } else { effect('soft'); g.tell(`عالم ${w.name} ينتظرنا يا ${c.name}! نُكمل هذا العالم أولًا.`); }
     } }, !open && h('span', { class: 'ico', svg: icon.lock }), h('span', {}, w.name)); }));
-  const game = (label, art, go) => h('button', { type: 'button', onclick: () => { effect('tap'); go(); } }, art, h('span', {}, label));
+  const GAMES = [['نتحدّث', 'happy', () => app.go('talk', { kind: 'chat', then: ['map', { world: at }] }), 'talk'], ['بالونات', 'balloon', () => app.go('balloons'), 'balloons'], ['الذاكرة', 'glowing_star', () => app.go('memory'), 'memory'], ['تلوين', 'artist_palette', () => app.go('colour'), 'colour'], ['ملصقاتي', 'trophy', () => app.go('album'), 'album']];
+  const tray = h('div', { class: 'tray', hidden: true }, GAMES.map(([name, art, go, id]) => h('button', { type: 'button', 'data-game': id, onclick: () => { effect('tap'); go(); } }, h('img', { src: pic(art), alt: '' }), h('span', {}, name))));
+  const play = h('button', { type: 'button', class: 'games', 'aria-expanded': 'false', onclick: () => { effect('tap'); tray.hidden = !tray.hidden; play.setAttribute('aria-expanded', String(!tray.hidden)); g.el.classList.toggle('hush', !tray.hidden); } }, h('span', { class: 'ico', svg: icon.games }), h('span', {}, 'ألعاب'));
+  const today = c.today?.day === dayKey() ? Math.min(3, c.today.n) : 0;
+  const goal = h('span', { class: 'goal', role: 'img', 'aria-label': `هدف اليوم: ${arabicDigits(today)} من ٣ دروس` }, [1, 2, 3].map(i => h('i', { class: i <= today ? 'on' : '', svg: STAR })));
   root.append(scroller,
-    h('header', { class: 'mapbar' }, h('button', { class: 'me', type: 'button', 'aria-label': `حروف ${c.name}`, onclick: () => { effect('tap'); app.go('board'); } }, h('img', { src: pic(c.avatar), alt: '' }), h('b', {}, c.name)),
-      tabs, button('round', 'للأهل', icon.parents, () => app.go('parents'))),
-    h('nav', { class: 'play', 'aria-label': 'ألعاب' }, game('نتحدّث', h('i', { svg: hudhud() }), () => app.go('talk', { kind: 'chat', then: ['map', { world: at }] })),
-      game('بالونات', h('img', { src: pic('balloon'), alt: '' }), () => app.go('balloons')), game('تلوين', h('img', { src: pic('artist_palette'), alt: '' }), () => app.go('colour'))), g.el);
+    h('header', { class: 'mapbar' }, h('button', { class: 'me', type: 'button', 'aria-label': `حروف ${c.name}`, onclick: () => { effect('tap'); app.go('board'); } }, h('img', { src: pic(c.avatar), alt: '' }), h('span', { class: 'me-text' }, h('b', {}, c.name), goal)),
+      tabs, button('round', 'للأهل', icon.parents, () => app.go('parents'))), tray, play, g.el);
   place();
   const centre = () => {
     const box = scroller.getBoundingClientRect(), n = nodes[current].getBoundingClientRect();
@@ -75,7 +77,7 @@ export default function map(root, app, { world } = {}) {
   const resized = () => { if (innerWidth === w && Math.abs(innerHeight - hh) < 90) return; w = innerWidth; hh = innerHeight; place(); centre(); };
   addEventListener('resize', resized);
   const doneHere = stops.filter(s => c.done[s.id]).length;
-  g.tell(waiting < 0 ? `ما شاء الله يا ${c.name}! أتممنا عالم ${WORLDS[at].name}.` : doneHere ? `هيّا يا ${c.name}، إلى الجزيرة المضيئة!` : `هذا عالم ${WORLDS[at].name}. هيّا نلمس الجزيرة المضيئة!`);
+  g.tell(waiting < 0 ? `ما شاء الله يا ${c.name}! أتممنا عالم ${WORLDS[at].name}.` : doneHere ? `هيّا يا ${c.name}، إلى الجزيرة المضيئة!` : `هذا عالم ${WORLDS[at].name}. هيّا نلمس الجزيرة المضيئة!`, undefined, waiting < 0 ? 'cheer' : 'point');
   const hide = setTimeout(() => g.el.classList.add('hush'), 7000); // then the islands have the screen to themselves
   g.el.addEventListener('click', () => g.el.classList.remove('hush')); road.addEventListener('click', () => g.el.classList.remove('hush'));
   return () => { clearTimeout(hide); removeEventListener('resize', resized); delete root.dataset.world; };

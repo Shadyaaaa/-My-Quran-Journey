@@ -20,9 +20,9 @@ export default function words(root, app, { id }) {
     const tiles = mixed.map(i => {
       const b = h('button', { type: 'button', class: 'tile', 'data-letter': parts[i], onclick: async () => {
         if (b.disabled) return;
-        if (parts[i] !== parts[at]) { effect('soft'); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); if (++missed === 2) c.miss(); if (missed > 1) tiles.find(t => !t.disabled && t.dataset.letter === parts[at]).classList.add('hint'); c.g.tell(comfort(c.name)); return; }
+        if (parts[i] !== parts[at]) { effect('soft'); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); if (++missed === 2) c.miss(); if (missed > 1) tiles.find(t => !t.disabled && t.dataset.letter === parts[at]).classList.add('hint'); c.g.tell(comfort(c.name), undefined, 'think'); return; }
         b.disabled = true; tiles.forEach(t => t.classList.remove('hint')); slots[at].textContent = parts[i]; slots[at].classList.add('full'); at++; effect('pop');
-        if (at === parts.length) { out.replaceChildren(h('span', { class: 'joined' }, w)); effect('good'); await Promise.all([c.g.tell(cheer(w).show, cheer(w).spoken), wait(1300)]); if (c.alive) c.advance(); }
+        if (at === parts.length) { out.replaceChildren(h('span', { class: 'joined' }, w)); effect('good'); await Promise.all([c.g.tell(cheer(w).show, cheer(w).spoken, 'cheer'), wait(1300)]); if (c.alive) c.advance(); }
       } }, parts[i]);
       return b;
     });

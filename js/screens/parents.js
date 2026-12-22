@@ -1,5 +1,7 @@
-import { h, button, icon } from '../ui.js';
-import { say, hasArabicVoice } from '../audio.js';
+import { h, button, icon, put } from '../ui.js';
+import { say, hasArabicVoice, naturalVoice, VOICES } from '../audio.js';
+import { skillReport } from './report.js';
+import { LANGS } from './welcome.js';
 import { WORLDS, ALL_STOPS, AGES, arabicDigits, pic } from '../content.js';
 import { patchChild, removeChild, streak, dayKey, totalStars } from '../progress.js';
 import { boardGrid } from './board.js';
@@ -22,19 +24,24 @@ export default function parents(root, app) {
     root.append(h('form', { class: 'gate', onsubmit: e => {
       e.preventDefault();
       const v = input.value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-      if (Number(v) === a * b) { passed = Date.now(); app.go('parents'); } else { msg.textContent = 'الناتج غير صحيح. يمكنكم المحاولة مرة أخرى.'; input.value = ''; input.focus(); }
+      if (Number(v) === a * b) { passed = Date.now(); app.go('parents'); } else { put(msg, 'الناتج غير صحيح. يمكنكم المحاولة مرة أخرى.'); input.value = ''; input.focus(); }
     } }, h('label', { for: 'gate' }, 'هذا القسم للأهل. كم الناتج؟'), h('p', { class: 'sum' }, `${arabicDigits(a)} × ${arabicDigits(b)}`), input, msg, h('button', { class: 'btn primary wide', type: 'submit' }, 'دخول')));
   }
 
   function savedNote() {
-    const p = h('p', { class: 'help' }), now = () => { p.textContent = accounts.lastSaved() ? 'التقدّم محفوظ في الحساب.' : navigator.onLine === false ? 'سيُحفظ التقدّم عند توفّر الإنترنت.' : 'يُحفظ التقدّم الآن…'; };
+    const p = h('p', { class: 'help' }), now = () => { put(p, accounts.lastSaved() ? 'التقدّم محفوظ في الحساب.' : navigator.onLine === false ? 'سيُحفظ التقدّم عند توفّر الإنترنت.' : 'يُحفظ التقدّم الآن…'); };
     now(); unwatch = accounts.watch(now); return p;
+  }
+  function voicePick() { // only where the page offers natural voices
+    const row = h('div', { class: 'row', hidden: true }, h('span', { class: 'lab', id: 'v-l' }, 'اختيار الصوت'));
+    naturalVoice.then(ok => { if (!ok) return; row.hidden = false; const b = VOICES.map((v, i) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(app.state.settings.speaker === v), onclick: e => { app.set({ ...app.state, settings: { ...app.state.settings, speaker: v } }); b.forEach(x => x.setAttribute('aria-pressed', String(x === e.currentTarget))); say([`أحسنت يا ${app.child.name}! إجابة صحيحة.`]); } }, `صوت ${arabicDigits(i + 1)}`)); row.append(h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'v-l' }, b)); });
+    return row;
   }
   function accountBox() {
     const s = accounts.status(), msg = h('p', { class: 'error', role: 'alert' });
     if (s === 'setup') return h('p', {}, 'لم يُفعَّل تسجيل الدخول بعد. يُحفظ التقدّم على هذا الجهاز.');
     if (s !== 'in') return h('div', {}, h('p', {}, 'التقدّم محفوظ على هذا الجهاز، وسيُرسل إلى الحساب عند الدخول.'), button('', '', null, () => app.go('account'), 'تسجيل الدخول'));
-    const box = h('div', { class: 'remove' }), leave = async f => { msg.textContent = ''; if (await f().catch(() => false)) app.go('account'); else msg.textContent = 'لم تنجح العملية. تأكّدوا من الإنترنت ثم حاولوا مرة أخرى.'; };
+    const box = h('div', { class: 'remove' }), leave = async f => { put(msg, ''); if (await f().catch(() => false)) app.go('account'); else put(msg, 'لم تنجح العملية. تأكّدوا من الإنترنت ثم حاولوا مرة أخرى.'); };
     const usual = () => box.replaceChildren(button('', '', null, () => leave(accounts.logout), 'تسجيل الخروج'), button('quiet danger', '', icon.clear, () => box.replaceChildren(h('p', {}, 'سيُحذف الحساب وكل بيانات الأطفال نهائيًا، من كل الأجهزة.'), button('danger', '', null, () => leave(accounts.remove), 'نعم، احذف كل شيء'), button('', '', null, usual, 'إبقاء')), 'حذف الحساب'));
     usual();
     return h('div', {}, h('p', {}, h('b', { dir: 'ltr' }, accounts.email())), savedNote(), box, msg);
@@ -64,16 +71,19 @@ export default function parents(root, app) {
         boardGrid(c),
         h('ul', { class: 'log' }, WORLDS.map((w, i) => { const n = w.stops.filter(x => c.done[x.id]).length;
           return h('li', {}, h('span', {}, w.name), h('span', { class: 'meter', role: 'img', 'aria-label': `${n} من ${w.stops.length}` }, h('i', { style: `width:${n / w.stops.length * 100}%` })), h('small', {}, `${arabicDigits(n)} / ${arabicDigits(w.stops.length)}`)); }))),
+      h('section', {}, h('h2', {}, `مهارات ${c.name}`), skillReport(c, true), button('', '', icon.repeat, () => app.go('pretest'), 'إعادة اختبار البداية')),
       h('section', {}, h('h2', {}, 'العمر والمستوى'),
+        h('div', { class: 'row' }, h('span', { class: 'lab', id: 'gen-l' }, 'ولد أم بنت؟'), h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'gen-l' }, [['boy', 'ولد'], ['girl', 'بنت']].map(([k, t]) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(c.gender === k), onclick: () => { set({ gender: k }); app.go('parents'); } }, t)))),
         h('div', { class: 'row' }, h('span', { class: 'lab', id: 'age-l' }, 'العمر'), h('div', { class: 'ages', role: 'group', 'aria-labelledby': 'age-l' }, AGES.map(a => h('button', { type: 'button', class: 'age', 'aria-pressed': String(a === c.age), onclick: () => { set({ age: a }); app.go('parents'); } }, arabicDigits(a))))),
-        h('div', { class: 'row' }, h('span', { class: 'lab', id: 'lvl-l' }, 'نقطة البداية'), h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'lvl-l' }, WORLDS.map((w, i) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(i + 1 === c.level), onclick: () => { set({ level: i + 1 }); app.go('parents'); } }, w.name)))),
-        h('p', { class: 'help' }, 'يحدّدها اختبار البداية، ويمكن تغييرها هنا. كل ما قبلها يبقى مفتوحًا للمراجعة.'),
-        button('', '', icon.repeat, () => app.go('pretest'), 'إعادة اختبار البداية')),
+        h('div', { class: 'row' }, h('span', { class: 'lab', id: 'lvl-l' }, 'نقطة البداية'), h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'lvl-l' }, WORLDS.slice(0, 4).map((w, i) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(i + 1 === c.level), onclick: () => { set({ level: i + 1 }); app.go('parents'); } }, w.name)))),
+        h('p', { class: 'help' }, 'يحدّدها اختبار البداية، ويمكن تغييرها هنا. كل ما قبلها يبقى مفتوحًا للمراجعة.')),
       h('section', {}, h('h2', {}, 'الإعدادات'),
         toggle('فتح كل المحطات', 'اختيار أي درس بحرّية', c.openAll, v => set({ openAll: v })),
+        h('div', { class: 'row' }, h('span', { class: 'lab', id: 'lang-l' }, 'اللغة'), h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'lang-l' }, LANGS.map(([k]) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(app.state.settings.lang === k), onclick: () => { settings({ lang: k }); app.go('parents'); } }, { ar: 'عربي', en: 'English', both: 'عربي + English' }[k])))),
+        voicePick(),
         h('div', { class: 'row' }, h('span', { class: 'lab', id: 'look-l' }, 'ألوان التطبيق'), h('div', { class: 'looks', role: 'group', 'aria-labelledby': 'look-l' }, Object.entries(LOOK).map(([k, t]) => h('button', { type: 'button', class: 'look', 'data-look': k, 'aria-pressed': String(app.state.settings.look === k), onclick: () => { settings({ look: k }); app.go('parents'); } }, h('i'), h('span', {}, t))))),
         button('', '', icon.sound, () => app.go('voices'), 'تسجيل الأصوات بصوت العائلة'),
-        toggle('صوت الهدهد', 'نطق الحروف والكلمات', app.state.settings.voice, v => settings({ voice: v })),
+        toggle('صوت الرفيق', 'نطق الحروف والكلمات', app.state.settings.voice, v => settings({ voice: v })),
         toggle('المؤثرات الصوتية', 'لا تعمل أبدًا أثناء التلاوة', app.state.settings.sfx, v => settings({ sfx: v })),
         h('div', { class: 'row' }, h('label', { for: 'rename' }, 'اسم الطفل'), name), remove),
       accounts.status() !== 'none' && h('section', { class: 'about' }, h('h2', {}, 'الحساب'), accountBox()),
@@ -82,7 +92,7 @@ export default function parents(root, app) {
         h('p', {}, h('b', {}, 'المصحف: '), 'مصحف المدينة النبوية الرقمي، رواية حفص، مجمع الملك فهد لطباعة المصحف الشريف.'),
         h('p', {}, h('b', {}, 'التلاوة: '), 'المصحف المعلّم بصوت الشيخ محمود خليل الحصري، والمرتّل بصوت الشيخ محمد صديق المنشاوي. للتجربة الخاصة فقط، ويلزم إذن قبل النشر.'),
         h('p', {}, h('b', {}, 'نطق الحروف: '), 'صوت الجهاز، ما لم تسجّل العائلة صوتها. ', !hasArabicVoice() && 'لم نجد صوتًا عربيًا على هذا الجهاز. يمكن إضافته من إعدادات الجهاز.'),
-        button('', '', icon.sound, () => say('أسد. بطة. تفاحة'), 'تجربة الصوت'),
-        h('p', {}, h('small', {}, 'الرسوم: Fluent Emoji من Microsoft برخصة MIT. الخط: Baloo Bhaijaan 2 برخصة OFL.')))));
+        button('', '', icon.sound, () => say(['أَسَد', 'بَطّة', 'تاج']), 'تجربة الصوت'),
+        h('p', {}, h('small', {}, 'الرسوم: Fluent Emoji من Microsoft برخصة MIT، وصور صُنعت لهذا التطبيق. الخط: Baloo Bhaijaan 2 برخصة OFL.')))));
   }
 }

@@ -1,4 +1,6 @@
 import { effect } from './audio.js';
+import { lines, label, put, FRIEND } from './i18n.js';
+export { put };
 
 /** Small element builder. Strings become text, never markup. */
 export function h(tag, props = {}, ...kids) {
@@ -8,9 +10,9 @@ export function h(tag, props = {}, ...kids) {
     if (k === 'svg') e.innerHTML = v;           // only for drawings defined in this project
     else if (k === 'style') e.style.cssText = v;
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? '' : v);
+    else e.setAttribute(k, v === true ? '' : k === 'aria-label' || k === 'alt' ? label(v) : v);
   }
-  e.append(...kids.flat().filter(k => k != null && k !== false));
+  e.append(...kids.flat(2).filter(k => k != null && k !== false).flatMap(lines));
   return e;
 }
 export const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -21,16 +23,18 @@ export const icon = {
   close: I('<path d="M6 6l12 12M18 6L6 18"/>'),
   next: I('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   back: I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
-  sound: I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/>'),
+  sound: I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path d="M15.5 9a4 4 0 010 6M18 6.500a8 8 0 010 11"/>'),
   play: I('<path d="M17 5v14L6 12z" fill="currentColor"/>'),
   pause: I('<path d="M8 5v14M16 5v14" stroke-width="4"/>'),
   repeat: I('<path d="M17 3l3 3-3 3M20 6H9a5 5 0 00-5 5M7 21l-3-3 3-3M4 18h11a5 5 0 005-5"/>'),
   undo: I('<path d="M15 6l5 5-5 5M20 11H9a5 5 0 000 10h2"/>'),
   clear: I('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),
   lock: I('<rect x="5" y="11" width="14" height="9" rx="2.500" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3"/>'),
-  parents: I('<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6"/><circle cx="17.500" cy="11" r="2.300"/><path d="M17 15.500c2.700 0 4 1.500 4 4.500"/>'),
+  parents: I('<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6"/><circle cx="17.500" cy="11" r="2.300"/><path d="M17 15.5c2.700 0 4 1.500 4 4.500"/>'),
   plus: I('<path d="M12 5v14M5 12h14"/>'),
   check: I('<path d="M5 13l4.500 4.500L19 7"/>'),
+  mic: I('<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/>'),
+  games: I('<rect x="3" y="7" width="18" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.200v.1M17.8 13.6v.1" stroke-width="2.600"/>'),
   gear: I('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/>'),
   eraser: I('<path d="M14 5l5 5-9 9H6l-3-3zM9 10l5 5"/>'),
 };
@@ -43,38 +47,26 @@ export function button(cls, label, svg, onclick, text) {
     svg && h('span', { class: 'ico', svg }), text && h('span', {}, text));
 }
 
-/** الهدهد, the guide. Drawn for this app with soft light, to match the 3D pictures. */
-let birds = 0;
-export function hudhud() {
-  const k = `h${++birds}`, u = n => `url(#${k}${n})`;
-  const grad = (id, a, b, cx = 35, cy = 25) => `<radialGradient id="${k}${id}" cx="${cx}%" cy="${cy}%" r="85%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
-  const feather = (a, i) => `<g transform="rotate(${a} 112 78)"><path d="M112 82C98 58 98 34 112 14c14 20 14 44 0 68z" fill="${u('f')}"/><path d="M103 34c1-8 5-15 9-20 4 5 8 12 9 20-5 5-13 5-18 0z" fill="${u('d')}"/></g>`;
-  return `<svg viewBox="0 0 240 262" aria-hidden="true"><defs>${grad('b', '#ffc48a', '#e2743a')}${grad('f', '#ffc68f', '#ea8446', 50, 90)}${grad('d', '#5b4c94', '#231b45')}${grad('t', '#fff1da', '#ffcf9c', 40, 20)}${grad('e', '#5a4a9a', '#1a1338', 40, 30)}${grad('k', '#7d6cb4', '#3a2f66', 30, 10)}</defs>
-<ellipse cx="126" cy="252" rx="62" ry="8" fill="#2b2350" opacity=".16"/>
-<g class="crest">${[-40, -20, 0, 20, 40, 60].map(feather).join('')}</g>
-<path d="M186 184c24 10 40 28 46 52-24 2-46-6-62-24z" fill="${u('d')}"/><path d="M197 199l20 22M185 206l17 19" stroke="#fff6e6" stroke-width="7" stroke-linecap="round"/>
-<path d="M112 238v14m0 0l-11 4m11-4l11 4M142 238v14m0 0l-11 4m11-4l11 4" stroke="#4b3f73" stroke-width="6" stroke-linecap="round" fill="none"/>
-<path d="M126 128c42 0 72 26 72 62 0 34-30 54-70 54s-66-24-66-58c0-32 24-58 64-58z" fill="${u('b')}"/>
-<path d="M72 164c-14 38 6 74 54 80 6-8 6-26-4-46-8-18-28-34-50-34z" fill="${u('t')}"/>
-<circle cx="112" cy="104" r="50" fill="${u('b')}"/>
-<path d="M72 98c-8 22 4 46 30 54 14 2 26-4 28-12-22 0-42-14-58-42z" fill="${u('t')}" opacity=".85"/>
-<g class="beak"><path d="M68 100C44 98 22 108 6 130c22-10 42-12 64-8 6-6 6-16-2-22z" fill="${u('k')}"/><path class="jaw" d="M70 116c-18-1-34 3-48 14 18-3 34-2 48 1 4-4 4-11 0-15z" fill="#2d2454"/></g>
-<g class="eye"><ellipse cx="102" cy="98" rx="17" ry="19" fill="#fff"/><ellipse cx="98" cy="100" rx="12" ry="14" fill="${u('e')}"/><circle cx="94" cy="94" r="4.500" fill="#fff"/><circle cx="102" cy="106" r="2" fill="#fff" opacity=".8"/></g>
-<ellipse cx="124" cy="124" rx="12" ry="7" fill="#ff6f7d" opacity=".4"/>
-<g class="wing"><path d="M142 150c34-6 62 14 64 50-10 18-36 26-56 14-20-12-24-42-8-64z" fill="${u('d')}"/><path d="M149 166c18-1 36 7 48 22M147 184c14 0 30 7 42 19M149 201c9 1 19 5 27 12" stroke="#fff6e6" stroke-width="8" stroke-linecap="round" fill="none"/></g></svg>`;
+/** The companion: a girl or a boy, like the child. Pictures made for this app. */
+let who = 'boy';
+export const setCompanion = g => { who = g === 'girl' ? 'girl' : 'boy'; };
+export const companionName = () => FRIEND[who][0];
+const POSES = ['calm', 'talk', 'wave', 'cheer', 'think', 'point'];
+export function kid(kind = who, pose = 'calm') {
+  const el = h('span', { class: `kid-pic ${kind}`, 'data-pose': pose }, POSES.map(p => h('img', { src: `assets/kids/${kind}-${p}.webp`, class: p, alt: '', draggable: 'false' })));
+  return el;
 }
-
-/** The guide with a speech bubble. `tell` shows and speaks a line. */
+/** The companion with a speech bubble. `tell` shows and speaks a line, in a mood: calm, wave, cheer, think or point. */
 export function guide(say) {
-  const text = h('p', { 'aria-live': 'polite' });
-  const bird = h('button', { class: 'bird', type: 'button', 'aria-label': 'لنسمع الهدهد مرة أخرى', svg: hudhud() });
+  const text = h('p', { 'aria-live': 'polite' }), body = kid();
+  const bird = h('button', { class: 'bird', type: 'button', 'aria-label': 'لنسمع الرفيق مرة أخرى' }, body);
   const el = h('div', { class: 'guide' }, h('div', { class: 'bubble' }, text), bird);
   let last = null, turn = 0;
-  async function tell(show, speak = show) {
-    last = [show, speak]; text.textContent = show; const mine = ++turn;
-    bird.classList.add('talk');
-    const r = await say(speak);
-    if (mine === turn) bird.classList.remove('talk');
+  async function tell(show, speak = show, mood = 'calm') {
+    last = [show, speak, mood]; put(text, show); const mine = ++turn;
+    body.dataset.pose = mood; bird.classList.add('talk');
+    const [r] = await Promise.all([say(speak), wait(mood === 'calm' ? 900 : 1600)]);
+    if (mine === turn) { bird.classList.remove('talk'); body.dataset.pose = 'calm'; }
     return r;
   }
   bird.addEventListener('click', () => last && tell(...last));
@@ -87,6 +79,7 @@ const LANDS = {
   harakat: { things: [['tree', 'l1'], ['mushroom', 'l2'], ['rose', 'r2'], ['house', 'r1']], light: 'sun' },
   words: { things: [['cactus', 'l1'], ['cactus', 'r2'], ['palm_tree', 'r1'], ['palm_tree', 'l3']], light: 'sun' },
   quran: { things: [['palm_tree', 'l1'], ['mosque', 'r1']], light: 'crescent_moon' },
+  english: { things: [['tree', 'l1'], ['house', 'r1'], ['mushroom', 'l2'], ['sunflower', 'r2']], light: 'sun' },
 };
 export function land(kind) {
   const l = LANDS[kind];

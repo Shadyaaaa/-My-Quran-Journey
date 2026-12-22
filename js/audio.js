@@ -1,5 +1,6 @@
 // Three kinds of sound, never mixed: recitation (a real reciter), the guide's voice, small effects.
 import { recorded } from './voices.js';
+import { spoken } from './i18n.js';
 import { TIMES } from './recitation-times.js';
 
 let settings = { voice: true, sfx: true };
@@ -37,28 +38,45 @@ function playUrl(url) {
     player.play().catch(e => { if (e.name !== 'AbortError') end(e.name === 'NotAllowedError' ? 'blocked' : 'missing'); });
   });
 }
+const langOf = t => /[\u0600-\u06ff]/.test(t) ? 'ar' : 'en';
 function deviceVoice(text) {
-  const synth = window.speechSynthesis, voice = synth?.getVoices().find(v => /^ar\b/i.test(v.lang));
+  const synth = window.speechSynthesis, l = langOf(text), voice = synth?.getVoices().find(v => v.lang.toLowerCase().startsWith(l));
   if (!synth || (synth.getVoices().length && !voice)) return Promise.resolve('missing');
   return new Promise(resolve => {
     finish = resolve;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = voice?.lang || 'ar-SA'; if (voice) u.voice = voice;
-    u.rate = 0.8;
+    u.lang = voice?.lang || (l === 'ar' ? 'ar-SA' : 'en-US'); if (voice) u.voice = voice;
+    u.rate = 0.85; u.pitch = 1.25; // a little higher, closer to a child
     const end = () => { clearTimeout(t); if (finish === resolve) { finish = null; resolve('ended'); } };
     const t = setTimeout(end, 1500 + text.length * 160); // some devices never report the end
     u.onend = u.onerror = end;
     synth.speak(u);
   });
 }
-/** The guide speaks one line or several in a row. A line the family recorded is played in their voice.
+// The page on claude.ai can offer a natural voice. Elsewhere this stays null and the device voice is used.
+let natural = null;
+export const VOICES = ['airy', 'glassy', 'buttery', 'rounded'];
+export const naturalVoice = window.claude?.use ? window.claude.use('tts').then(t => { natural = t; return !!t; }).catch(() => false) : Promise.resolve(false);
+function naturalSay(texts) {
+  return new Promise(resolve => {
+    finish = r => { natural.stop?.(); resolve(r); };
+    const mine = finish, voice = VOICES.includes(settings.speaker) ? settings.speaker : 'airy';
+    natural.speak(texts.map(text => ({ text, voice, language: langOf(text), rate: 0.9 }))).then(() => 'ended', e => e?.code === 'interrupted' || finish !== mine ? 'stopped' : 'missing').then(r => { if (finish === mine) finish = null; resolve(r); });
+  });
+}
+/** The companion speaks one line or several in a row. A line the family recorded is played in their voice.
  *  Letters and words only: this must never be given an ayah. */
-export async function say(lines) {
+export async function say(items) {
   hush(); const mine = turn;
   if (!settings.voice) return 'off';
+  const all = [].concat(items);
+  if (natural && !all.some(recorded)) {
+    const r = await naturalSay(all.map(spoken)); if (mine !== turn) return 'stopped';
+    if (r === 'ended') return r; // otherwise the device voice takes over
+  }
   let r = 'ended';
-  for (const line of [].concat(lines)) {
-    r = await (recorded(line) ? playUrl(recorded(line)) : deviceVoice(line));
+  for (const line of all) {
+    r = await (recorded(line) ? playUrl(recorded(line)) : deviceVoice(spoken(line)));
     if (mine !== turn) return 'stopped';
   }
   return r;

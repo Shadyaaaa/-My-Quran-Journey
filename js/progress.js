@@ -3,9 +3,12 @@ export const KEY = 'quran-journey-v1';
 const obj = v => v && typeof v === 'object' && !Array.isArray(v);
 
 const whole = (v, lo, hi, other) => Number.isInteger(v) && v >= lo && v <= hi ? v : other;
-const profile = c => ({ age: whole(c.age, 4, 10, null), level: whole(c.level, 1, 4, 1), talked: typeof c.talked === 'string' ? c.talked.slice(0, 10) : '', updated: whole(c.updated, 0, Number.MAX_SAFE_INTEGER, 0) });
+/** One skill test: for each stage, right answers and questions asked. */
+const cleanTest = t => obj(t) && typeof t.day === 'string' && obj(t.scores) ? { day: t.day.slice(0, 10), level: whole(t.level, 1, 4, 1), missed: Array.isArray(t.missed) ? t.missed.filter(x => typeof x === 'string' && x.length < 12).slice(0, 12) : [],
+  scores: Object.fromEntries([1, 2, 3, 4].filter(k => Array.isArray(t.scores[k])).map(k => [k, [whole(t.scores[k][0], 0, 9, 0), whole(t.scores[k][1], 1, 9, 1)]])) } : null;
+const profile = c => ({ age: whole(c.age, 3, 12, null), gender: c.gender === 'girl' ? 'girl' : 'boy', today: obj(c.today) && typeof c.today.day === 'string' ? { day: c.today.day.slice(0, 10), n: whole(c.today.n, 0, 99, 0) } : { day: '', n: 0 }, tests: Array.isArray(c.tests) ? c.tests.map(cleanTest).filter(Boolean).slice(-6) : [], level: whole(c.level, 1, 4, 1), talked: typeof c.talked === 'string' ? c.talked.slice(0, 10) : '', updated: whole(c.updated, 0, Number.MAX_SAFE_INTEGER, 0) });
 
-export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun', quran: { mode: 'after', reader: 'hosary', times: 1, turn: 1, slow: false, record: false } }, owner: null, deleted: [] });
+export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun', lang: 'ar', speaker: 'airy', quran: { mode: 'after', reader: 'hosary', times: 1, turn: 1, slow: false, record: false } }, owner: null, deleted: [] });
 export const LOOKS = ['sun', 'sea', 'rose', 'forest'];
 
 export function parse(raw) {
@@ -16,6 +19,8 @@ export function parse(raw) {
   if (obj(d.settings) && LOOKS.includes(d.settings.look)) s.settings.look = d.settings.look;
   const q = obj(d.settings) && obj(d.settings.quran) ? d.settings.quran : {}, z = s.settings.quran;
   for (const [k, ok] of Object.entries({ mode: ['after', 'listen', 'heart'], reader: ['hosary', 'menshawey'], times: [1, 2, 3], turn: [1, 1.5, 2], slow: [true, false], record: [true, false] })) if (ok.includes(q[k])) z[k] = q[k];
+  if (obj(d.settings) && ['ar', 'en', 'both'].includes(d.settings.lang)) s.settings.lang = d.settings.lang;
+  if (obj(d.settings) && typeof d.settings.speaker === 'string') s.settings.speaker = d.settings.speaker.slice(0, 12);
   if (typeof d.owner === 'string') s.owner = d.owner;
   if (Array.isArray(d.deleted)) s.deleted = d.deleted.filter(x => typeof x === 'string').slice(-50);
   const list = Array.isArray(d.children) ? d.children : [];
@@ -29,9 +34,9 @@ export function parse(raw) {
 }
 export const child = s => s.children.find(c => c.id === s.active) ?? null;
 
-export function addChild(s, { name, avatar, age = null }) {
+export function addChild(s, { name, avatar, age = null, gender = 'boy' }) {
   const id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], openAll: false, art: {}, age, level: 1, talked: '', updated: Date.now() }] };
+  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], openAll: false, art: {}, age, gender, today: { day: '', n: 0 }, tests: [], level: 1, talked: '', updated: Date.now() }] };
 }
 export function removeChild(s, id) {
   const children = s.children.filter(c => c.id !== id);
@@ -45,11 +50,12 @@ export function complete(s, id, stop, stars, day) {
   return patchChild(s, id, {
     done: { ...c.done, [stop]: Math.max(stars, c.done[stop] || 0) },
     days: c.days.includes(day) ? c.days : [...c.days, day],
+    today: { day, n: (c.today?.day === day ? c.today.n : 0) + 1 },
   });
 }
-// Worlds: 0 letters, 1 vowels, 2 words, 3 Quran. Level 1–4 is where the pre-test placed the child.
+// Worlds: 0 letters, 1 vowels, 2 words, 3 Quran, 4 English. Level 1–4 is where the pre-test placed the child.
 const finishedWorld = (c, w) => w.stops.every(s => c.done[s.id]);
-export const worldOpen = (c, worlds, w) => c.openAll || w === 3 || w < c.level || finishedWorld(c, worlds[w - 1]);
+export const worldOpen = (c, worlds, w) => c.openAll || w >= 3 || w < c.level || finishedWorld(c, worlds[w - 1]);
 export function isOpen(c, worlds, w, i) {
   const stops = worlds[w].stops;
   return worldOpen(c, worlds, w) && (i === 0 || c.openAll || w < c.level - 1 || !!c.done[stops[i].id] || !!c.done[stops[i - 1].id]);
@@ -60,12 +66,14 @@ export function homeWorld(c, worlds) {
   return 3;
 }
 
-// Pre-test. `results` maps a stage (1 letters, 2 vowels, 3 words) to passed or not.
+// Pre-test. `results` maps a stage (1 letters, 2 vowels, 3 words, 4 sentences) to passed or not.
 export const firstStage = age => age == null || age <= 5 ? 1 : age <= 7 ? 2 : 3;
 export function nextStage(stage, results) {
   const to = results[stage] ? stage + 1 : stage - 1;
-  return to < 1 || to > 3 || to in results ? null : to;
+  return to < 1 || to > 4 || to in results ? null : to;
 }
+/** A stage ends as soon as its result is certain: four of five right passes, two wrong does not. */
+export const stageOver = (right, asked) => right >= 4 || asked - right >= 2;
 export const levelFrom = results => [1, 2, 3].find(s => results[s] === false) ?? (results[3] ? 4 : 1);
 
 export const starsFor = mistakes => Math.max(1, 3 - mistakes);

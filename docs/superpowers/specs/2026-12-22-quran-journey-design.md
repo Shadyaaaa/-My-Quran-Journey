@@ -35,3 +35,10 @@
 - **Family voices** stay in the browser's own storage and are never uploaded. A child's reading in the Quran circle is kept in memory only.
 - **Quran circle:** ten surahs (mushaf pages 1, 602–604). Teacher recites, then the child's turn, 1.25 × the reciter's time, longer on request. Modes: repeat after, listen, by heart. Two reciters. Animals never recite; the circle shows people.
 - Text check: 48 of 50 ayahs identical to an independent copy; 109:1 and 113:4 differ by one tatweel.
+
+## Fourth round: companions, two languages, a measuring test
+- **Companions:** Layla and Zaid, original characters in six poses, matched to the child. The parent chooses boy or girl, and Arabic lines agree with it (أحسنتَ / أحسنتِ). Animals and companions were generated in Canva for this app.
+- **Languages:** Arabic, English, or both (`js/i18n.js`). Arabic is the source of every line; a test fails if any line has no English. The layout stays right to left. A fifth world teaches the English alphabet, explained in Arabic.
+- **Ages 3–12. Skill test:** letters, vowels, words, sentences. Up to five questions a skill; four right pass, two wrong end it. Luck passes four-choice questions less than 4% of the time. The report shows each skill, letters to review, and change since the first test.
+- **Voice:** claude.ai's natural voice on the test page; elsewhere the device voice, or the family's recordings. Never an ayah.
+- **New:** say-it-together step, memory game, sticker album, goal of three lessons a day.
