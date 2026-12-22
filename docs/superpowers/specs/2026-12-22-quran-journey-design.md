@@ -27,4 +27,11 @@
 - Everything below the level stays open for review; the Quran world is open to every child.
 - Confidence talks with the hoopoe: first day, once a day, after a hard lesson, every five lessons, and on request. The child's name is used in praise and comfort.
 - Pictures: Fluent Emoji 3D (MIT). ز and ظ do not occur in the four surahs, so those two lessons skip the ayah step.
-- **Open: parent login.** Needs a hosted service that stores accounts; not started and not imitated.
+
+## Third round: accounts, voices, the Quran circle
+- **Accounts:** Netlify Identity (email, Google). `/api/family` joins a device's copy with the account's: progress only grows, the newer edit wins otherwise, repeating is harmless, so storage is one Netlify Blobs record per parent. Logging out empties the device only after a successful save. Deleting the account removes login and data.
+- **Admin page** `admin.html`: needs the role `admin`, set in Netlify. Shows accounts and totals, never children's names.
+- **Online build** (`npm run build`) leaves the recitation out until its owners permit it. The family then reads together, or a parent records the ayahs.
+- **Family voices** stay in the browser's own storage and are never uploaded. A child's reading in the Quran circle is kept in memory only.
+- **Quran circle:** ten surahs (mushaf pages 1, 602–604). Teacher recites, then the child's turn, 1.25 × the reciter's time, longer on request. Modes: repeat after, listen, by heart. Two reciters. Animals never recite; the circle shows people.
+- Text check: 48 of 50 ayahs identical to an independent copy; 109:1 and 113:4 differ by one tatweel.

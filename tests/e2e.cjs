@@ -12,7 +12,7 @@ const wav = (() => { const n = 2400, b = Buffer.alloc(44 + n * 2); b.write('RIFF
 async function open(browser, size, { audio = true, stored, ...opt } = {}) {
   const ctx = await browser.newContext({ viewport: size, hasTouch: true, serviceWorkers: 'block', ...opt }), p = await ctx.newPage();
   p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && p.errors.push(m.text()));
-  await p.route('**/quran/audio/*', r => audio ? r.fulfill({ body: wav, contentType: 'audio/wav' }) : r.fulfill({ status: 404, body: '' }));
+  await p.route('**/quran/audio/**', r => audio ? r.fulfill({ body: wav, contentType: 'audio/wav' }) : r.fulfill({ status: 404, body: '' }));
   if (stored !== undefined) await p.addInitScript(v => localStorage.getItem('quran-journey-v1') ?? localStorage.setItem('quran-journey-v1', v), stored);
   await p.goto(`http://localhost:${server.address().port}/`); return p;
 }
@@ -29,7 +29,7 @@ const chatThrough = async p => { while (await p.locator('.answer').count()) { aw
 
 async function noSpill(p, where) {
   const bad = await p.evaluate(() => [...document.querySelectorAll('#app button, #app h1, #app .bubble, #app input')].filter(e => {
-    if (e.closest('.road, .sky') || !e.checkVisibility({ visibilityProperty: true })) return false; const r = e.getBoundingClientRect();
+    if (e.closest('.road, .sky, .sheet') || !e.checkVisibility({ visibilityProperty: true })) return false; const r = e.getBoundingClientRect();
     const scrolls = getComputedStyle(document.querySelector('#app')).overflowY === 'auto';
     return r.left < -1 || r.right > innerWidth + 1 || (!scrolls && (r.top < -1 || r.bottom > innerHeight + 1));
   }).map(e => e.className + ':' + (e.getAttribute('aria-label') || e.textContent).slice(0, 25)));
@@ -84,7 +84,7 @@ async function journey(browser, name, size) {
   await world(p, 1); await stopAt(p, 'fatha').click(); await p.waitForSelector('.meet'); await p.waitForTimeout(400); await snap('14-vowel'); await p.locator('.card').nth(0).click(); await p.locator('.card').nth(1).click(); await p.click('.next');
   for (let i = 0; i < 4; i++) { await p.waitForSelector('.choose [data-answer=yes]:not(.yes)'); await p.click('[data-answer=yes]'); await p.waitForTimeout(1250); }
   await pops(p, 'بَ', 5); await p.waitForSelector('.done'); await p.click('.done .primary'); await p.waitForSelector('.stop'); assert.equal(await p.locator('.stop:not(.locked)').count(), 2);
-  await world(p, 3); await p.waitForTimeout(300); await snap('15-map-quran'); await stopAt(p, 'surah-1').click(); await p.waitForSelector('.page'); await p.click('.controls .primary'); await p.waitForSelector('.area.on'); await p.waitForTimeout(230); await snap('16-reciting');
+  await world(p, 3); await p.waitForTimeout(300); await snap('15-map-quran'); await stopAt(p, 'surah-1').click(); await p.waitForSelector('.page'); await p.click('.controls .primary'); await p.waitForSelector('.area.on'); await p.waitForTimeout(100); await p.waitForSelector('.area.ours'); await p.waitForTimeout(700); assert.match(await p.textContent('.turn'), /دورك يا سام/); await snap('16-our-turn'); await p.click('text=قرأتها!'); await p.waitForSelector('.area.ours[aria-label^="الآية ٢"]'); await p.click('text=خيارات'); await p.waitForTimeout(200); await snap('16b-options'); await p.click('.modes button >> nth=1'); await p.waitForTimeout(200); await snap('16c-listen'); await p.click('.controls > .primary');
   await p.waitForSelector('.finish:not([hidden])', { timeout: 15000 }); await p.click('.finish .primary'); await p.waitForSelector('.stop');
   await stopAt(p, 'find-1').click(); await p.waitForSelector('.activity .page'); await p.waitForTimeout(500); await snap('17-find'); await p.click('.bar .round');
   await gate(p); await p.waitForTimeout(200); await snap('18-parents'); if (shots) { await p.setViewportSize({ width: size.width, height: 2100 }); await p.screenshot({ path: `${shots}/${name}-19-parents-full.png` }); await p.setViewportSize(size); }
@@ -112,7 +112,7 @@ async function reading(browser) { // words by building, and finding ayahs, to th
   await stopAt(p, 'words-4').click();
   for (let i = 0; i < 6; i++) {
     await p.waitForSelector('.choose [data-answer=yes]:not(.yes), .tile:not([disabled])'); await noSpill(p, `words step ${i}`);
-    if (await p.locator('.build').count()) { const w = await p.evaluate(async () => { const { WORDS, pieces } = await import('/js/content.js'), src = document.querySelector('.show').getAttribute('src'); return pieces(WORDS[3].items.find(x => src.includes(x[1]))[0]); });
+    if (await p.locator('.build').count()) { const w = await p.evaluate(async () => { const { WORDS, pieces } = await import('/js/content.js'), src = document.querySelector('.show img').getAttribute('src'); return pieces(WORDS[3].items.find(x => src.includes(x[1]))[0]); });
       for (const x of w) await p.locator(`.tile:not([disabled])[data-letter="${x}"]`).first().click(); } else await p.click('[data-answer=yes]');
     await p.waitForTimeout(1450);
   }
@@ -120,7 +120,11 @@ async function reading(browser) { // words by building, and finding ayahs, to th
   await world(p, 3); await stopAt(p, 'find-112').click();
   for (let i = 0; i < 3; i++) { await p.waitForTimeout(900);
     for (let k = 1; k <= 4 && !(await p.locator('.area.right').count()); k++) { await p.locator(`.area[data-ayah="${k}"]`).first().click(); await p.waitForTimeout(60); } await p.waitForTimeout(1300); }
-  await p.waitForSelector('.done'); assert.deepEqual(p.errors, []); console.log('ok reading');
+  await p.waitForSelector('.done'); await p.click('.done .primary'); await chatThrough(p); await p.waitForSelector('.stop'); await stopAt(p, 'surah-108').click(); // by heart, and options that stay
+  await p.click('.modes button >> nth=2'); assert.equal(await p.locator('.area.veil').count(), 3); await p.waitForTimeout(200); await noSpill(p, 'by heart'); if (shots) await p.screenshot({ path: `${shots}/by-heart.png` });
+  for (const i of ['١', '٢', '٣']) { await p.locator(`.area[aria-label^="الآية ${i}"]`).first().click(); await p.waitForSelector(`.area.heard[aria-label^="الآية ${i}"]`); }
+  await p.waitForSelector('.finish:not([hidden])'); await p.click('text=خيارات'); await p.click('text=المنشاوي'); await p.reload(); await p.waitForSelector('.stop'); assert.deepEqual(await p.evaluate(() => { const q = JSON.parse(localStorage['quran-journey-v1']).settings.quran; return [q.reader, q.mode]; }), ['menshawey', 'heart']);
+  assert.deepEqual(p.errors, []); console.log('ok reading');
 }
 async function extras(browser) { // daily talk, games, colouring, old saved data
   const p = await open(browser, { width: 390, height: 844 }, { stored: JSON.stringify({ active: 'a', children: [{ id: 'a', name: 'علي', avatar: 'rabbit', done: { alif: 3, ba: 2 } }] }) });

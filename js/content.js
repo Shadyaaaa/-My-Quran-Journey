@@ -111,7 +111,7 @@ export const WORDS = [
 /** Splits a word into letters, each keeping its own marks. */
 export const pieces = w => w.match(/\p{L}\p{M}*/gu);
 
-const Q = [1, 112, 113, 114];
+const Q = [1, 112, 113, 114, 108, 110, 111, 106, 109, 107]; // the shortest and best known first
 export const WORLDS = [
   { id: 'letters', name: 'الحروف', stops: LETTERS.map(l => ({ id: l.id, kind: 'letter' })) },
   { id: 'harakat', name: 'الحركات', stops: HARAKAT.map(h => ({ id: h.id, kind: 'haraka' })) },

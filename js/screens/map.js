@@ -2,6 +2,7 @@ import { h, button, icon, stars, guide, hudhud } from '../ui.js';
 import { say, effect } from '../audio.js';
 import { WORLDS, letter, HARAKAT, WORDS, pic } from '../content.js';
 import { SURAHS } from '../quran-data.js';
+import { live } from '../friends.js';
 import { isOpen, worldOpen, homeWorld, dayKey } from '../progress.js';
 
 const ISLAND = (id, a, b, c, d) => `<svg viewBox="0 0 200 150" aria-hidden="true"><defs><linearGradient id="${id}g" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${id}r" x2=".3" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs><path d="M18 62c2 26 20 34 26 50 8 22 32 34 56 34s46-10 54-32c6-16 26-26 28-52z" fill="url(#${id}r)"/><path d="M44 112c18 8 30 4 42-4 16 12 34 12 48 2 8 6 14 6 20 4-8 22-30 32-54 32s-48-12-56-34z" fill="${d}" opacity=".55"/><path d="M58 78c4 10 4 20 0 28M140 80c-3 8-2 18 2 26" stroke="${d}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/><path d="M12 60c-4 12 6 26 18 20 6 14 22 14 28 2 8 14 26 12 32 0 8 14 26 14 34 0 8 10 22 10 28-2 12 8 40 2 36-20z" fill="${b}"/><path d="M100 24c50 0 90 16 90 38s-40 32-90 32S10 84 10 62s40-38 90-38z" fill="url(#${id}g)"/><path d="M40 46c16-10 38-14 60-14" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".45"/></svg>`;
@@ -48,7 +49,7 @@ export default function map(root, app, { world } = {}) {
           effect('tap'); app.go(a.to, { id: s.id, surah: s.surah });
         } },
         h('span', { class: 'isle', svg: LAND[at] }), h('img', { class: `prop ${i % 2 ? 'left' : ''}`, src: pic(props[i % props.length]), alt: '' }),
-        a.img ? h('img', { class: 'on-isle', src: pic(a.img), alt: '' }) : a.badge ? h('span', { class: 'on-isle badge' }, a.badge) : h('span', { class: 'on-isle', svg: MUSHAF }), a.ear && h('span', { class: 'ear', svg: icon.sound }),
+        a.img ? (i === waiting ? live(a.img, 'on-isle') : h('img', { class: 'on-isle', src: pic(a.img), alt: '' })) : a.badge ? h('span', { class: 'on-isle badge' }, a.badge) : h('span', { class: 'on-isle', svg: MUSHAF }), a.ear && h('span', { class: 'ear', svg: icon.sound }),
         h('span', { class: 'sign' }, a.sign), !open && h('span', { class: 'lock', svg: icon.lock }), !!c.done[s.id] && stars(c.done[s.id]));
     });
     road.replaceChildren(...clouds, line, ...nodes);

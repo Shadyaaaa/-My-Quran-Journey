@@ -2,6 +2,7 @@ import { h, wait } from '../ui.js';
 import { effect } from '../audio.js';
 import { WORDS, pieces, pic, shuffle } from '../content.js';
 import { praise, comfort } from '../talk.js';
+import { live } from '../friends.js';
 import { activity, choose } from './activity.js';
 
 export default function words(root, app, { id }) {
@@ -10,7 +11,7 @@ export default function words(root, app, { id }) {
   const others = w => [w, ...all.filter(x => x !== w)];
   const cheer = w => { const p = praise(child.name); return { show: `${w}! ${p}`, spoken: [w, p] }; };
   const read = w => c => choose(c, { ask: 'هيّا نقرأ الكلمة، ثم نختار صورتها.', options: others(w), show: h('div', { class: 'read' }, w), picture: o => pic(picOf[o]), yes: cheer(w) });
-  const name = w => c => choose(c, { ask: 'أيّ كلمة تناسب الصورة؟', options: others(w), wide: true, show: h('img', { class: 'show', src: pic(picOf[w]), alt: '' }), yes: cheer(w) });
+  const name = w => c => choose(c, { ask: 'أيّ كلمة تناسب الصورة؟', options: others(w), wide: true, show: live(picOf[w], 'show'), yes: cheer(w) });
   const build = w => c => {
     const parts = pieces(w); let at = 0, missed = 0;
     const slots = parts.map(() => h('span', { class: 'slot' }));
@@ -25,9 +26,9 @@ export default function words(root, app, { id }) {
       } }, parts[i]);
       return b;
     });
-    c.stage.append(h('div', { class: 'build' }, h('img', { class: 'show', src: pic(picOf[w]), alt: '' }), out, h('div', { class: 'tiles' }, tiles)));
+    c.stage.append(h('div', { class: 'build' }, live(picOf[w], 'show'), out, h('div', { class: 'tiles' }, tiles)));
     c.g.tell('هيّا نركّب الكلمة، حرفًا بعد حرف، من اليمين.');
   };
   return activity(root, app, { id, theme: 'words', steps: [read(all[0]), name(all[1]), build(all[0]), read(all[2]), build(all[1]), build(all[2])],
-    finish: () => ({ show: h('div', { class: 'three' }, set.items.map(([w, p]) => h('figure', {}, h('img', { src: pic(p), alt: '' }), h('figcaption', {}, w)))), say: `ما شاء الله يا ${child.name}! قرأنا ثلاث كلمات.` }) });
+    finish: () => ({ show: h('div', { class: 'three' }, set.items.map(([w, p]) => h('figure', {}, live(p), h('figcaption', {}, w)))), say: `ما شاء الله يا ${child.name}! قرأنا ثلاث كلمات.` }) });
 }

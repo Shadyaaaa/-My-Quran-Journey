@@ -5,7 +5,7 @@ const obj = v => v && typeof v === 'object' && !Array.isArray(v);
 const whole = (v, lo, hi, other) => Number.isInteger(v) && v >= lo && v <= hi ? v : other;
 const profile = c => ({ age: whole(c.age, 4, 10, null), level: whole(c.level, 1, 4, 1), talked: typeof c.talked === 'string' ? c.talked.slice(0, 10) : '', updated: whole(c.updated, 0, Number.MAX_SAFE_INTEGER, 0) });
 
-export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun' }, owner: null, deleted: [] });
+export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun', quran: { mode: 'after', reader: 'hosary', times: 1, turn: 1, slow: false, record: false } }, owner: null, deleted: [] });
 export const LOOKS = ['sun', 'sea', 'rose', 'forest'];
 
 export function parse(raw) {
@@ -14,6 +14,8 @@ export function parse(raw) {
   if (!obj(d)) return s;
   if (obj(d.settings)) for (const k of ['voice', 'sfx']) if (typeof d.settings[k] === 'boolean') s.settings[k] = d.settings[k];
   if (obj(d.settings) && LOOKS.includes(d.settings.look)) s.settings.look = d.settings.look;
+  const q = obj(d.settings) && obj(d.settings.quran) ? d.settings.quran : {}, z = s.settings.quran;
+  for (const [k, ok] of Object.entries({ mode: ['after', 'listen', 'heart'], reader: ['hosary', 'menshawey'], times: [1, 2, 3], turn: [1, 1.5, 2], slow: [true, false], record: [true, false] })) if (ok.includes(q[k])) z[k] = q[k];
   if (typeof d.owner === 'string') s.owner = d.owner;
   if (Array.isArray(d.deleted)) s.deleted = d.deleted.filter(x => typeof x === 'string').slice(-50);
   const list = Array.isArray(d.children) ? d.children : [];

@@ -3,9 +3,12 @@ import { h, button, icon, guide, stars, confetti, land, wait } from '../ui.js';
 import { say, effect, stopReciting } from '../audio.js';
 import { shuffle, arabicDigits } from '../content.js';
 import { starsFor } from '../progress.js';
+import { live } from '../friends.js';
 import { praise, comfort } from '../talk.js';
 
+const WORLD = ['letters', 'harakat', 'words', 'quran'];
 export function activity(root, app, { id, theme, steps, finish }) {
+  const home = ['map', { world: WORLD.indexOf(theme) }];
   const g = guide(say), fill = h('i'), stage = h('section', { class: 'stage' });
   let step = 0, mistakes = 0, alive = true, tidy = null;
   const next = button('primary next', '', icon.next, () => ctx.advance(), 'التالي'); next.hidden = true;
@@ -15,7 +18,7 @@ export function activity(root, app, { id, theme, steps, finish }) {
     ready() { next.hidden = false; }, miss() { mistakes++; },
     advance() { if (!alive || step >= steps.length) return; stopReciting(); step++; run(); },
   };
-  root.append(land(theme), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go('map')),
+  root.append(land(theme), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go(...home)),
     h('div', { class: 'progress', role: 'img', 'aria-label': 'تقدّم الدرس' }, fill)), stage, g.el, next);
   function run() {
     tidy?.(); tidy = null; next.hidden = true; stage.replaceChildren(); delete stage.dataset.step;
@@ -25,9 +28,9 @@ export function activity(root, app, { id, theme, steps, finish }) {
   function done() {
     const before = Object.keys(app.child.done).length, n = starsFor(mistakes); app.finish(id, n);
     const after = Object.keys(app.child.done).length, f = finish(ctx);
-    const onward = n === 1 ? ['talk', { kind: 'brave' }] : after > before && after % 5 === 0 ? ['talk', { kind: 'milestone', count: `${arabicDigits(after)} ${after <= 10 ? 'دروس' : 'درسًا'}` }] : ['map'];
+    const onward = n === 1 ? ['talk', { kind: 'brave', then: home }] : after > before && after % 5 === 0 ? ['talk', { kind: 'milestone', then: home, count: `${arabicDigits(after)} ${after <= 10 ? 'دروس' : 'درسًا'}` }] : home;
     effect('win'); if (!f.quiet) confetti(root);
-    stage.append(h('div', { class: 'done' }, f.show, stars(n), button('primary wide', '', icon.next, () => app.go(...onward), 'نُكمل الرحلة')));
+    stage.append(h('div', { class: 'done' }, h('div', { class: 'party' }, f.show, !f.quiet && live(app.child.avatar, 'dance')), stars(n), button('primary wide', '', icon.next, () => app.go(...onward), 'نُكمل الرحلة')));
     g.tell(f.say, f.spoken);
   }
   run();

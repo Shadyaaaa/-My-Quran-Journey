@@ -31,6 +31,7 @@ export const icon = {
   parents: I('<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6"/><circle cx="17.500" cy="11" r="2.300"/><path d="M17 15.500c2.700 0 4 1.500 4 4.500"/>'),
   plus: I('<path d="M12 5v14M5 12h14"/>'),
   check: I('<path d="M5 13l4.500 4.500L19 7"/>'),
+  gear: I('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/>'),
   eraser: I('<path d="M14 5l5 5-9 9H6l-3-3zM9 10l5 5"/>'),
 };
 export const STAR = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4.500l5.900 12.200 13.400 1.800-9.800 9.300 2.400 13.300L24 34.600 12.100 41.100l2.400-13.300-9.800-9.300 13.400-1.800z" fill="var(--star,#ffb627)" stroke="var(--star-edge,#d98200)" stroke-width="2.500" stroke-linejoin="round"/></svg>';

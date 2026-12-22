@@ -46,7 +46,7 @@ svg,img{display:block}
 .isle{position:absolute;inset:auto 0 0}.on-isle{position:absolute;left:50%;top:0;width:104px;margin-left:-52px;z-index:1;filter:drop-shadow(0 5px 4px rgb(43 35 80/.28))}
 .badge{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff,#ffd9ee);color:var(--pome);font-weight:700;font-size:46px;line-height:1}.haraka span.badge{width:92px;margin-left:-46px;top:6px}
 .prop{position:absolute;right:6px;top:30px;width:52px;filter:drop-shadow(0 3px 2px rgb(43 35 80/.25))}.prop.left{right:auto;left:6px}.locked .prop{filter:saturate(.12) brightness(1.06);opacity:.8}.ear{position:absolute;left:22px;top:2px;width:44px;height:44px;padding:8px;border-radius:50%;background:var(--saffron);z-index:2}
-span.on-isle{width:116px;margin-left:-58px;top:4px}
+span.on-isle{width:116px;margin-left:-58px;top:4px}span.on-isle.live-pic{position:absolute;width:104px;margin-left:-52px;top:0}span.on-isle.friend{width:88px;margin-left:-44px;top:-16px}
 .sign{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:var(--paper);border-radius:16px;min-width:60px;padding:2px 16px 4px;font-weight:700;font-size:34px;line-height:1.35;box-shadow:inset 0 -4px 0 #e6d9bd,0 3px 8px rgb(43 35 80/.22);white-space:nowrap}
 .sign{z-index:2}.surah .sign,.find .sign,.haraka .sign,.words .sign{font-size:21px}.surah .sign{color:var(--leaf-d)}
 .locked .isle,.locked .on-isle{filter:saturate(.12) brightness(1.06);opacity:.86}.locked .sign{color:var(--soft)}
@@ -138,7 +138,7 @@ div.again{position:relative;z-index:3;display:flex;gap:12px;flex-wrap:wrap;justi
 .slot{border:4px dashed rgb(43 35 80/.4);background:rgb(255 255 255/.55)}.slot.full{border:4px solid var(--leaf);background:#d5f0dd}.joined{background:var(--paper);border-radius:24px;padding:2px 34px 6px;font-weight:700;font-size:clamp(48px,11vmin,92px);line-height:1.5;animation:jump 420ms var(--spring)}
 .tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.tile{background:var(--paper);box-shadow:inset 0 -7px 0 #e6d9bd,0 5px 10px rgb(43 35 80/.18);transition:transform 160ms var(--out),opacity 160ms ease}.tile:active{transform:scale(.95)}.tile:disabled{opacity:.25}.tile.hint{background:#fff0c2;box-shadow:inset 0 -7px 0 var(--saffron)}
 .three{display:flex;gap:16px}.three figure{text-align:center}.three img{width:clamp(70px,16vmin,130px)}.three figcaption{font-weight:700;font-size:clamp(20px,4vmin,30px);background:var(--paper);border-radius:14px}
-.talk-box{position:absolute;inset:84px 16px 16px;display:grid;align-content:center;justify-items:center;gap:clamp(16px,4vmin,34px)}.talk-box .guide{position:static;max-width:min(760px,100%)}.talk-box .bird{width:clamp(130px,34vmin,300px)}.talk-box .bubble{font-size:clamp(21px,3.7vmin,32px);padding:14px 26px;margin-bottom:clamp(70px,17vmin,150px)}
+.talk-box{position:absolute;inset:84px 16px 16px;display:grid;align-content:center;justify-items:center;gap:clamp(16px,4vmin,34px)}.talk-box .guide{position:static;flex:0 1 auto;max-width:760px}.talk-box .bird{width:clamp(130px,34vmin,300px)}.talk-box .bubble{font-size:clamp(21px,3.7vmin,32px);padding:14px 26px;margin-bottom:clamp(70px,17vmin,150px)}
 .answers{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch}.answer{min-height:72px;padding:10px 28px 16px;border-radius:26px;background:var(--paper);font-weight:700;font-size:clamp(20px,3.4vmin,28px);box-shadow:inset 0 -8px 0 #e6d9bd,0 5px 12px rgb(43 35 80/.18);transition:transform 160ms var(--out);animation:rise 280ms var(--out) backwards}.answer:active{transform:scale(.95)}.answer:nth-child(2){animation-delay:60ms}.answer:nth-child(3){animation-delay:110ms}.answer img{width:clamp(56px,12vmin,92px);margin:0 auto 4px}.answer.big{background:var(--saffron);box-shadow:inset 0 -8px 0 var(--saffron-d),0 5px 12px rgb(43 35 80/.2);font-size:clamp(24px,4.4vmin,36px);padding-inline:44px}.prize{width:clamp(84px,18vmin,150px);animation:jump 480ms var(--spring)}
 .panel{background:var(--paper);border-radius:32px;padding:24px;width:min(520px,100%);display:grid;justify-items:center;gap:12px;text-align:center;box-shadow:0 10px 26px rgb(43 35 80/.18)}
 .dots{display:flex;gap:7px;margin-inline:auto;padding-left:64px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--saffron);border:3px solid var(--paper)}
@@ -146,16 +146,50 @@ div.again{position:relative;z-index:3;display:flex;gap:12px;flex-wrap:wrap;justi
 .ages,.levels{display:flex;flex-wrap:wrap;gap:8px}.age,.level{min-width:48px;min-height:48px;border-radius:16px;background:#f1e9d6;font-weight:700;font-size:22px;border:3px solid transparent;padding:0 6px}.level{font-size:18px;padding:0 16px}.age[aria-pressed=true],.level[aria-pressed=true]{background:var(--ink);color:#fff}.error{color:var(--pome-d);font-weight:700;font-size:17px}.error:empty{display:none}
 .activity .page{background:#fff}.page-box{container-type:size;width:100%;height:100%;display:grid;place-items:center;grid-row:1}.stage[data-step=find]{grid-template-rows:minmax(0,1fr) auto;gap:10px;padding-top:2px}.hear{display:flex;gap:10px;align-items:center}.area.right{background:rgb(63 166 106/.45)}.area.other{background:rgb(229 65 94/.18)}.verse-done{font-weight:700;font-size:clamp(28px,6vmin,48px);background:var(--paper);border-radius:22px;padding:4px 28px 8px}
 
-/* mushaf */
-.screen-surah{background:#123f35;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);color:#fff}
-.screen-surah .bar .btn,.screen-surah .controls{color:var(--ink)}
+/* living pictures */
+.live-pic{display:block;position:relative}.live-pic>img{width:100%;display:block}
+.move-walk>img{animation:walk 1s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes walk{from{transform:rotate(-4deg) translateX(-3%)}50%{transform:translateY(-4%)}to{transform:rotate(4deg) translateX(3%)}}
+.move-fly>img{animation:fly 1.5s ease-in-out infinite alternate}@keyframes fly{from{transform:translateY(5%) rotate(-5deg)}to{transform:translateY(-7%) rotate(5deg)}}
+.move-swim>img{animation:swim 1.3s ease-in-out infinite alternate}@keyframes swim{from{transform:translateX(5%) rotate(5deg) skewY(2deg)}to{transform:translateX(-6%) rotate(-5deg) skewY(-2deg)}}
+.move-glow>img{animation:glow 1.8s ease-in-out infinite alternate}@keyframes glow{to{transform:scale(1.07) rotate(8deg)}}
+.move-bounce>img{animation:squash 1.4s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes squash{from{transform:scale(1.03,.96)}to{transform:scale(.98,1.04) translateY(-3%)}}
+.friend{aspect-ratio:1/1.32}.friend .face{position:absolute;inset:0 0 auto;z-index:1;animation:tilt 2.2s ease-in-out infinite alternate;transform-origin:50% 90%}.friend .face img{width:100%;display:block}@keyframes tilt{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-2%)}}
+.friend .body{position:absolute;inset:auto 6% 0;height:46%}.friend .body svg{width:100%;height:100%;overflow:visible}
+.friend .arm.right{transform-box:fill-box;transform-origin:10% 0;animation:wave 700ms ease-in-out infinite alternate}@keyframes wave{from{transform:rotate(-95deg)}to{transform:rotate(-128deg)}}
+.lid{position:absolute;width:10%;height:13%;margin:-6.5% 0 0 -5%;border-radius:50%;transform:scaleY(0);transform-origin:50% 0;animation:lid 3.8s infinite}.lid.wide{width:22%;height:24%;margin:-12% 0 0 -11%}@keyframes lid{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.live-pic.jump{animation:leap 520ms var(--out)}@keyframes leap{30%{transform:translateY(-22%) scale(.96,1.06)}65%{transform:translateY(0) scale(1.08,.9)}}
+.dance{width:clamp(96px,22vmin,180px)}.dance.friend .arm.left{transform-box:fill-box;transform-origin:90% 0;animation:wave2 500ms ease-in-out infinite alternate}@keyframes wave2{from{transform:rotate(95deg)}to{transform:rotate(130deg)}}.dance>*{animation-duration:900ms}.dance.friend{animation:hopdance 620ms ease-in-out infinite alternate}@keyframes hopdance{to{transform:translateY(-9%)}}
+.party{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vmin,28px)}.word .live-pic{width:clamp(96px,28vmin,210px);margin:0 auto}.three .live-pic{width:clamp(70px,16vmin,130px)}
+.pair{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:min(980px,100%)}.pal{width:clamp(84px,20vmin,170px);flex:none}
+
+/* mushaf and the Quran circle */
+.screen-surah{background:radial-gradient(90% 60% at 50% 100%,#2c6a5b,transparent),linear-gradient(#1b1642,#2f2a6b 55%,#1d4b47);display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr);color:#fff}
+.screen-surah .bar .btn,.screen-surah .controls,.screen-surah .bubble,.modes{color:var(--ink)}
+.worlds.modes{order:0;width:auto;justify-self:center;margin-bottom:10px}.modes button{min-height:46px;flex:none!important;padding-inline:clamp(10px,3vw,20px)!important}
 .screen-surah .stage{position:static;container-type:size;padding:0 12px}
-.page{position:relative;width:min(100cqw,calc(100cqh*var(--ratio)),1000px);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.3)}
-.area{position:absolute;border-radius:10px;mix-blend-mode:multiply;transition:background-color 220ms ease}.area.heard{background:rgb(63 166 106/.1)}.area.on{background:rgb(255 182 39/.5)}
-.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:14px 16px 18px}.finish{display:flex;align-items:center;gap:14px}.finish .stars i{width:38px}
-.screen-surah .guide{transition:opacity 250ms ease;max-width:300px}.screen-surah .bird{width:92px}.screen-surah .bubble{color:var(--ink);font-size:17px;margin-bottom:34px;padding:6px 14px}.screen-surah .guide.quiet{opacity:0;visibility:hidden}
-@media(max-width:1000px){.screen-surah .guide{position:static;grid-row:4;margin:0 12px 8px;max-width:none}.screen-surah .guide.quiet{display:none}}
-@media(max-height:560px){.screen-surah .guide{display:none}.screen-surah .controls{padding:8px}.screen-surah .btn:not(.round){min-height:50px;font-size:18px}}
+.page{position:relative;width:min(100cqw,calc(100cqh*var(--ratio)),1000px);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.3)}.page>img{width:100%;height:100%}
+.area{position:absolute;border-radius:10px;mix-blend-mode:multiply;transition:background-color 220ms ease}.area.heard{background:rgb(63 166 106/.1)}.area.on{background:rgb(255 182 39/.5)}.area.ours{background:rgb(92 190 235/.5)}
+.area.veil{mix-blend-mode:normal;background:linear-gradient(135deg,#cfe9d6,#a9d6b8);border:2px solid #7fbf97}
+.circle{position:relative;height:clamp(128px,25dvh,250px);margin-top:10px;display:flex;align-items:flex-end;justify-content:center}
+.circle::before{content:"";position:absolute;inset:auto 50% 0 auto;transform:translateX(50%);width:min(860px,96%);height:46%;border-radius:50%;background:radial-gradient(#c7515f,#8d2f45 68%,#6d2036);box-shadow:inset 0 0 0 6px rgb(255 214 140/.5)}
+.teacher{position:relative;height:112%;aspect-ratio:200/236;z-index:2;margin-inline-end:-2%}.pupils{order:2;display:flex;height:60%;margin-bottom:1.5%}.pupil{position:relative;height:100%;aspect-ratio:200/236;margin-inline-start:-3.2%;transition:transform 300ms var(--out),filter 300ms ease}.pupil:nth-child(even){margin-bottom:2%;transform:translateY(-7%)}
+.circle svg{height:100%;width:100%;display:block;overflow:visible}
+.sway,.nod,.mouth,.eyes{transform-box:fill-box}.sway{transform-origin:50% 100%}.nod{transform-origin:50% 88%}.eyes{transform-origin:50% 50%;animation:blink 4.4s infinite}.pupil:nth-child(2) .eyes{animation-delay:.9s}.pupil:nth-child(3) .eyes{animation-delay:2.1s}.pupil:nth-child(4) .eyes{animation-delay:1.5s}
+.mouth{transform:scaleY(0);transform-origin:50% 20%}
+[data-turn=teacher] .teacher .mouth,[data-turn=ours] .pupil .mouth,[data-turn=kids] .pupil .mouth{animation:recite 420ms ease-in-out infinite alternate}@keyframes recite{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+[data-turn=teacher] .teacher .smile,[data-turn=ours] .pupil .smile,[data-turn=kids] .pupil .smile{opacity:0}
+[data-turn=teacher] .teacher .sway,[data-turn=ours] .pupil .sway,[data-turn=kids] .pupil .sway{animation:rock 1.5s ease-in-out infinite alternate}@keyframes rock{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+[data-turn=ours] .teacher .nod,[data-turn=teacher] .pupil .nod{animation:listen 1.9s ease-in-out infinite alternate}@keyframes listen{from{transform:rotate(-3deg)}to{transform:rotate(4deg) translateY(2%)}}
+.pupil:nth-child(2) *{animation-delay:.18s}.pupil:nth-child(3) *{animation-delay:.32s}.pupil:nth-child(4) *{animation-delay:.1s}
+[data-turn=ours] .pupil,[data-turn=kids] .pupil{filter:drop-shadow(0 0 12px rgb(255 224 140/.75))}[data-turn=joy] .pupil,[data-turn=joy] .teacher{animation:hopdance 560ms ease-in-out infinite alternate}[data-turn=joy] .pupil:nth-child(odd){animation-delay:.2s}
+.cue{position:absolute;z-index:3;inset:auto 0 calc(100% - 30px);display:grid;justify-items:center;gap:5px;pointer-events:none}.turn{background:var(--saffron);color:var(--ink);font-weight:700;font-size:clamp(18px,3vmin,27px);line-height:1.4;border-radius:20px;padding:3px 20px 6px;max-width:94%;text-align:center;box-shadow:0 4px 12px rgb(0 0 0/.3)}.turn:empty{display:none}[data-turn=teacher] .turn,[data-turn=rest] .turn{background:var(--paper)}
+.clock{width:180px;height:10px;border-radius:5px;background:rgb(255 255 255/.3);overflow:hidden}.clock i{display:block;height:100%;background:var(--saffron);border-radius:5px;transform-origin:100% 50%}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:12px 16px 16px;position:relative;z-index:4}.finish{display:flex;align-items:center;gap:14px}.finish .stars i{width:38px}
+.sheet{position:absolute;inset:auto 0 calc(100% + 6px);margin-inline:auto;width:min(620px,calc(100% - 24px));max-height:62dvh;overflow:auto;background:var(--paper);border-radius:26px;padding:16px 20px;display:grid;gap:12px;box-shadow:0 10px 34px rgb(0 0 0/.4);z-index:8}.opt{display:grid;gap:6px}.sheet .level{min-height:46px}
+.screen-surah .guide{transition:opacity 250ms ease;max-width:290px}.screen-surah .bird{width:86px}.screen-surah .bubble{font-size:17px;margin-bottom:34px;padding:6px 14px}.screen-surah .guide.quiet{opacity:0;visibility:hidden}
+.screen-surah>.bar{grid-row:1}.screen-surah>.modes{grid-row:2}.screen-surah>.stage{grid-row:3}.screen-surah>.circle{grid-row:4}.screen-surah>.controls{grid-row:5}
+@media(max-width:1100px){.screen-surah .guide{display:none}}
+@media(max-height:560px){.screen-surah{grid-template:auto minmax(0,1fr) auto/minmax(0,1.25fr) minmax(0,1fr)}.screen-surah>.bar{grid-column:1;padding:6px 12px}.screen-surah>.stage{grid-row:2/4;grid-column:1;padding-bottom:10px}.screen-surah>.modes{grid-row:1;grid-column:2;margin:8px 8px 0}.modes button{padding-inline:11px;font-size:16px}.screen-surah>.circle{grid-row:2;grid-column:2;align-self:end;height:min(150px,40dvh)}.screen-surah>.controls{grid-row:3;grid-column:2;padding:8px;gap:8px}.screen-surah .btn:not(.round){min-height:48px;font-size:17px;padding-inline:16px}.sheet{max-height:70dvh}}
 
 /* colouring */
 .screen-colour{background:#f7c9a6}.screen-colour .bar{gap:10px}

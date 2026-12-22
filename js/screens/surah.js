@@ -1,53 +1,100 @@
+// The mushaf page with the Quran circle: repeat after the teacher, listen, or say it by heart.
 import { h, button, icon, guide, stars } from '../ui.js';
-import { say, recite, loadAyah, stopReciting, effect } from '../audio.js';
+import { say, recite, loadAyah, stopReciting, playOwn, ayahSeconds, effect } from '../audio.js';
+import { listen } from '../voices.js';
 import { SURAHS } from '../quran-data.js';
 import { arabicDigits } from '../content.js';
+import { teacher, pupils } from '../people.js';
+
+const MODES = { after: 'القارئ ونحن', listen: 'استماع', heart: 'من الذاكرة' };
+const HELLO = { after: 'يقرأ الشيخ آية، ثم نقرأ بعده بصوت جميل.', listen: 'هيّا نستمع، وننظر إلى الآية المضيئة.', heart: 'هيّا نقرأ من الذاكرة، ثم نلمس الآية لنتأكّد.' };
 
 export default function surah(root, app, { id, surah: n }) {
-  const s = SURAHS[n], g = guide(say);
-  const order = Object.keys(s.rects).map(Number).sort((a, b) => a - b); // 0 is the basmala line
-  const heard = new Set(); let at = order[0], playing = false, repeat = false, alive = true, turn = 0;
+  const s = SURAHS[n], name = app.child.name, g = guide(say);
+  const order = Object.keys(s.rects).map(Number).sort((a, b) => a - b), ayahs = order.filter(Boolean); // 0 is the basmala line
+  const q = () => app.state.settings.quran, set = p => app.set({ ...app.state, settings: { ...app.state.settings, quran: { ...q(), ...p } } });
+  const heard = new Set(), own = new Map(); let at = order[0], playing = false, reading = false, alive = true, turn = 0, endTurn = null;
+  const where = a => a ? [n, a] : [1, 1], preload = () => order.forEach(a => loadAyah(...where(a), q().reader)); preload();
+
+  // the page
   const page = h('div', { class: 'page', style: `aspect-ratio:${s.w}/${s.h};--ratio:${s.w / s.h}` }, h('img', { src: s.image, alt: `سورة ${s.name} من مصحف المدينة النبوية` }));
   const areas = new Map(order.map(a => [a, s.rects[a].map((r, i) => h('button', { type: 'button', class: 'area', tabindex: i ? -1 : null, 'aria-hidden': i ? 'true' : null,
-    'aria-label': a ? `الآية ${arabicDigits(a)}: ${s.ayahs[a - 1]}` : 'البسملة', style: `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`, onclick: () => from(a) }))]));
+    'aria-label': a ? `الآية ${arabicDigits(a)}: ${s.ayahs[a - 1]}` : 'البسملة', style: `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`, onclick: () => touch(a) }))]));
   page.append(...[...areas.values()].flat());
-  order.forEach(a => a ? loadAyah(n, a) : loadAyah(1, 1));
+  const each = (a, f) => areas.get(a).forEach(f), light = (a, who = 'on') => areas.forEach((els, k) => els.forEach(e => { e.classList.toggle('on', k === a && who === 'on'); e.classList.toggle('ours', k === a && who === 'ours'); }));
 
-  const playIcon = h('span', { class: 'ico', svg: icon.play }), playText = h('span', {}, 'هيّا نستمع');
-  const playBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => playing ? pause() : from(at) }, playIcon, playText);
-  const repBtn = h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', onclick: () => { repeat = !repeat; repBtn.setAttribute('aria-pressed', String(repeat)); } },
-    h('span', { class: 'ico', svg: icon.repeat }), h('span', {}, 'كل آية ٣ مرات'));
-  let reading = false; // no recitation here: the family reads, and touches each ayah after reading it
-  const note = h('p', { class: 'note', hidden: true }, 'التلاوة غير متوفرة هنا الآن. هيّا نقرأ مع الأهل، ونلمس كل آية بعد قراءتها.');
-  function readOne(a) { light(a); heard.add(a); areas.get(a).forEach(e => e.classList.add('heard')); if (heard.size === order.length) finished(); }
-  const end = h('div', { class: 'finish', hidden: true });
+  // the circle
+  const banner = h('p', { class: 'turn', role: 'status' }), bar = h('i'), clock = h('div', { class: 'clock', hidden: true }, bar);
+  const circle = h('div', { class: 'circle', 'data-turn': 'rest' }, h('div', { class: 'pupils', 'aria-hidden': 'true' }, pupils().map(p => h('div', { class: 'pupil', svg: p }))), h('div', { class: 'teacher', 'aria-hidden': 'true', svg: teacher() }), h('div', { class: 'cue' }, banner, clock));
+  const scene = (who, text) => { circle.dataset.turn = who; banner.textContent = text; clock.hidden = who !== 'ours'; };
 
-  const light = a => areas.forEach((els, k) => els.forEach(e => e.classList.toggle('on', k === a)));
-  function show(p) { playing = p; playIcon.innerHTML = p ? icon.pause : icon.play; playText.textContent = p ? 'توقّف' : heard.size ? 'نُكمل الاستماع' : 'هيّا نستمع'; }
-  function pause() { turn++; stopReciting(); light(null); show(false); }
+  // controls
+  const playIcon = h('span', { class: 'ico' }), playText = h('span', {}), playBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => playing ? pause() : from(at) }, playIcon, playText);
+  const readBtn = button('primary', '', icon.check, () => endTurn?.(), 'قرأتها!'), ownBtn = button('', '', icon.sound, hearOwn, 'لنسمع تلاوتنا'); readBtn.hidden = ownBtn.hidden = true;
+  const tabs = h('div', { class: 'worlds modes', role: 'group', 'aria-label': 'طريقة القراءة' }), sheet = h('div', { class: 'sheet', hidden: true });
+  const optBtn = h('button', { type: 'button', class: 'btn', 'aria-expanded': 'false', onclick: () => { sheet.hidden = !sheet.hidden; optBtn.setAttribute('aria-expanded', String(!sheet.hidden)); } }, h('span', { class: 'ico', svg: icon.gear }), h('span', {}, 'خيارات'));
+  const note = h('p', { class: 'note', hidden: true }, 'التلاوة غير متوفرة هنا الآن. هيّا نقرأ مع الأهل، ونلمس كل آية بعد قراءتها.'), end = h('div', { class: 'finish', hidden: true });
+  function options() {
+    const row = (label, key, list) => h('div', { class: 'opt', role: 'group', 'aria-label': label }, h('b', {}, label), h('div', { class: 'levels' }, list.map(([v, t]) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(q()[key] === v), onclick: () => { pause(); set({ [key]: v }); if (key === 'reader') preload(); options(); } }, t))));
+    sheet.replaceChildren(row('القارئ', 'reader', [['hosary', 'الحصري المعلّم'], ['menshawey', 'المنشاوي']]), row('تكرار الآية', 'times', [[1, 'مرة'], [2, 'مرتان'], [3, '٣ مرات']]), row('وقت القراءة لنا', 'turn', [[1, 'عادي'], [1.5, 'أطول'], [2, 'أطول كثيرًا']]),
+      row('سرعة القارئ', 'slow', [[false, 'عادية'], [true, 'أبطأ']]), row('تسجيل صوتنا لنسمعه', 'record', [[false, 'لا'], [true, 'نعم']]), h('p', { class: 'help' }, 'التسجيل لا يُحفظ ولا يُرسل، ويزول عند الخروج من السورة.'));
+  }
+  function modes() {
+    tabs.replaceChildren(...Object.entries(MODES).map(([k, t]) => h('button', { type: 'button', 'aria-current': q().mode === k ? 'true' : null, onclick: () => { pause(); set({ mode: k }); modes(); g.el.classList.remove('quiet'); g.tell(HELLO[k]); } }, t)));
+    root.dataset.mode = q().mode; const heart = q().mode === 'heart'; heard.clear(); end.hidden = true;
+    areas.forEach((els, a) => els.forEach(e => { e.classList.remove('heard'); e.classList.toggle('veil', heart && !!a); })); at = order[0]; playBtn.hidden = heart; sheet.hidden = true; optBtn.setAttribute('aria-expanded', 'false'); scene('rest', HELLO[q().mode]); show(false);
+  }
+  function show(p) { playing = p; playIcon.innerHTML = p ? icon.pause : icon.play; playText.textContent = p ? 'توقّف' : heard.size ? 'نُكمل' : 'هيّا نبدأ'; if (!p) readBtn.hidden = true; }
+  function pause() { turn++; endTurn?.(true); stopReciting(); light(null); scene('rest', ''); show(false); }
+  function mark(a) { heard.add(a); each(a, e => e.classList.add('heard')); }
+  function touch(a) {
+    if (reading) { light(a); mark(a); if (heard.size === order.length) finished(); return; }
+    if (q().mode === 'heart' && a) return peek(a);
+    from(a);
+  }
+  async function peek(a) {
+    const mine = ++turn; stopReciting(); each(a, e => e.classList.remove('veil')); light(a); scene('teacher', '');
+    const r = await recite(...where(a), q()); if (!alive || mine !== turn) return;
+    light(null); scene('rest', 'هل كانت كما قرأنا؟'); if (r === 'missing') note.hidden = false; mark(a); if (ayahs.every(x => heard.has(x))) finished();
+  }
+
+  /** The child's turn: as long as the ayah and a little more. They can finish early. */
+  async function ours(a) {
+    const secs = Math.max(3, ayahSeconds(...where(a), q().reader) * 1.25 * q().turn / (q().slow ? .8 : 1));
+    light(a, 'ours'); scene('ours', `دورك يا ${name}!`); readBtn.hidden = false;
+    let stop = null; if (q().record) stop = await listen(60, () => {}).catch(() => { set({ record: false }); options(); banner.textContent = `دورك يا ${name}! (لم نستطع التسجيل)`; return null; });
+    const run = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: secs * 1000, fill: 'both' });
+    const cut = await new Promise(ok => { const t = setTimeout(() => ok(false), secs * 1000); endTurn = c => { clearTimeout(t); ok(!!c); }; });
+    endTurn = null; run.cancel(); readBtn.hidden = true;
+    if (stop) { const b = await stop(); if (!cut && alive && b.size > 200) { if (own.has(a)) URL.revokeObjectURL(own.get(a)); own.set(a, URL.createObjectURL(b)); ownBtn.hidden = false; } }
+  }
   async function from(a) {
-    if (reading) return readOne(a);
-    const mine = ++turn; show(true); g.el.classList.add('quiet');
+    pause(); const mine = turn, on = () => alive && mine === turn; show(true); end.hidden = true; sheet.hidden = true; optBtn.setAttribute('aria-expanded', 'false'); g.el.classList.add('quiet');
     for (let i = order.indexOf(a); i < order.length; i++) {
-      at = order[i]; light(at);
-      areas.get(at)[0].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      for (let k = 0; k < (repeat ? 3 : 1); k++) {
-        const r = at ? await recite(n, at) : await recite(1, 1);
-        if (!alive || mine !== turn) return;
-        if (r === 'missing' || r === 'blocked') { if (r === 'missing') { reading = true; note.hidden = false; playBtn.hidden = repBtn.hidden = true; } light(null); show(false); return; }
-        if (r === 'stopped') { light(null); show(false); return; }
+      at = order[i];
+      for (let k = 0; k < q().times; k++) {
+        light(at); each(at, (e, j) => j || e.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); scene('teacher', q().mode === 'after' ? 'نستمع إلى الشيخ' : '');
+        const r = await recite(...where(at), q()); if (!on()) return;
+        if (r === 'missing') { reading = true; note.hidden = false; playBtn.hidden = optBtn.hidden = tabs.hidden = true; }
+        if (r !== 'ended') { light(null); scene('rest', ''); show(false); return; }
+        if (q().mode === 'after') { await ours(at); if (!on()) return; }
       }
-      heard.add(at); areas.get(at).forEach(e => e.classList.add('heard'));
+      mark(at);
     }
-    at = order[0]; light(null); show(false); if (heard.size === order.length) finished();
+    at = order[0]; light(null); show(false); if (heard.size === order.length) finished(); else scene('rest', '');
+  }
+  async function hearOwn() {
+    pause(); const mine = turn; show(true);
+    for (const a of order.filter(x => own.has(x))) { light(a, 'ours'); scene('teacher', 'هذا صوتنا!'); circle.dataset.turn = 'kids'; await playOwn(own.get(a)); if (!alive || mine !== turn) return; }
+    light(null); scene('rest', ''); show(false);
   }
   function finished() {
-    app.finish(id, 3); effect('win'); g.el.classList.remove('quiet');
+    app.finish(id, 3); effect('win'); g.el.classList.remove('quiet'); circle.dataset.turn = 'joy'; banner.textContent = '';
     end.replaceChildren(stars(3), button('primary', '', icon.next, () => app.go('map', { world: 3 }), 'نُكمل الرحلة')); end.hidden = false;
-    g.tell(`ما شاء الله يا ${app.child.name}! ${reading ? 'قرأنا' : 'استمعنا إلى'} سورة ${s.name} كاملة.`);
+    g.tell(`ما شاء الله يا ${name}! ${reading || q().mode !== 'listen' ? 'قرأنا' : 'استمعنا إلى'} سورة ${s.name} كاملة.`);
   }
-  root.append(h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go('map')), h('h1', {}, `سورة ${s.name}`)),
-    h('section', { class: 'stage' }, page), h('div', { class: 'controls' }, playBtn, repBtn, note, end), g.el);
-  g.tell(`هيّا نستمع إلى سورة ${s.name}، وننظر إلى الآية المضيئة.`);
-  return () => { alive = false; turn++; };
+  root.append(h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go('map', { world: 3 })), h('h1', {}, `سورة ${s.name}`)), tabs,
+    h('section', { class: 'stage' }, page), circle, h('div', { class: 'controls' }, sheet, playBtn, readBtn, optBtn, ownBtn, note, end), g.el);
+  options(); modes(); g.tell(`${HELLO[q().mode]}`);
+  return () => { alive = false; turn++; endTurn?.(true); own.forEach(u => URL.revokeObjectURL(u)); delete root.dataset.mode; };
 }

@@ -1,5 +1,6 @@
 // Three kinds of sound, never mixed: recitation (a real reciter), the guide's voice, small effects.
 import { recorded } from './voices.js';
+import { TIMES } from './recitation-times.js';
 
 let settings = { voice: true, sfx: true };
 export const configure = s => { settings = s; if (!s.voice) hush(); };
@@ -32,7 +33,7 @@ function playUrl(url) {
     const end = r => { if (finish === resolve) { finish = null; reciting = false; resolve(r); } };
     player.onended = () => end('ended');
     player.onerror = () => end('missing');
-    player.src = url;
+    player.src = url; player.playbackRate = 1;
     player.play().catch(e => { if (e.name !== 'AbortError') end(e.name === 'NotAllowedError' ? 'blocked' : 'missing'); });
   });
 }
@@ -68,9 +69,10 @@ export const hasArabicVoice = () => !!window.speechSynthesis?.getVoices().some(v
 window.speechSynthesis?.getVoices(); // starts loading the list
 
 const cache = new Map();
-const ayahFile = (s, n) => `assets/quran/audio/${String(s).padStart(3, '0')}${String(n).padStart(3, '0')}.mp3`;
-export function loadAyah(s, n) {
-  const f = ayahFile(s, n);
+const key = (s, n) => String(s).padStart(3, '0') + String(n).padStart(3, '0');
+const ayahFile = (s, n, reader) => `assets/quran/audio/${reader}/${key(s, n)}.mp3`;
+export function loadAyah(s, n, reader = 'hosary') {
+  const f = ayahFile(s, n, reader);
   if (!cache.has(f)) cache.set(f, fetch(f).then(async r => {
     if (!r.ok) throw new Error('missing');
     return URL.createObjectURL(await r.blob());
@@ -79,15 +81,23 @@ export function loadAyah(s, n) {
 }
 export const ayahLine = (s, n) => `ayah:${s}:${n}`;
 /** Plays a real person reciting one ayah: the reciter, or else a family member's recording. */
-export async function recite(s, n) {
+export async function recite(s, n, { reader = 'hosary', slow = false } = {}) {
   hush(); const mine = turn;
-  const url = await loadAyah(s, n) ?? recorded(ayahLine(s, n));
+  const file = await loadAyah(s, n, reader), url = file ?? recorded(ayahLine(s, n));
   if (mine !== turn) return 'stopped';
   if (!url) return 'missing';
   const p = playUrl(url); reciting = true;
+  player.preservesPitch = true; player.playbackRate = slow ? 0.8 : 1;
+  // The teaching recording is silent after the ayah; the app gives the child their own turn instead.
+  const end = file && TIMES[reader]?.[key(s, n)], stop = finish;
+  if (end) { const t = setInterval(() => { if (finish !== stop) return clearInterval(t); if (player.currentTime >= end) { clearInterval(t); player.pause(); finish = null; reciting = false; stop('ended'); } }, 40); }
   return p;
 }
 export const stopReciting = hush;
+/** How long the reciter takes for an ayah, in seconds. */
+export const ayahSeconds = (s, n, reader) => TIMES[reader]?.[key(s, n)] ?? 5;
+/** Plays the child's own reading back. */
+export const playOwn = url => { hush(); return playUrl(url); };
 
 export function effect(kind) {
   if (!settings.sfx || !ctx || reciting) return;

@@ -1,8 +1,9 @@
 import { h, button, icon } from '../ui.js';
 import { recite, loadAyah, effect } from '../audio.js';
-import { letter, choicesFor, distractorsFor, pic } from '../content.js';
+import { letter, choicesFor, distractorsFor } from '../content.js';
 import { SURAHS } from '../quran-data.js';
 import { praise, comfort, wrote } from '../talk.js';
+import { live } from '../friends.js';
 import { activity, choose } from './activity.js';
 import { balloonRound } from './round.js';
 import { tracer } from './tracer.js';
@@ -24,7 +25,7 @@ export default function lesson(root, app, { id }) {
       if (c.alive && c.step === 0) c.ready();
     } });
     const card = h('div', { class: 'big-letter', hidden: true }, l.char);
-    const word = h('figure', { class: 'word', hidden: true }, h('img', { src: pic(l.pic), alt: '' }), h('figcaption', {}, l.word));
+    const word = h('figure', { class: 'word', hidden: true }, live(l.pic), h('figcaption', {}, l.word));
     c.stage.append(h('div', { class: 'reveal' }, card, box, word));
     c.g.tell(`هل نحن مستعدّون يا ${c.name}؟ هيّا نفتح الصندوق!`);
   }

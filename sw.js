@@ -10,6 +10,12 @@ const FILES = [
   './assets/icon-512.png',
   './assets/icon.svg',
   './assets/mushaf/001.webp',
+  './assets/mushaf/106.webp',
+  './assets/mushaf/107.webp',
+  './assets/mushaf/108.webp',
+  './assets/mushaf/109.webp',
+  './assets/mushaf/110.webp',
+  './assets/mushaf/111.webp',
   './assets/mushaf/112.webp',
   './assets/mushaf/113.webp',
   './assets/mushaf/114.webp',
@@ -70,9 +76,12 @@ const FILES = [
   './js/audio.js',
   './js/content.js',
   './js/family.js',
+  './js/friends.js',
+  './js/people.js',
   './js/pictures.js',
   './js/progress.js',
   './js/quran-data.js',
+  './js/recitation-times.js',
   './js/screens/account.js',
   './js/screens/activity.js',
   './js/screens/balloons.js',
@@ -97,7 +106,7 @@ const FILES = [
   './js/voices.js',
 ];
 // Not in the repository (see docs), so a missing file must not stop the installation.
-const RECITATION = ['001001', '001002', '001003', '001004', '001005', '001006', '001007', '112001', '112002', '112003', '112004', '113001', '113002', '113003', '113004', '113005', '114001', '114002', '114003', '114004', '114005', '114006'].map(n => `./assets/quran/audio/${n}.mp3`);
+const RECITATION = ['001001', '001002', '001003', '001004', '001005', '001006', '001007', '106001', '106002', '106003', '106004', '107001', '107002', '107003', '107004', '107005', '107006', '107007', '108001', '108002', '108003', '109001', '109002', '109003', '109004', '109005', '109006', '110001', '110002', '110003', '111001', '111002', '111003', '111004', '111005', '112001', '112002', '112003', '112004', '113001', '113002', '113003', '113004', '113005', '114001', '114002', '114003', '114004', '114005', '114006'].map(n => `./assets/quran/audio/hosary/${n}.mp3`);
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(VERSION); await c.addAll(['./', ...FILES]);

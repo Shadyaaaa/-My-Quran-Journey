@@ -5,15 +5,19 @@ import { createHash } from 'node:crypto';
 import { SURAHS } from '../js/quran-data.js';
 import { LETTERS, WORLDS, ALL_STOPS, HARAKAT, WORDS, ALPHABET, AVATARS, choicesFor, distractorsFor, questionsFor, pieces, pic } from '../js/content.js';
 import * as P from '../js/progress.js';
+import { TIMES } from '../js/recitation-times.js';
 import { advance, isDone } from '../js/trace.js';
 
 test('quran data: ayah counts and a highlight area for every ayah', () => {
-  for (const [s, n] of [[1, 7], [112, 4], [113, 5], [114, 6]]) {
+  for (const [s, n] of [[1, 7], [106, 4], [107, 7], [108, 3], [109, 6], [110, 3], [111, 5], [112, 4], [113, 5], [114, 6]]) {
     assert.equal(SURAHS[s].ayahs.length, n);
     for (let i = 1; i <= n; i++) assert.ok(SURAHS[s].rects[i]?.length, `${s}:${i}`);
     assert.equal(!!SURAHS[s].rects[0], s !== 1);
     assert.ok(existsSync(SURAHS[s].image));
   }
+});
+test('both reciters have a finishing time for every ayah', () => {
+  for (const t of Object.values(TIMES)) for (const [s, x] of Object.entries(SURAHS)) x.ayahs.forEach((_, i) => assert.ok(t[s.padStart(3, '0') + String(i + 1).padStart(3, '0')] > 1));
 });
 test('quran text has not changed since it was verified', () => {
   const all = Object.values(SURAHS).flatMap(s => s.ayahs).join('\n');
@@ -30,7 +34,7 @@ test('content: a full lesson for each of the 28 letters', () => {
     const [x, y, w, h] = l.ayah.box;
     assert.ok(SURAHS[l.ayah.surah].rects[l.ayah.n].some(r => x >= r[0] - 2 && x + w <= r[0] + r[2] + 2 && y + h / 2 > r[1] && y + h / 2 < r[1] + r[3]), `${l.char} box sits on its ayah`);
   }
-  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 5 + 4 + 8);
+  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 5 + 4 + 20);
   for (const a of AVATARS) assert.ok(existsSync(pic(a)));
   for (const h of HARAKAT) for (const r of h.rounds) assert.equal(new Set(r).size, 3);
   for (const w of WORDS) for (const [t, p] of w.items) { assert.ok(existsSync(pic(p))); assert.equal(pieces(t).join(''), t); }

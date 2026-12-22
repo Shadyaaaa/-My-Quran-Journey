@@ -2,6 +2,7 @@
 // Usage: npm run build && node tests/e2e-accounts.cjs [screenshot folder]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const shots = process.argv[2], root = path.join(__dirname, '../dist');
+const POLICY = /Content-Security-Policy = "(.*)"/.exec(fs.readFileSync(path.join(__dirname, '../netlify.toml'), 'utf8'))[1]; // the real one
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/json' };
 const FAKE = `const post = (p, b) => fetch('/fake/' + p, { method: 'POST', body: JSON.stringify(b ?? {}) }).then(async r => { const d = await r.json(); if (!r.ok) throw Object.assign(new Error(d.message), { status: r.status }); return d; });
 export const getSettings = () => post('settings'), getUser = () => post('me'), login = (email, password) => post('login', { email, password }), signup = (email, password) => post('signup', { email, password }), logout = () => post('logout');
@@ -29,11 +30,11 @@ export const oauthLogin = () => { location.href = '/fake/google'; }, requestPass
       if (p === 'recover') return send({}, 200, as(users.get('mom@x.test'))); if (p === 'update') { me.password = b.password; return send(me); } return send({});
     }
     if (url.pathname === '/js/vendor/identity.js') { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end(FAKE); }
-    fs.readFile(path.join(root, url.pathname.replace(/\/$/, '/index.html')), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[url.pathname.split('.').pop()] || 'text/html' }); r.end(e ? '' : d); });
+    fs.readFile(path.join(root, url.pathname.replace(/\/$/, '/index.html')), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[url.pathname.split('.').pop()] || 'text/html', 'content-security-policy': POLICY }); r.end(e ? '' : d); });
   });
   await new Promise(ok => server.listen(0, ok)); const at = `http://localhost:${server.address().port}/`;
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-  const errors = [], device = async (size = { width: 390, height: 844 }) => { const c = await browser.newContext({ viewport: size, serviceWorkers: 'block', permissions: ['microphone'] }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.stack)); return p; };
+  const errors = [], device = async (size = { width: 390, height: 844 }) => { const c = await browser.newContext({ viewport: size, serviceWorkers: 'block', permissions: ['microphone'] }), p = await c.newPage(); p.on('pageerror', e => errors.push(e.stack)); p.on('console', m => /Content Security Policy/.test(m.text()) && errors.push(m.text())); return p; };
   const snap = async (p, n) => { await p.waitForTimeout(250); const wide = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector('#app')?.scrollWidth > innerWidth); assert.ok(!wide, `${n} is wider than the screen`); if (shots) await p.screenshot({ path: `${shots}/${n}.png` }); };
   const parents = async p => { await p.click('.mapbar > .round'); await p.waitForSelector('.gate, .parent'); if (await p.locator('.gate').count()) { const [a, b] = (await p.textContent('.sum')).split(' × ').map(t => +t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))); await p.fill('#gate', String(a * b)); await p.click('.gate .primary'); } await p.waitForSelector('.parent'); };
   const enter = async (p, mail, pass) => { await p.fill('#email', mail); await p.fill('#password', pass); await p.click('form .primary'); };
