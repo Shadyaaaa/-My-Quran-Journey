@@ -40,8 +40,8 @@ export default function surah(root, app, { id, surah: n }) {
   }
   function finished() {
     app.finish(id, 3); effect('win'); g.el.classList.remove('quiet');
-    end.replaceChildren(stars(3), button('primary', '', icon.next, () => app.go('map'), 'نُكمل الرحلة')); end.hidden = false;
-    g.tell(`ما شاء الله! استمعنا إلى سورة ${s.name} كاملة.`);
+    end.replaceChildren(stars(3), button('primary', '', icon.next, () => app.go('map', { world: 3 }), 'نُكمل الرحلة')); end.hidden = false;
+    g.tell(`ما شاء الله يا ${app.child.name}! استمعنا إلى سورة ${s.name} كاملة.`);
   }
   root.append(h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go('map')), h('h1', {}, `سورة ${s.name}`)),
     h('section', { class: 'stage' }, page), h('div', { class: 'controls' }, playBtn, repBtn, note, end), g.el);

@@ -16,7 +16,16 @@ async function open(browser, size, { audio = true, stored, ...opt } = {}) {
   if (stored !== undefined) await p.addInitScript(v => localStorage.getItem('quran-journey-v1') ?? localStorage.setItem('quran-journey-v1', v), stored);
   await p.goto(`http://localhost:${server.address().port}/`); return p;
 }
-const kid = (done = {}, more = {}) => JSON.stringify({ version: 1, active: 'a', children: [{ id: 'a', name: 'سارة', avatar: 'rabbit', done, days: [], openAll: false, art: {}, ...more }], settings: { voice: true, sfx: true } });
+const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+const kid = (done = {}, more = {}) => JSON.stringify({ version: 1, active: 'a', children: [{ id: 'a', name: 'سارة', avatar: 'panda', done, days: [], openAll: false, art: {}, age: 6, level: 1, talked: today, ...more }], settings: { voice: true, sfx: true } });
+const stopAt = (p, id) => p.locator(`[data-stop="${id}"]`);
+const world = (p, n) => p.locator('.worlds button').nth(n).click();
+async function gate(p) {
+  await p.click('.mapbar > .round'); await p.waitForSelector('.gate');
+  const [a, b] = (await p.textContent('.sum')).split(' × ').map(t => +t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  await p.fill('#gate', String(a * b)); await p.click('.gate .primary'); await p.waitForSelector('.parent');
+}
+const chatThrough = async p => { while (await p.locator('.answer').count()) { await p.locator('.answer').last().click(); await p.waitForTimeout(40); } };
 
 async function noSpill(p, where) {
   const bad = await p.evaluate(() => [...document.querySelectorAll('#app button, #app h1, #app .bubble, #app input')].filter(e => {
@@ -30,7 +39,7 @@ async function wholeAyah(p) { // the ayah of the lesson is fully inside its fram
   const ok = await p.evaluate(async () => { const { SURAHS } = await import('/js/quran-data.js');
     const ring = document.querySelector('.ring').getBoundingClientRect(), f = document.querySelector('.strip').getBoundingClientRect(), pg = document.querySelector('.strip-page').getBoundingClientRect();
     const name = document.querySelector('.from').textContent, [n, s] = Object.entries(SURAHS).find(([, s]) => name.endsWith(s.name));
-    const l = (await import('/js/content.js')).LETTERS.find(l => l.ayah.surah == n && Math.abs(pg.left + pg.width * l.ayah.box[0] / 100 - ring.left) < 2);
+    const l = (await import('/js/content.js')).LETTERS.find(l => l.ayah?.surah == n && Math.abs(pg.left + pg.width * l.ayah.box[0] / 100 - ring.left) < 2 && Math.abs(pg.top + pg.height * l.ayah.box[1] / 100 - ring.top) < 2);
     return s.rects[l.ayah.n].every(([x, , w]) => pg.left + pg.width * x / 100 >= f.left - 1 && pg.left + pg.width * (x + w) / 100 <= f.right + 1) && ring.left >= f.left && ring.right <= f.right; });
   assert.ok(ok, 'ayah is cut off');
 }
@@ -53,65 +62,88 @@ async function pops(p, char, n) {
 }
 async function journey(browser, name, size) {
   const p = await open(browser, size), snap = async n => { await noSpill(p, `${name}/${n}`); if (shots) await p.screenshot({ path: `${shots}/${name}-${n}.png` }); };
-  await p.waitForSelector('.welcome'); await p.waitForTimeout(300); await snap('1-welcome');
-  await p.fill('#child-name', 'سارة'); await p.click('form .primary');
-  await p.waitForSelector('.stop'); await p.waitForTimeout(300); await snap('2-map');
-  assert.equal(await p.locator('.stop:not(.locked)').count(), 1);
-  await p.locator('.stop').first().click(); await p.waitForSelector('.chest'); await p.click('.chest'); await p.waitForTimeout(700); await snap('3-chest');
-  await p.click('.next'); await p.waitForSelector('.cards'); await snap('4-choose');
-  await p.locator('.card:not([aria-label="حرف أ"])').first().click(); // one wrong answer costs one star
-  const right = p.locator('.card[aria-label="حرف أ"]'); await right.click(); await right.click({ timeout: 300 }).catch(() => {}); // double tap
-  await p.waitForSelector('.tracer'); await p.waitForTimeout(200); await snap('5-trace');
-  await drag(p, 2); await p.waitForSelector('.next:not([hidden])'); await p.waitForTimeout(250); await snap('6-traced');
-  await p.click('.next'); await p.waitForTimeout(2600); await snap('7-balloons'); await pops(p, 'أ', 5);
-  await p.waitForSelector('.strip'); await p.waitForTimeout(500); await wholeAyah(p); await snap('8-ayah');
-  await p.click('.next'); await p.waitForSelector('.done'); await p.waitForTimeout(900); await snap('9-done');
-  assert.equal(await p.locator('.done .stars .on').count(), 2);
-  await p.click('.done .primary'); await p.waitForSelector('.stop'); await p.waitForTimeout(400); await snap('10-map2');
-  assert.equal(await p.locator('.stop:not(.locked)').count(), 2);
-  await p.locator('.stop').nth(1).click(); await p.waitForSelector('.page'); await p.waitForTimeout(300); await snap('11-surah');
-  await p.click('.controls .primary'); await p.waitForSelector('.area.on'); await p.waitForTimeout(230); if (shots) await p.screenshot({ path: `${shots}/${name}-12-reciting.png` });
-  await p.waitForSelector('.finish:not([hidden])', { timeout: 15000 }); await p.waitForTimeout(300); await snap('13-surah-done');
-  await p.click('.finish .primary'); await p.waitForSelector('.stop'); assert.equal(await p.locator('.stop:not(.locked)').count(), 3);
-  await p.click('.play button:nth-child(2)'); await p.waitForSelector('.frame svg');
-  await p.locator('.frame [data-r=dome]').click(); await p.locator('.pot').nth(3).click(); await p.locator('.frame [data-r=wall]').click({ position: { x: 6, y: 40 } }); await p.waitForTimeout(250); await snap('14-colour');
-  assert.notEqual(await p.locator('.frame [data-r=dome]').evaluate(e => e.style.fill), 'rgb(255, 255, 255)');
-  await p.click('.bar .round >> nth=0'); await p.click('.me'); await p.waitForTimeout(200); await snap('15-board'); assert.equal(await p.locator('.board .lit').count(), 1);
-  await p.click('.bar .round'); await p.click('.play button:nth-child(1)'); await pops(p, 'أ', 6); await p.waitForSelector('div.again'); await p.waitForTimeout(400); await snap('16-balloon-end');
-  await p.click('div.again .btn:nth-child(2)'); await p.click('.mapbar .round'); await p.waitForSelector('.gate'); await snap('17-gate');
-  await p.fill('#gate', '1'); await p.click('.gate .primary'); assert.ok(await p.locator('.gate').count());
-  const [a, b] = (await p.textContent('.sum')).split(' × ').map(t => +t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-  await p.fill('#gate', String(a * b)); await p.click('.gate .primary'); await p.waitForSelector('.parent'); await p.waitForTimeout(200); await snap('18-parents');
-  if (shots) { await p.setViewportSize({ width: size.width, height: 2100 }); await p.screenshot({ path: `${shots}/${name}-19-parents-full.png` }); await p.setViewportSize(size); }
-  await p.locator('.toggle input').first().check(); await p.click('.bar .round'); assert.equal(await p.locator('.stop.locked').count(), 0);
-  await p.reload(); await p.waitForSelector('.stop'); assert.equal(await p.locator('.stop.locked').count(), 0, 'progress survives a reload');
+  await p.waitForSelector('.welcome'); await p.waitForTimeout(300); await snap('01-welcome');
+  await p.click('form .primary'); assert.ok(await p.textContent('.error')); await p.fill('#child-name', 'سام'); await p.click('form .primary'); assert.match(await p.textContent('.error'), /العمر/);
+  await p.click('.age >> nth=2'); await p.click('form .primary'); // six years old: starts with the vowels questions
+  await p.waitForSelector('.panel'); await snap('02-pretest'); await p.click('.panel .primary');
+  assert.match(await p.textContent('.bubble'), /مع/); await snap('03-question');
+  for (let i = 0; i < 3; i++) await p.click('text=لم نتعلّمه بعد'); // vowels unknown → letters questions
+  assert.match(await p.textContent('.bubble'), /حرف/); for (let i = 0; i < 3; i++) await p.locator('[data-answer=yes]').click();
+  await p.waitForSelector('.prize'); assert.match(await p.textContent('.panel h1'), /الحركات/); await p.waitForTimeout(500); await snap('04-placed');
+  await p.click('.panel .primary'); await p.waitForSelector('.answer'); await p.waitForTimeout(400); assert.match(await p.textContent('.bubble'), /سام/); await snap('05-talk'); await chatThrough(p);
+  await p.waitForSelector('.stop'); await p.waitForTimeout(300); await snap('06-map-vowels'); assert.equal(await p.getAttribute('#app', 'data-world'), '1');
+  await world(p, 2); assert.equal(await p.getAttribute('#app', 'data-world'), '1', 'words stay closed');
+  await world(p, 0); await p.waitForTimeout(200); await snap('07-map-letters'); assert.equal(await p.locator('.stop.locked').count(), 0, 'letters open for review');
+  await stopAt(p, 'alif').click(); await p.click('.chest'); await p.waitForTimeout(700); await snap('08-chest'); await p.click('.next');
+  await p.waitForSelector('.cards'); await p.locator('.card:not([data-answer])').first().click(); await p.waitForTimeout(100); assert.match(await p.textContent('.bubble'), /سام/); await snap('09-choose');
+  const right = p.locator('[data-answer=yes]'); await right.click(); await right.click({ timeout: 300 }).catch(() => {}); // double tap
+  await p.waitForSelector('.tracer'); await p.waitForTimeout(200); await snap('10-trace'); await drag(p, 2); await p.click('.next:not([hidden])');
+  await p.waitForTimeout(2400); await snap('11-balloons'); await pops(p, 'أ', 6);
+  await p.waitForSelector('.strip'); await p.waitForTimeout(500); await wholeAyah(p); await snap('12-ayah'); await p.click('.next');
+  await p.waitForSelector('.done'); await p.waitForTimeout(800); await snap('13-done'); assert.equal(await p.locator('.done .stars .on').count(), 2); await p.click('.done .primary');
+  await world(p, 1); await stopAt(p, 'fatha').click(); await p.waitForSelector('.meet'); await p.waitForTimeout(400); await snap('14-vowel'); await p.locator('.card').nth(0).click(); await p.locator('.card').nth(1).click(); await p.click('.next');
+  for (let i = 0; i < 4; i++) { await p.waitForSelector('.choose [data-answer=yes]:not(.yes)'); await p.click('[data-answer=yes]'); await p.waitForTimeout(1250); }
+  await pops(p, 'بَ', 5); await p.waitForSelector('.done'); await p.click('.done .primary'); await p.waitForSelector('.stop'); assert.equal(await p.locator('.stop:not(.locked)').count(), 2);
+  await world(p, 3); await p.waitForTimeout(300); await snap('15-map-quran'); await stopAt(p, 'surah-1').click(); await p.waitForSelector('.page'); await p.click('.controls .primary'); await p.waitForSelector('.area.on'); await p.waitForTimeout(230); await snap('16-reciting');
+  await p.waitForSelector('.finish:not([hidden])', { timeout: 15000 }); await p.click('.finish .primary'); await p.waitForSelector('.stop');
+  await stopAt(p, 'find-1').click(); await p.waitForSelector('.activity .page'); await p.waitForTimeout(500); await snap('17-find'); await p.click('.bar .round');
+  await gate(p); await p.waitForTimeout(200); await snap('18-parents'); if (shots) { await p.setViewportSize({ width: size.width, height: 2100 }); await p.screenshot({ path: `${shots}/${name}-19-parents-full.png` }); await p.setViewportSize(size); }
+  await p.locator('.level').nth(2).click(); await p.click('.bar .round'); await p.waitForSelector('.stop'); assert.equal(await p.getAttribute('#app', 'data-world'), '2'); await p.waitForTimeout(200); await snap('20-map-words');
+  await p.reload(); await p.waitForSelector('.stop'); assert.equal(await p.getAttribute('#app', 'data-world'), '2', 'level survives a reload');
+  await stopAt(p, 'words-1').click(); await p.waitForSelector('.read'); await snap('21-read'); await p.click('[data-answer=yes]'); await p.waitForSelector('.wide-cards'); await p.waitForTimeout(200); await snap('22-name'); await p.click('[data-answer=yes]');
+  await p.waitForSelector('.build'); await snap('23-build');
   assert.deepEqual(p.errors, []); console.log('ok', name);
 }
-async function letters(browser) { // every letter can be traced and shows its ayah
-  await Promise.all([['ب', 2], ['ت', 3], ['ث', 4], ['ج', 2]].map(async ([ch, strokes], i) => {
-    const p = await open(browser, { width: 1180, height: 820 }, { stored: kid({}, { openAll: true }) });
-    await p.locator('.stop.letter').nth(i + 1).click(); await p.click('.chest'); await p.click('.next'); await p.click(`.card[aria-label="حرف ${ch}"]`);
-    await p.waitForSelector('.tracer'); await drag(p, strokes); await p.waitForSelector('.next:not([hidden])'); await p.waitForTimeout(300); if (shots) await p.screenshot({ path: `${shots}/letter-${i + 1}-trace.png` });
-    await p.click('.next'); await pops(p, ch, 5); await p.waitForSelector('.strip'); await p.waitForTimeout(500); await wholeAyah(p); if (shots) await p.screenshot({ path: `${shots}/letter-${i + 1}-ayah.png` });
-    assert.deepEqual(p.errors, []);
-  })); console.log('ok letters');
+async function letters(browser, part) { // every letter can be opened, chosen, traced, and shows its whole ayah
+  const p = await open(browser, { width: 1180, height: 820 }, { stored: kid({}, { openAll: true, age: 4 }) });
+  const list = await p.evaluate(async () => (await import('/js/content.js')).LETTERS.map(l => [l.id, l.char, l.strokes.length, !!l.ayah]));
+  for (const [id, ch, strokes, ayah] of list.filter((_, i) => i % 7 === part)) {
+    await stopAt(p, id).click(); await p.click('.chest'); await p.click('.next'); await p.click('[data-answer=yes]'); await p.waitForSelector('.tracer'); await drag(p, strokes);
+    await p.waitForSelector('.next:not([hidden])', { timeout: 4000 }).catch(() => { throw new Error(`cannot trace ${ch}`); });
+    if (shots) await p.locator('.tracer').screenshot({ path: `${shots}/trace-${id}.png` });
+    await p.click('.next'); await pops(p, ch, 4);
+    if (ayah) { await p.waitForSelector('.strip'); await p.waitForTimeout(150); await wholeAyah(p).catch(e => { throw new Error(`${ch}: ${e.message}`); }); if (shots) await p.locator('.strip').screenshot({ path: `${shots}/ayah-${id}.png` }); await p.click('.next'); }
+    await p.waitForSelector('.done'); await p.click('.done .primary'); await chatThrough(p); await p.waitForSelector('.stop');
+  }
+  assert.deepEqual(p.errors, []); console.log('ok letters', part);
+}
+async function reading(browser) { // words by building, and finding ayahs, to the end
+  const p = await open(browser, { width: 844, height: 390 }, { stored: kid({}, { openAll: true }) }); await world(p, 2);
+  await stopAt(p, 'words-4').click();
+  for (let i = 0; i < 6; i++) {
+    await p.waitForSelector('.choose [data-answer=yes]:not(.yes), .tile:not([disabled])'); await noSpill(p, `words step ${i}`);
+    if (await p.locator('.build').count()) { const w = await p.evaluate(async () => { const { WORDS, pieces } = await import('/js/content.js'), src = document.querySelector('.show').getAttribute('src'); return pieces(WORDS[3].items.find(x => src.includes(x[1]))[0]); });
+      for (const x of w) await p.locator(`.tile:not([disabled])[data-letter="${x}"]`).first().click(); } else await p.click('[data-answer=yes]');
+    await p.waitForTimeout(1450);
+  }
+  await p.waitForSelector('.done'); await p.waitForTimeout(700); await noSpill(p, 'words done'); assert.equal(await p.locator('.done .on').count(), 3); if (shots) await p.screenshot({ path: `${shots}/words-done.png` }); await p.click('.done .primary');
+  await world(p, 3); await stopAt(p, 'find-112').click();
+  for (let i = 0; i < 3; i++) { await p.waitForTimeout(900);
+    for (let k = 1; k <= 4 && !(await p.locator('.area.right').count()); k++) { await p.locator(`.area[data-ayah="${k}"]`).first().click(); await p.waitForTimeout(60); } await p.waitForTimeout(1300); }
+  await p.waitForSelector('.done'); assert.deepEqual(p.errors, []); console.log('ok reading');
+}
+async function extras(browser) { // daily talk, games, colouring, old saved data
+  const p = await open(browser, { width: 390, height: 844 }, { stored: JSON.stringify({ active: 'a', children: [{ id: 'a', name: 'علي', avatar: 'rabbit', done: { alif: 3, ba: 2 } }] }) });
+  await p.waitForSelector('.answer'); await p.waitForTimeout(400); if (shots) await p.screenshot({ path: `${shots}/daily.png` }); await p.locator('.answer').nth(2).click(); await p.waitForTimeout(350); await noSpill(p, 'talk'); await chatThrough(p);
+  await p.waitForSelector('.stop'); assert.equal(await p.locator('.stop:not(.locked)').count(), 3); await p.reload(); await p.waitForSelector('.stop'); // talks once a day only
+  await p.click('.play button:nth-child(1)'); await p.waitForSelector('.answer'); await chatThrough(p); await p.click('.play button:nth-child(3)'); await p.locator('.frame [data-r=dome]').click(); assert.notEqual(await p.locator('.frame [data-r=dome]').evaluate(e => e.style.fill), 'rgb(255, 255, 255)');
+  await p.click('.bar .round >> nth=0'); await p.click('.me'); assert.equal(await p.locator('.board .lit').count(), 2); if (shots) await p.screenshot({ path: `${shots}/board.png` }); assert.deepEqual(p.errors, []); console.log('ok extras');
 }
 async function trouble(browser) {
-  const p = await open(browser, { width: 390, height: 844 }, { audio: false, stored: '{"children":[null,7],"active":3' });
-  await p.waitForSelector('.welcome'); await p.click('form .primary'); await p.locator('.stop').first().click(); await p.click('.chest'); assert.deepEqual(p.errors, []);
-  const q = await open(browser, { width: 390, height: 844 }, { audio: false, stored: kid({ alif: 3 }), reducedMotion: 'reduce' });
-  await q.locator('.stop').nth(1).click(); await q.click('.controls .primary'); await q.waitForSelector('.note:not([hidden])'); assert.equal(await q.locator('.finish:not([hidden])').count(), 0);
-  await q.click('.bar .round'); await q.click('.play button'); await pops(q, 'أ', 6); await q.waitForSelector('div.again'); assert.deepEqual(q.errors, []);
-  console.log('ok trouble');
+  const p = await open(browser, { width: 390, height: 844 }, { audio: false, stored: '{"children":[null,7],"active":3' }); await p.waitForSelector('.welcome'); assert.deepEqual(p.errors, []);
+  const q = await open(browser, { width: 390, height: 844 }, { audio: false, stored: kid({ alif: 3, 'surah-1': 3 }), reducedMotion: 'reduce' });
+  await world(q, 3); await stopAt(q, 'surah-1').click(); await q.click('.controls .primary'); await q.waitForSelector('.note:not([hidden])'); assert.equal(await q.locator('.finish:not([hidden])').count(), 0);
+  await q.click('.bar .round'); await world(q, 3); await stopAt(q, 'find-1').click(); await q.waitForSelector('.note:not([hidden])');
+  await q.click('.bar .round'); await q.click('.play button:nth-child(2)'); await pops(q, 'أ', 6); await q.waitForSelector('div.again'); assert.deepEqual(q.errors, []); console.log('ok trouble');
 }
 async function offline(browser) {
   const p = await open(browser, { width: 844, height: 390 }, { serviceWorkers: 'allow', stored: kid() });
   await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForSelector('.stop'); await p.context().setOffline(true); await p.reload(); await p.waitForSelector('.stop');
-  await p.locator('.stop').first().click(); await p.waitForSelector('.chest'); console.log('ok offline');
+  await stopAt(p, 'alif').click(); await p.waitForSelector('.chest'); console.log('ok offline');
 }
 server.listen(0, async () => {
   const browser = await chromium.launch(); let code = 0;
-  const all = await Promise.allSettled([journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), letters(browser), trouble(browser), offline(browser)]);
+  const all = await Promise.allSettled([journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), ...[0, 1, 2, 3, 4, 5, 6].map(i => letters(browser, i)), reading(browser), extras(browser), trouble(browser), offline(browser)]);
   for (const r of all) if (r.status === 'rejected') { code = 1; console.error('FAIL', r.reason.stack.split('\n').slice(0, 9).join('\n')); }
   for (const x of problems) { code = 1; console.error('LAYOUT', x); }
   await browser.close(); server.close(); process.exit(code);

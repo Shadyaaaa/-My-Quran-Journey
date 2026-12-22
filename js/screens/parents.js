@@ -1,7 +1,6 @@
-import { h, button, icon, stars } from '../ui.js';
+import { h, button, icon } from '../ui.js';
 import { say, hasArabicVoice } from '../audio.js';
-import { STOPS, letter, arabicDigits } from '../content.js';
-import { SURAHS } from '../quran-data.js';
+import { WORLDS, ALL_STOPS, AGES, arabicDigits, pic } from '../content.js';
 import { patchChild, removeChild, streak, dayKey, totalStars } from '../progress.js';
 import { boardGrid } from './board.js';
 
@@ -25,9 +24,9 @@ export default function parents(root, app) {
   function area() {
     const c = app.child, set = p => { app.set(patchChild(app.state, c.id, p)); };
     const kids = h('div', { class: 'kids' }, app.state.children.map(k => h('button', { type: 'button', class: 'kid', 'aria-pressed': String(k.id === c.id), onclick: () => { app.set({ ...app.state, active: k.id }); app.go('parents'); } },
-      h('img', { src: `assets/pics/${k.avatar}.svg`, alt: '' }), h('span', {}, k.name))),
+      h('img', { src: pic(k.avatar), alt: '' }), h('span', {}, k.name))),
       h('button', { type: 'button', class: 'kid add', onclick: () => app.go('welcome') }, h('span', { class: 'ico', svg: icon.plus }), h('span', {}, 'إضافة طفل')));
-    const finished = STOPS.filter(s => c.done[s.id]).length, days = streak(c.days, dayKey());
+    const finished = ALL_STOPS.filter(s => c.done[s.id]).length, days = streak(c.days, dayKey());
     const fact = (n, t) => h('li', {}, `${t} `, h('b', {}, n));
     const toggle = (label, hint, on, change) => h('label', { class: 'toggle' }, h('span', {}, h('b', {}, label), h('small', {}, hint)),
       (() => { const i = h('input', { type: 'checkbox', role: 'switch', onchange: e => change(e.target.checked) }); i.checked = on; return i; })());
@@ -42,11 +41,17 @@ export default function parents(root, app) {
       !app.canSave && h('p', { class: 'warn' }, 'هذا المتصفح لا يسمح بحفظ التقدّم. سيضيع عند إغلاق الصفحة.'),
       kids,
       h('section', {}, h('h2', {}, `تقدّم ${c.name}`),
-        h('ul', { class: 'facts' }, fact(`${arabicDigits(finished)} من ${arabicDigits(STOPS.length)}`, 'المحطات:'), fact(arabicDigits(totalStars(c)), 'النجوم:'), fact(arabicDigits(days), 'الأيام المتتالية:')),
+        h('ul', { class: 'facts' }, fact(`${arabicDigits(finished)} من ${arabicDigits(ALL_STOPS.length)}`, 'المحطات:'), fact(arabicDigits(totalStars(c)), 'النجوم:'), fact(arabicDigits(days), 'الأيام المتتالية:')),
         boardGrid(c),
-        h('ul', { class: 'log' }, STOPS.map(s => h('li', {}, h('span', {}, s.kind === 'letter' ? `حرف ${letter(s.id).name}` : `سورة ${SURAHS[s.surah].name}`), c.done[s.id] ? stars(c.done[s.id]) : h('small', {}, 'لم تكتمل بعد'))))),
+        h('ul', { class: 'log' }, WORLDS.map((w, i) => { const n = w.stops.filter(x => c.done[x.id]).length;
+          return h('li', {}, h('span', {}, w.name), h('span', { class: 'meter', role: 'img', 'aria-label': `${n} من ${w.stops.length}` }, h('i', { style: `width:${n / w.stops.length * 100}%` })), h('small', {}, `${arabicDigits(n)} / ${arabicDigits(w.stops.length)}`)); }))),
+      h('section', {}, h('h2', {}, 'العمر والمستوى'),
+        h('div', { class: 'row' }, h('span', { class: 'lab', id: 'age-l' }, 'العمر'), h('div', { class: 'ages', role: 'group', 'aria-labelledby': 'age-l' }, AGES.map(a => h('button', { type: 'button', class: 'age', 'aria-pressed': String(a === c.age), onclick: () => { set({ age: a }); app.go('parents'); } }, arabicDigits(a))))),
+        h('div', { class: 'row' }, h('span', { class: 'lab', id: 'lvl-l' }, 'نقطة البداية'), h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'lvl-l' }, WORLDS.map((w, i) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(i + 1 === c.level), onclick: () => { set({ level: i + 1 }); app.go('parents'); } }, w.name)))),
+        h('p', { class: 'help' }, 'يحدّدها اختبار البداية، ويمكن تغييرها هنا. كل ما قبلها يبقى مفتوحًا للمراجعة.'),
+        button('', '', icon.repeat, () => app.go('pretest'), 'إعادة اختبار البداية')),
       h('section', {}, h('h2', {}, 'الإعدادات'),
-        toggle('فتح كل المحطات', `يمكن لـ${c.name} اختيار أي درس`, c.openAll, v => set({ openAll: v })),
+        toggle('فتح كل المحطات', 'اختيار أي درس بحرّية', c.openAll, v => set({ openAll: v })),
         toggle('صوت الهدهد', 'نطق الحروف والكلمات', app.state.settings.voice, v => settings({ voice: v })),
         toggle('المؤثرات الصوتية', 'لا تعمل أبدًا أثناء التلاوة', app.state.settings.sfx, v => settings({ sfx: v })),
         h('div', { class: 'row' }, h('label', { for: 'rename' }, 'اسم الطفل'), name), remove),

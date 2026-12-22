@@ -6,10 +6,16 @@ import lesson from './screens/lesson.js';
 import surah from './screens/surah.js';
 import balloons from './screens/balloons.js';
 import colour from './screens/colour.js';
+import talk from './screens/talk.js';
+import pretest from './screens/pretest.js';
+import haraka from './screens/haraka.js';
+import words from './screens/words.js';
+import find from './screens/find.js';
 import board from './screens/board.js';
 import parents from './screens/parents.js';
 
-const screens = { map, welcome, lesson, surah, balloons, colour, board, parents };
+const screens = { map, welcome, lesson, talk, pretest, haraka, words, find, surah, balloons, colour, board, parents };
+const ACTIVITY = new Set(['lesson', 'haraka', 'words', 'find']);
 const root = document.getElementById('app');
 
 let state = P.empty(), saved = true;
@@ -27,7 +33,7 @@ export const app = {
   go(name, params = {}) {
     stopReciting(); leave?.(); leave = null;
     if (!app.child && name !== 'welcome') name = 'welcome';
-    root.replaceChildren(); root.className = `screen-${name}`; scrollTo(0, 0);
+    root.replaceChildren(); root.className = `screen-${name}${ACTIVITY.has(name) ? ' activity' : ''}`; scrollTo(0, 0);
     leave = screens[name](root, app, params) || null;
     root.querySelector('[data-focus]')?.focus({ preventScroll: true });
   },

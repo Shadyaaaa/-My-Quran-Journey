@@ -1,26 +1,29 @@
-import { h, button, icon, guide } from '../ui.js';
+import { h, button, icon, guide, land } from '../ui.js';
 import { say } from '../audio.js';
-import { AVATARS } from '../content.js';
+import { AVATARS, AGES, arabicDigits, pic } from '../content.js';
 import { addChild } from '../progress.js';
 
-const NAMES = { rabbit: 'أرنب', cat_face: 'قطة', fox: 'ثعلب', lion: 'أسد', camel: 'جمل', duck: 'بطة' };
+const NAMES = { rabbit_face: 'أرنب', cat_face: 'قطة', lion: 'أسد', panda: 'باندا', fox: 'ثعلب', bear: 'دب', frog: 'ضفدع', elephant: 'فيل' };
 
+/** The parent adds a child: name, age, companion. The pre-test comes next. */
 export default function welcome(root, app) {
-  let avatar = AVATARS[0];
-  const g = guide(say);
-  const input = h('input', { id: 'child-name', maxlength: 16, autocomplete: 'off', enterkeyhint: 'go' });
-  const picks = AVATARS.map(a => h('button', { type: 'button', class: 'avatar', 'aria-label': NAMES[a], 'aria-pressed': String(a === avatar), onclick: e => {
-    avatar = a; picks.forEach(p => p.setAttribute('aria-pressed', String(p === e.currentTarget)));
-  } }, h('img', { src: `assets/pics/${a}.svg`, alt: '' })));
-  const form = h('form', { onsubmit: e => {
-    e.preventDefault();
-    app.set(addChild(app.state, { name: input.value.trim() || 'بطل الرحلة', avatar }));
-    app.go('map');
+  let avatar = AVATARS[0], age = null;
+  const g = guide(say), input = h('input', { id: 'child-name', maxlength: 16, autocomplete: 'off', required: true });
+  const note = h('p', { class: 'error', role: 'alert' });
+  const group = (items, make, pick) => { const all = items.map(x => { const b = make(x); b.addEventListener('click', () => { pick(x); all.forEach(o => o.setAttribute('aria-pressed', String(o === b))); }); return b; }); return all; };
+  const ages = group(AGES, a => h('button', { type: 'button', class: 'age', 'aria-pressed': 'false', 'aria-label': `${arabicDigits(a)} سنوات` }, arabicDigits(a)), a => { age = a; note.textContent = ''; });
+  const picks = group(AVATARS, a => h('button', { type: 'button', class: 'avatar', 'aria-label': NAMES[a], 'aria-pressed': String(a === avatar) }, h('img', { src: pic(a), alt: '' })), a => { avatar = a; });
+  const form = h('form', { novalidate: true, onsubmit: e => {
+    e.preventDefault(); const name = input.value.trim();
+    if (!name) { note.textContent = 'نحتاج إلى اسم الطفل، ليناديه الهدهد به.'; input.focus(); return; }
+    if (!age) { note.textContent = 'نحتاج إلى العمر، لنختار الأسئلة المناسبة.'; ages[0].focus(); return; }
+    app.set(addChild(app.state, { name, avatar, age })); app.go('pretest');
   } },
     h('label', { for: 'child-name' }, 'ما اسم الطفل؟'), input,
-    h('fieldset', {}, h('legend', {}, 'هيّا نختار رفيق الرحلة'), h('div', { class: 'avatars' }, picks)),
-    h('button', { class: 'btn primary wide', type: 'submit' }, h('span', { class: 'ico', svg: icon.next }), h('span', {}, 'هيّا نبدأ')));
-  root.append(app.child && button('round close', 'رجوع', icon.close, () => app.go('parents')) || '',
+    h('fieldset', {}, h('legend', {}, 'كم عمره؟'), h('div', { class: 'ages' }, ages)),
+    h('fieldset', {}, h('legend', {}, 'من يرافقنا في الرحلة؟'), h('div', { class: 'avatars' }, picks)), note,
+    h('button', { class: 'btn primary wide', type: 'submit' }, h('span', { class: 'ico', svg: icon.next }), h('span', {}, 'التالي')));
+  root.append(land('letters'), app.child ? button('round close', 'رجوع', icon.close, () => app.go('parents')) : '',
     h('div', { class: 'welcome' }, h('div', { class: 'hello' }, h('h1', {}, 'رحلتي مع القرآن'), g.el), form));
-  g.tell('أهلًا! أنا الهُدهُد. هيّا نرحل معًا من الحروف إلى القرآن!');
+  g.tell('أهلًا بالأهل! عرّفوني على بطل الرحلة.');
 }

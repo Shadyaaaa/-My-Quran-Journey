@@ -2,6 +2,9 @@
 export const KEY = 'quran-journey-v1';
 const obj = v => v && typeof v === 'object' && !Array.isArray(v);
 
+const whole = (v, lo, hi, other) => Number.isInteger(v) && v >= lo && v <= hi ? v : other;
+const profile = c => ({ age: whole(c.age, 4, 10, null), level: whole(c.level, 1, 4, 1), talked: typeof c.talked === 'string' ? c.talked : '' });
+
 export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true } });
 
 export function parse(raw) {
@@ -13,16 +16,16 @@ export function parse(raw) {
   s.children = list.filter(c => obj(c) && c.id != null).map(c => ({
     id: String(c.id), name: String(c.name || 'بطل'), avatar: String(c.avatar || 'rabbit'),
     done: obj(c.done) ? c.done : {}, days: Array.isArray(c.days) ? c.days.filter(x => typeof x === 'string') : [],
-    openAll: !!c.openAll, art: obj(c.art) ? c.art : {},
+    openAll: !!c.openAll, art: obj(c.art) ? c.art : {}, ...profile(c),
   }));
   s.active = s.children.some(c => c.id === d.active) ? d.active : s.children[0]?.id ?? null;
   return s;
 }
 export const child = s => s.children.find(c => c.id === s.active) ?? null;
 
-export function addChild(s, { name, avatar }) {
+export function addChild(s, { name, avatar, age = null }) {
   const id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], openAll: false, art: {} }] };
+  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], openAll: false, art: {}, age, level: 1, talked: '' }] };
 }
 export function removeChild(s, id) {
   const children = s.children.filter(c => c.id !== id);
@@ -38,7 +41,27 @@ export function complete(s, id, stop, stars, day) {
     days: c.days.includes(day) ? c.days : [...c.days, day],
   });
 }
-export const isOpen = (c, stops, i) => i === 0 || c.openAll || !!c.done[stops[i].id] || !!c.done[stops[i - 1].id];
+// Worlds: 0 letters, 1 vowels, 2 words, 3 Quran. Level 1–4 is where the pre-test placed the child.
+const finishedWorld = (c, w) => w.stops.every(s => c.done[s.id]);
+export const worldOpen = (c, worlds, w) => c.openAll || w === 3 || w < c.level || finishedWorld(c, worlds[w - 1]);
+export function isOpen(c, worlds, w, i) {
+  const stops = worlds[w].stops;
+  return worldOpen(c, worlds, w) && (i === 0 || c.openAll || w < c.level - 1 || !!c.done[stops[i].id] || !!c.done[stops[i - 1].id]);
+}
+/** The world to show first: the child's level, or the next unfinished one after it. */
+export function homeWorld(c, worlds) {
+  for (let w = c.level - 1; w < 4; w++) if (!finishedWorld(c, worlds[w])) return w;
+  return 3;
+}
+
+// Pre-test. `results` maps a stage (1 letters, 2 vowels, 3 words) to passed or not.
+export const firstStage = age => age == null || age <= 5 ? 1 : age <= 7 ? 2 : 3;
+export function nextStage(stage, results) {
+  const to = results[stage] ? stage + 1 : stage - 1;
+  return to < 1 || to > 3 || to in results ? null : to;
+}
+export const levelFrom = results => [1, 2, 3].find(s => results[s] === false) ?? (results[3] ? 4 : 1);
+
 export const starsFor = mistakes => Math.max(1, 3 - mistakes);
 export const totalStars = c => Object.values(c.done).reduce((a, b) => a + (Number(b) || 0), 0);
 

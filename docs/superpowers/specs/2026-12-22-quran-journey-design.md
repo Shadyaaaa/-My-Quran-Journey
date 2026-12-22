@@ -21,3 +21,10 @@
 - Wrong answers get a gentle hint; every finished lesson earns at least one star.
 - No sound effects while an ayah is playing. Movement is reduced when the device asks for it.
 - Data stays on the device.
+
+## Second round (same day, after the owner tried it)
+- Ages 4–10. The parent enters name and age; a short pre-test places the child in one of four worlds: letters (28), vowels (5), words (4), Quran (4 surahs + "find the ayah"). It starts by age, moves up or down one stage at a time, three questions each, two right to pass. Never says "wrong". Parents can repeat it or change the level.
+- Everything below the level stays open for review; the Quran world is open to every child.
+- Confidence talks with the hoopoe: first day, once a day, after a hard lesson, every five lessons, and on request. The child's name is used in praise and comfort.
+- Pictures: Fluent Emoji 3D (MIT). ز and ظ do not occur in the four surahs, so those two lessons skip the ayah step.
+- **Open: parent login.** Needs a hosted service that stores accounts; not started and not imitated.

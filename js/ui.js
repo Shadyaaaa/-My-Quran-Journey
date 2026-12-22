@@ -42,23 +42,31 @@ export function button(cls, label, svg, onclick, text) {
     svg && h('span', { class: 'ico', svg }), text && h('span', {}, text));
 }
 
-/** الهدهد, the guide. Drawn for this app. */
-const feather = a => `<g transform="rotate(${a} 104 84)"><path d="M104 84C93 58 94 34 104 18c10 16 11 40 0 66z" fill="#f2a15f"/><path d="M98 34c1-7 3-12 6-16 3 4 5 9 6 16-4 3-8 3-12 0z" fill="#2b2350"/></g>`;
-export const HUDHUD = `<svg viewBox="0 0 230 250" aria-hidden="true">
-<g class="crest">${[-34, -14, 6, 26, 46, 66].map(feather).join('')}</g>
-<path d="M176 176c22 14 36 32 42 54-22-2-42-12-58-30z" fill="#2b2350"/><path d="M188 192l18 22M178 199l14 18" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/>
-<path d="M96 60c34-4 52 20 56 46 26 10 44 40 36 70-8 30-44 44-78 36-36-8-52-40-46-76 2-12 4-20 2-32-2-24 10-42 30-44z" fill="#ef9450"/>
-<path d="M72 128c-8 44 10 76 46 82-22-20-30-46-26-78z" fill="#ffd3a3"/>
-<g class="beak"><path d="M70 90C44 90 22 100 8 122c22-12 42-16 66-14z" fill="#4b3f73"/><path class="jaw" d="M74 104c-20-1-36 4-50 14 18-4 34-4 52-2z" fill="#2b2350"/></g>
-<circle cx="98" cy="90" r="11" fill="#fffaf0"/><circle cx="95" cy="91" r="6.500" fill="#2b2350"/><circle cx="93" cy="88.500" r="2.200" fill="#fff"/>
-<ellipse cx="106" cy="112" rx="10" ry="6" fill="#e5415e" opacity=".45"/>
-<g class="wing"><path d="M128 126c32-4 60 18 60 52-10 16-34 22-52 12-18-10-22-42-8-64z" fill="#2b2350"/><path d="M134 142c18 0 34 8 46 22M132 160c14 1 28 7 40 18M134 177c9 2 18 5 26 11" stroke="#fffaf0" stroke-width="8" stroke-linecap="round" fill="none"/></g>
-<path d="M112 210v26m0 0l-12 6m12-6l10 6M134 210v26m0 0l-12 6m12-6l10 6" stroke="#4b3f73" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`;
+/** الهدهد, the guide. Drawn for this app with soft light, to match the 3D pictures. */
+let birds = 0;
+export function hudhud() {
+  const k = `h${++birds}`, u = n => `url(#${k}${n})`;
+  const grad = (id, a, b, cx = 35, cy = 25) => `<radialGradient id="${k}${id}" cx="${cx}%" cy="${cy}%" r="85%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+  const feather = (a, i) => `<g transform="rotate(${a} 112 78)"><path d="M112 82C98 58 98 34 112 14c14 20 14 44 0 68z" fill="${u('f')}"/><path d="M103 34c1-8 5-15 9-20 4 5 8 12 9 20-5 5-13 5-18 0z" fill="${u('d')}"/></g>`;
+  return `<svg viewBox="0 0 240 262" aria-hidden="true"><defs>${grad('b', '#ffc48a', '#e2743a')}${grad('f', '#ffc68f', '#ea8446', 50, 90)}${grad('d', '#5b4c94', '#231b45')}${grad('t', '#fff1da', '#ffcf9c', 40, 20)}${grad('e', '#5a4a9a', '#1a1338', 40, 30)}${grad('k', '#7d6cb4', '#3a2f66', 30, 10)}</defs>
+<ellipse cx="126" cy="252" rx="62" ry="8" fill="#2b2350" opacity=".16"/>
+<g class="crest">${[-40, -20, 0, 20, 40, 60].map(feather).join('')}</g>
+<path d="M186 184c24 10 40 28 46 52-24 2-46-6-62-24z" fill="${u('d')}"/><path d="M197 199l20 22M185 206l17 19" stroke="#fff6e6" stroke-width="7" stroke-linecap="round"/>
+<path d="M112 238v14m0 0l-11 4m11-4l11 4M142 238v14m0 0l-11 4m11-4l11 4" stroke="#4b3f73" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M126 128c42 0 72 26 72 62 0 34-30 54-70 54s-66-24-66-58c0-32 24-58 64-58z" fill="${u('b')}"/>
+<path d="M72 164c-14 38 6 74 54 80 6-8 6-26-4-46-8-18-28-34-50-34z" fill="${u('t')}"/>
+<circle cx="112" cy="104" r="50" fill="${u('b')}"/>
+<path d="M72 98c-8 22 4 46 30 54 14 2 26-4 28-12-22 0-42-14-58-42z" fill="${u('t')}" opacity=".85"/>
+<g class="beak"><path d="M68 100C44 98 22 108 6 130c22-10 42-12 64-8 6-6 6-16-2-22z" fill="${u('k')}"/><path class="jaw" d="M70 116c-18-1-34 3-48 14 18-3 34-2 48 1 4-4 4-11 0-15z" fill="#2d2454"/></g>
+<g class="eye"><ellipse cx="102" cy="98" rx="17" ry="19" fill="#fff"/><ellipse cx="98" cy="100" rx="12" ry="14" fill="${u('e')}"/><circle cx="94" cy="94" r="4.500" fill="#fff"/><circle cx="102" cy="106" r="2" fill="#fff" opacity=".8"/></g>
+<ellipse cx="124" cy="124" rx="12" ry="7" fill="#ff6f7d" opacity=".4"/>
+<g class="wing"><path d="M142 150c34-6 62 14 64 50-10 18-36 26-56 14-20-12-24-42-8-64z" fill="${u('d')}"/><path d="M149 166c18-1 36 7 48 22M147 184c14 0 30 7 42 19M149 201c9 1 19 5 27 12" stroke="#fff6e6" stroke-width="8" stroke-linecap="round" fill="none"/></g></svg>`;
+}
 
 /** The guide with a speech bubble. `tell` shows and speaks a line. */
 export function guide(say) {
   const text = h('p', { 'aria-live': 'polite' });
-  const bird = h('button', { class: 'bird', type: 'button', 'aria-label': 'أعِد الكلام', svg: HUDHUD });
+  const bird = h('button', { class: 'bird', type: 'button', 'aria-label': 'لنسمع الهدهد مرة أخرى', svg: hudhud() });
   const el = h('div', { class: 'guide' }, h('div', { class: 'bubble' }, text), bird);
   let last = null, turn = 0;
   async function tell(show, speak = show) {
@@ -70,6 +78,21 @@ export function guide(say) {
   }
   bird.addEventListener('click', () => last && tell(...last));
   return { el, tell };
+}
+
+/** The land behind an activity: sky, drifting clouds, soft hills and a few 3D things. */
+const LANDS = {
+  letters: { things: [['tree', 'l1'], ['sunflower', 'l2'], ['mushroom', 'r2'], ['tree', 'r1']], light: 'sun' },
+  harakat: { things: [['tree', 'l1'], ['mushroom', 'l2'], ['rose', 'r2'], ['house', 'r1']], light: 'sun' },
+  words: { things: [['cactus', 'l1'], ['cactus', 'r2'], ['palm_tree', 'r1'], ['palm_tree', 'l3']], light: 'sun' },
+  quran: { things: [['palm_tree', 'l1'], ['mosque', 'r1']], light: 'crescent_moon' },
+};
+export function land(kind) {
+  const l = LANDS[kind];
+  return h('div', { class: `land ${kind}`, 'aria-hidden': 'true' }, h('img', { class: 'light', src: `assets/pics/${l.light}.webp`, alt: '' }),
+    [1, 2, 3].map(i => h('img', { class: `drift d${i}`, src: 'assets/pics/cloud.webp', alt: '' })),
+    h('div', { class: 'hills', svg: '<svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path class="far" d="M0 150C180 60 330 70 520 130S900 60 1200 120V300H0z"/><path class="mid" d="M0 210C220 120 420 150 640 190S1000 130 1200 190V300H0z"/><path class="near" d="M0 262C260 190 520 222 760 240S1080 210 1200 236V300H0z"/></svg>' }),
+    l.things.map(([p, at]) => h('img', { class: `thing ${at}`, src: `assets/pics/${p}.webp`, alt: '' })));
 }
 
 export function confetti(host) {
