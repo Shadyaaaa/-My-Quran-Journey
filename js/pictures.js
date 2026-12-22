@@ -1,0 +1,18 @@
+// Colouring pages drawn for this app. Every [data-r] shape can be filled.
+const wrap = b => `<svg viewBox="0 0 400 300" fill="#fff" stroke="#2b2350" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${b}</svg>`;
+export const PICTURES = [
+  { id: 'mosque', name: 'المسجد', svg: wrap(`<path data-r="sky" d="M0 0h400v240H0z"/><path data-r="moon" d="M70 30a30 30 0 1028 42 24 24 0 01-28-42z"/><path data-r="star" d="M330 28l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z"/><path data-r="ground" d="M0 226h400v74H0z"/><path data-r="path" d="M172 226h56l40 74H132z"/>
+    <path data-r="tower1" d="M50 118h36v122H50z"/><path data-r="top1" d="M44 118h48L68 74z"/><path data-r="tower2" d="M314 118h36v122h-36z"/><path data-r="top2" d="M308 118h48l-24-44z"/>
+    <path data-r="wall" d="M104 156h192v84H104z"/><path data-r="dome" d="M130 156c-10-46 30-66 70-94 40 28 80 48 70 94z"/><path d="M200 62V44"/><path data-r="crescent" d="M202 22a12 12 0 108 20 14 14 0 01-8-20z"/>
+    <path data-r="door" d="M174 240v-36c0-18 14-24 26-34 12 10 26 16 26 34v36z"/><path data-r="win1" d="M122 214v-18c0-8 6-12 12-17 6 5 12 9 12 17v18z"/><path data-r="win2" d="M254 214v-18c0-8 6-12 12-17 6 5 12 9 12 17v18z"/><path data-r="w3" d="M60 150c0-8 16-8 16 0v18H60z"/><path data-r="w4" d="M324 150c0-8 16-8 16 0v18h-16z"/>`) },
+  { id: 'hudhud', name: 'الهدهد', svg: wrap(`<path data-r="sky" d="M0 0h400v300H0z"/><circle data-r="sun" cx="342" cy="56" r="32"/><path data-r="hill" d="M0 246c70-40 150-40 220-10 60 24 120 20 180-6v70H0z"/>
+    <path data-r="f1" d="M168 94c-28-14-42-34-46-56 24 4 42 22 54 48z"/><path data-r="f2" d="M176 86c-16-24-18-46-10-68 18 14 26 38 22 64z"/><path data-r="f3" d="M188 82c-4-26 6-48 24-64 10 22 6 46-10 66z"/><path data-r="f4" d="M202 86c8-24 26-40 50-46-2 24-16 44-40 56z"/>
+    <path data-r="tail" d="M268 196c30 10 52 28 66 54-32 2-60-8-82-30z"/><path data-r="body" d="M176 82c36-4 54 20 58 46 34 12 54 42 46 74-10 30-56 44-92 32-36-10-52-44-44-80 3-14 4-20 2-30-2-24 8-40 30-42z"/><path data-r="belly" d="M148 152c-10 44 8 74 44 84-20-24-26-52-20-84z"/>
+    <path data-r="beak" d="M147 110c-32-2-56 10-74 34 26-12 48-16 74-14z"/><circle data-r="eye" cx="174" cy="108" r="11"/><circle cx="171" cy="109" r="4" fill="#2b2350"/>
+    <path data-r="wing1" d="M208 146c32-4 60 16 62 34-20-6-44-8-68-4z"/><path data-r="wing2" d="M202 176c24-4 48-2 68 4-2 14-10 22-20 26-16-8-32-10-48-10z"/><path data-r="wing3" d="M202 196c16 0 32 2 48 10-18 8-40 6-48-10z"/><path d="M196 237v28m-10 4l10-4 10 4M222 235v28m-10 4l10-4 10 4"/>
+    <path data-r="flower" d="M66 238c-14-8-4-26 8-16 4-14 24-8 18 6 14 2 10 22-4 18-4 14-24 8-18-6z"/>`) },
+  { id: 'lantern', name: 'الفانوس', svg: wrap(`<path data-r="wall" d="M0 0h400v300H0z"/><path data-r="arch" d="M70 300V150C70 80 140 60 200 10c60 50 130 70 130 140v150z"/><path data-r="shelf" d="M40 262h320v38H40z"/>
+    <path data-r="ring" d="M200 48a16 16 0 100 32 16 16 0 000-32zm0 9a7 7 0 110 14 7 7 0 010-14z" fill-rule="evenodd"/><path data-r="cap" d="M150 116c4-24 26-28 50-36 24 8 46 12 50 36z"/><path data-r="rim" d="M140 116h120v16H140z"/>
+    <path data-r="g1" d="M148 132h34v96h-22z"/><path data-r="g2" d="M182 132h36v96h-36z"/><path data-r="g3" d="M218 132h34l-12 96h-22z"/><path data-r="flame" d="M200 152c16 20 18 32 14 42-6 12-22 12-28 0-4-10 0-22 14-42z"/><path data-r="base" d="M148 228h104l12 34H136z"/>
+    <path data-r="date1" d="M300 240c14-6 32 0 32 11s-18 14-32 11-14-16 0-22z"/><path data-r="date2" d="M76 240c14-6 32 0 32 11s-18 14-32 11-14-16 0-22z"/><path data-r="s1" d="M32 40l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z"/><path data-r="s2" d="M368 40l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z"/>`) },
+];

@@ -1,0 +1,2 @@
+{ "name": "my-quran-journey", "private": true, "type": "module",
+  "scripts": { "start": "python3 -m http.server 8080", "test": "node --test tests/*.test.js", "e2e": "node tests/e2e.cjs", "recitation": "node tools/fetch-recitation.mjs" } }
