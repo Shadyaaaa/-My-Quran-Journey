@@ -4,7 +4,7 @@ import { letter, choicesFor, distractorsFor, MEANING } from '../content.js';
 import { SURAHS } from '../quran-data.js';
 import { praise, comfort, wrote } from '../talk.js';
 import { live } from '../friends.js';
-import { listen } from '../voices.js';
+import { micButton } from '../mic.js';
 import { language } from '../i18n.js';
 import { activity, choose } from './activity.js';
 import { balloonRound } from './round.js';
@@ -32,18 +32,12 @@ export default function lesson(root, app, { id }) {
     c.g.tell(`هل نحن مستعدّون يا ${c.name}؟ هيّا نفتح الصندوق!`, undefined, 'wave');
   }
   const pick = c => choose(c, { ask: `أين حرف ${l.name}؟`, spoken: ['أين؟', `حرف ${l.name}`, l.sound], options: choicesFor(id, c.age >= 7 ? 4 : 3), first: l.char });
-  function together(c) { // the child says the letter; hearing it back needs a microphone and stays on the device
-    let stop = null, own = null; const line = [l.sound, l.sound, l.word], back = button('', '', icon.sound, () => playOwn(own), 'نسمع صوتنا'); back.hidden = true;
-    const mic = h('button', { type: 'button', class: 'listen mic', 'aria-label': 'لنسجّل صوتنا', svg: icon.mic, onclick: async () => {
-      if (stop) return end(); mic.disabled = true;
-      try { stop = await listen(6, keep); mic.classList.add('on'); } catch { mic.hidden = true; } mic.disabled = false;
-    } });
-    const keep = b => { stop = null; mic.classList.remove('on'); if (!c.alive || b.size < 200) return; if (own) URL.revokeObjectURL(own); own = URL.createObjectURL(b); back.hidden = false; playOwn(own); };
-    const end = async () => { const s = stop; stop = null; keep(await s()); };
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) mic.hidden = true;
-    c.stage.append(h('div', { class: 'together' }, h('div', { class: 'big-letter' }, l.sound), h('div', { class: 'row-mid' }, mic, back), button('primary', '', icon.check, () => c.advance(), 'قلتها!')));
-    c.g.tell(`هيّا نقولها معًا: ${l.sound}`, ['هيّا نقولها معًا', ...line]);
-    return () => { stop?.(); if (own) URL.revokeObjectURL(own); };
+  function together(c) { // the child says the letter and hears it back; the recording stays on the device
+    const line = [l.sound, l.sound, l.word]; let own = null; const back = button('', '', icon.sound, () => playOwn(own), 'نسمع صوتنا'); back.hidden = true;
+    const mic = micButton({ max: 6, onDone: url => { own = url; back.hidden = false; playOwn(url); } });
+    c.stage.append(h('div', { class: 'together' }, h('div', { class: 'big-letter' }, l.sound), h('div', { class: 'row-mid' }, mic.el, back), button('primary', '', icon.check, () => c.advance(), 'قلتها!')));
+    c.g.tell(`هيّا نقولها معًا: ${l.sound}`, ['هيّا نقولها معًا', ...line], 'point');
+    return mic.end;
   }
   function trace(c) {
     c.g.tell(`هيّا نكتب حرف ${l.name} بالإصبع، من النقطة الخضراء.`);

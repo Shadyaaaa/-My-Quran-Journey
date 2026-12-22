@@ -67,7 +67,7 @@ export const oauthLogin = () => { location.href = '/fake/google'; }, requestPass
 
     // forgotten password; no recitation: the family reads instead
     const f = await device(); await f.goto(`${at}#recovery_token=x`); await f.waitForSelector('text=كلمة سرّ جديدة'); await f.fill('#password', 'brand-new-one'); await f.click('form .primary'); await chat(f); assert.equal(users.get('mom@x.test').password, 'brand-new-one');
-    await f.locator('.worlds button').nth(3).click(); await f.click('[data-stop="surah-1"]'); await f.click('.controls .primary'); await f.waitForSelector('.note:not([hidden])'); await snap(f, 'reading-together'); for (let i = 1; i <= 7; i++) await f.locator(`.area[aria-label^="الآية ${'٠١٢٣٤٥٦٧'[i]}"]`).first().click(); await f.waitForSelector('.finish:not([hidden])'); console.log('ok recovery and reading');
+    await f.locator('.worlds button').nth(3).click(); await f.click('[data-stop="surah-1"]'); await f.click('.controls > .primary'); await f.waitForSelector('.note:not([hidden])'); await snap(f, 'reading-together'); for (let i = 1; i <= 7; i++) await f.locator(`.area[aria-label^="الآية ${'٠١٢٣٤٥٦٧'[i]}"]`).first().click(); await f.waitForSelector('.finish:not([hidden])'); console.log('ok recovery and reading');
 
     // admin: only with the role
     const a = await device({ width: 1180, height: 820 }); await a.goto(`${at}admin.html`); await a.waitForSelector('text=إلى تسجيل الدخول'); await a.goto(at); await enter(a, 'mom@x.test', 'brand-new-one'); await chat(a); await a.goto(`${at}admin.html`); await a.waitForSelector('text=ليس مديرًا');

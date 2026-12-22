@@ -1,5 +1,6 @@
 import * as P from './progress.js';
 import { configure, stopReciting } from './audio.js';
+import { startHelper } from './helper.js';
 import * as accounts from './accounts.js';
 import map from './screens/map.js';
 import welcome from './screens/welcome.js';
@@ -24,6 +25,7 @@ import parents from './screens/parents.js';
 const screens = { map, welcome, lesson, talk, pretest, haraka, words, find, surah, balloons, colour, board, parents, account, voices, memory, album };
 const ACTIVITY = new Set(['lesson', 'haraka', 'words', 'find']);
 const root = document.getElementById('app');
+startHelper(root);
 
 let state = P.empty(), saved = true;
 try { state = P.parse(localStorage.getItem(P.KEY)); } catch { saved = false; }

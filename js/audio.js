@@ -1,6 +1,6 @@
 // Three kinds of sound, never mixed: recitation (a real reciter), the guide's voice, small effects.
 import { recorded } from './voices.js';
-import { spoken } from './i18n.js';
+import { spoken, isGirl } from './i18n.js';
 import { TIMES } from './recitation-times.js';
 
 let settings = { voice: true, sfx: true };
@@ -60,7 +60,7 @@ export const naturalVoice = window.claude?.use ? window.claude.use('tts').then(t
 function naturalSay(texts) {
   return new Promise(resolve => {
     finish = r => { natural.stop?.(); resolve(r); };
-    const mine = finish, voice = VOICES.includes(settings.speaker) ? settings.speaker : 'airy';
+    const mine = finish, voice = VOICES.includes(settings.speaker) ? settings.speaker : isGirl() ? 'airy' : 'rounded';
     natural.speak(texts.map(text => ({ text, voice, language: langOf(text), rate: 0.9 }))).then(() => 'ended', e => e?.code === 'interrupted' || finish !== mine ? 'stopped' : 'missing').then(r => { if (finish === mine) finish = null; resolve(r); });
   });
 }

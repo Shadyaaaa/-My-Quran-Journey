@@ -42,3 +42,9 @@
 - **Ages 3–12. Skill test:** letters, vowels, words, sentences. Up to five questions a skill; four right pass, two wrong end it. Luck passes four-choice questions less than 4% of the time. The report shows each skill, letters to review, and change since the first test.
 - **Voice:** claude.ai's natural voice on the test page; elsewhere the device voice, or the family's recordings. Never an ayah.
 - **New:** say-it-together step, memory game, sticker album, goal of three lessons a day.
+
+## Fifth round: help, microphone, recitation
+- **Helping hand** (`js/helper.js`): after a pause a hand shows what to touch and the companion points; it repeats the line a few times at most. It never gives away an answer.
+- **Microphone** (`js/mic.js`): one button everywhere, with a live level, a time limit, and a plain reason when it is blocked. Nothing is stored or sent. It does not work inside the Claude mobile app.
+- **My recitation:** the child recites an ayah, hears it, then hears the sheikh. The app does not judge recitation.
+- Nothing may cover the mushaf page (checked in the browser tests).

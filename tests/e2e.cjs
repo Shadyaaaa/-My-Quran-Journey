@@ -10,7 +10,7 @@ const server = http.createServer((q, r) => {
 const wav = (() => { const n = 2400, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(16000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); return b; })();
 
 async function open(browser, size, { audio = true, stored, ...opt } = {}) {
-  const ctx = await browser.newContext({ viewport: size, hasTouch: true, serviceWorkers: 'block', ...opt }), p = await ctx.newPage();
+  const ctx = await browser.newContext({ viewport: size, hasTouch: true, serviceWorkers: 'block', permissions: ['microphone'], ...opt }), p = await ctx.newPage();
   p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && p.errors.push(m.text()));
   await p.route('**/quran/audio/**', r => audio ? r.fulfill({ body: wav, contentType: 'audio/wav' }) : r.fulfill({ status: 404, body: '' }));
   if (stored !== undefined) await p.addInitScript(v => localStorage.getItem('quran-journey-v1') ?? localStorage.setItem('quran-journey-v1', v), stored);
@@ -34,6 +34,10 @@ async function noSpill(p, where) {
     return r.left < -1 || r.right > innerWidth + 1 || (!scrolls && (r.top < -1 || r.bottom > innerHeight + 1));
   }).map(e => e.className + ':' + (e.getAttribute('aria-label') || e.textContent).slice(0, 25)));
   if (bad.length) problems.push(`${where}: off screen → ${bad.join(' | ')}`);
+}
+async function mushafClear(p, where) { // nothing may cover the page of the mushaf
+  const over = await p.evaluate(() => { const r = document.querySelector('.page').getBoundingClientRect(); return [...document.querySelectorAll('.turn, .bubble, .mic-box, .controls .btn, .teacher')].filter(e => { if (e.closest('.sheet') || !e.checkVisibility({ visibilityProperty: true }) || !e.textContent && !e.classList.contains('teacher')) return false; const b = e.getBoundingClientRect(); return b.width && b.top < r.bottom - 4 && b.bottom > r.top && b.left < r.right && b.right > r.left; }).map(e => e.className); });
+  if (over.length) problems.push(`${where}: covers the mushaf → ${over}`);
 }
 async function wholeAyah(p) { // the ayah of the lesson is fully inside its frame
   const ok = await p.evaluate(async () => { const { SURAHS } = await import('/js/quran-data.js');
@@ -84,7 +88,7 @@ async function journey(browser, name, size) {
   await world(p, 1); await stopAt(p, 'fatha').click(); await p.waitForSelector('.meet'); await p.waitForTimeout(400); await snap('14-vowel'); await p.locator('.card').nth(0).click(); await p.locator('.card').nth(1).click(); await p.click('.next');
   for (let i = 0; i < 4; i++) { await p.waitForSelector('.choose [data-answer=yes]:not(.yes)'); await p.click('[data-answer=yes]'); await p.waitForTimeout(1250); }
   await pops(p, 'بَ', 5); await p.waitForSelector('.done'); await p.click('.done .primary'); await p.waitForSelector('.stop'); assert.equal(await p.locator('.stop:not(.locked)').count(), 2);
-  await world(p, 3); await p.waitForTimeout(300); await snap('15-map-quran'); await stopAt(p, 'surah-1').click(); await p.waitForSelector('.page'); await p.click('.controls .primary'); await p.waitForSelector('.area.on'); await p.waitForTimeout(100); await p.waitForSelector('.area.ours'); await p.waitForTimeout(700); assert.match(await p.textContent('.turn'), /دورُكَ يا سام/); await snap('16-our-turn'); await p.click('text=قرأتها!'); await p.waitForSelector('.area.ours[aria-label^="الآية ٢"]'); await p.click('text=خيارات'); await p.waitForTimeout(200); await snap('16b-options'); await p.click('.modes button >> nth=1'); await p.waitForTimeout(200); await snap('16c-listen'); await p.click('.controls > .primary');
+  await world(p, 3); await p.waitForTimeout(300); await snap('15-map-quran'); await stopAt(p, 'surah-1').click(); await p.waitForSelector('.page'); await p.click('.controls > .primary'); await p.waitForSelector('.area.on'); await p.waitForTimeout(100); await p.waitForSelector('.area.ours'); await p.waitForTimeout(700); assert.match(await p.textContent('.turn'), /دورُكَ يا سام/); await snap('16-our-turn'); await mushafClear(p, `${name} our turn`); await p.click('text=قرأتها!'); await p.waitForSelector('.area.ours[aria-label^="الآية ٢"]'); await p.click('text=خيارات'); await p.waitForTimeout(200); await snap('16b-options'); await p.click('.modes button >> nth=1'); await p.waitForTimeout(200); await snap('16c-listen'); await p.click('.modes button >> nth=2'); await p.waitForTimeout(250); await snap('16d-recite'); await mushafClear(p, `${name} recite`); await p.click('.modes button >> nth=1'); await p.click('.controls > .primary');
   await p.waitForSelector('.finish:not([hidden])', { timeout: 15000 }); await p.click('.finish .primary'); await p.waitForSelector('.stop');
   await stopAt(p, 'find-1').click(); await p.waitForSelector('.activity .page'); await p.waitForTimeout(500); await snap('17-find'); await p.click('.bar .round');
   await gate(p); await p.waitForTimeout(200); await snap('18-parents'); if (shots) { await p.setViewportSize({ width: size.width, height: 2100 }); await p.screenshot({ path: `${shots}/${name}-19-parents-full.png` }); await p.setViewportSize(size); }
@@ -122,7 +126,10 @@ async function reading(browser) { // words by building, and finding ayahs, to th
   for (let i = 0; i < 3; i++) { await p.waitForTimeout(1300);
     for (let k = 1; k <= 4 && !(await p.locator('.area.right').count()); k++) { await p.locator(`.area[data-ayah="${k}"]`).first().click(); await p.waitForTimeout(60); } await p.waitForTimeout(1300); }
   await p.waitForSelector('.done'); await p.click('.done .primary'); await chatThrough(p); await p.waitForSelector('.stop'); await stopAt(p, 'surah-108').click(); // by heart, and options that stay
-  await p.click('.modes button >> nth=2'); assert.equal(await p.locator('.area.veil').count(), 3); await p.waitForTimeout(200); await noSpill(p, 'by heart'); if (shots) await p.screenshot({ path: `${shots}/by-heart.png` });
+  await p.click('.modes button >> nth=2'); await p.waitForTimeout(200); await noSpill(p, 'my recitation'); if (shots) await p.screenshot({ path: `${shots}/recite-wide.png` });
+  await p.click('.reciting .mic'); await p.waitForSelector('.mic.on'); await p.waitForTimeout(900); assert.ok(await p.evaluate(() => +getComputedStyle(document.querySelector('.mic')).getPropertyValue('--level') >= 0)); await p.click('.reciting .mic'); await p.waitForFunction(() => document.querySelector('.circle').dataset.turn === 'kids'); await p.waitForFunction(() => document.querySelector('.circle').dataset.turn === 'teacher', null, { timeout: 8000 });
+  for (let i = 0; i < 3; i++) await p.click('text=الآية التالية'); await p.waitForSelector('.finish:not([hidden])');
+  await p.click('.modes button >> nth=3'); assert.equal(await p.locator('.area.veil').count(), 3); await p.waitForTimeout(200); await noSpill(p, 'by heart'); if (shots) await p.screenshot({ path: `${shots}/by-heart.png` });
   for (const i of ['١', '٢', '٣']) { await p.locator(`.area[aria-label^="الآية ${i}"]`).first().click(); await p.waitForSelector(`.area.heard[aria-label^="الآية ${i}"]`); }
   await p.waitForSelector('.finish:not([hidden])'); await p.click('text=خيارات'); await p.click('text=المنشاوي'); await p.reload(); await p.waitForSelector('.stop'); assert.deepEqual(await p.evaluate(() => { const q = JSON.parse(localStorage['quran-journey-v1']).settings.quran; return [q.reader, q.mode]; }), ['menshawey', 'heart']);
   assert.deepEqual(p.errors, []); console.log('ok reading');
@@ -142,16 +149,23 @@ async function languages(browser) { // English and both languages: nothing Arabi
     await p.click(`.langs button >> nth=${lang === 'en' ? 1 : 2}`); await p.fill('#child-name', 'Sara'); await p.click('.who.girl'); await p.click('.age >> nth=8'); await snap('welcome'); await p.click('form .primary'); await snap('test'); await p.click('.panel .primary'); await snap('question');
     for (let i = 0; i < 4; i++) await p.click('[data-answer=yes]'); await p.waitForSelector('.sentence'); await snap('sentence'); for (let i = 0; i < 4; i++) await p.click('[data-answer=yes]'); await p.waitForSelector('.skills'); await snap('report'); await p.click('.panel .primary'); await p.waitForSelector('.answer'); await snap('talk'); await chatThrough(p); await p.waitForSelector('.stop'); await snap('quran-map');
     await world(p, 4); await snap('english-map'); await stopAt(p, 'en-a').click(); await p.click('.chest'); await p.waitForTimeout(500); await snap('english-chest'); await p.click('.next'); await p.waitForSelector('.cards'); await snap('english-choose'); await p.click('.bar .round'); await world(p, 0); await stopAt(p, 'alif').click(); await p.click('.chest'); await p.waitForTimeout(500); await snap('arabic-chest'); await p.click('.bar .round');
-    await world(p, 3); await stopAt(p, 'surah-1').click(); await p.waitForSelector('.page'); await snap('surah'); await p.click('.bar .round'); await gate(p); await snap('parents');
+    await world(p, 3); await stopAt(p, 'surah-1').click(); await p.waitForSelector('.page'); await snap('surah'); await mushafClear(p, `${n} surah`); await p.click('.bar .round'); await gate(p); await snap('parents');
     if (lang === 'en') { const left = await p.evaluate(() => { const w = document.createTreeWalker(document.querySelector('.parent'), NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()) if (/[\u0600-\u06ff]{2}/.test(w.currentNode.data)) out.push(w.currentNode.data); return out; }); assert.deepEqual(left, ['عربي', 'عربي + English']); }
     if (shots && size.width === 390) { await p.setViewportSize({ width: 390, height: 2900 }); await p.screenshot({ path: `${shots}/${n}-parents-full.png` }); }
     assert.deepEqual(p.errors, []);
   } console.log('ok languages');
 }
+async function helping(browser) { // the hand appears after a pause, on the right thing, and never gives away an answer
+  const p = await open(browser, { width: 390, height: 844 }, { stored: kid() }), at = s => p.waitForFunction(s => { const e = document.querySelector('.hand'), t = document.querySelector(s); if (!t || e.hidden) return false; const a = e.getBoundingClientRect(), b = t.getBoundingClientRect(); return a.left + 18 > b.left - 6 && a.left + 18 < b.right + 6 && a.top >= b.top && a.top <= b.bottom; }, s, { timeout: 9000 });
+  await at('.stop.current'); await p.waitForTimeout(200); if (shots) await p.screenshot({ path: `${shots}/hand-map.png` }); await stopAt(p, 'alif').click(); assert.ok(await p.locator('.hand').isHidden(), 'the hand leaves when touched');
+  await at('.chest'); await p.click('.chest'); await at('.next'); await p.click('.next'); await at('.choose .listen'); if (shots) await p.screenshot({ path: `${shots}/hand-choose.png` });
+  for (let i = 0; i < 2; i++) { await p.locator('.card:not([data-answer])').nth(i).click(); await p.waitForTimeout(100); } await at('.card.hint'); assert.deepEqual(p.errors, []); console.log('ok helping');
+}
 async function trouble(browser) {
   const p = await open(browser, { width: 390, height: 844 }, { audio: false, stored: '{"children":[null,7],"active":3' }); await p.waitForSelector('.welcome'); assert.deepEqual(p.errors, []);
-  const q = await open(browser, { width: 390, height: 844 }, { audio: false, stored: kid({ alif: 3, 'surah-1': 3 }), reducedMotion: 'reduce' });
-  await world(q, 3); await stopAt(q, 'surah-1').click(); await q.click('.controls .primary'); await q.waitForSelector('.note:not([hidden])'); assert.equal(await q.locator('.finish:not([hidden])').count(), 0);
+  const q = await open(browser, { width: 390, height: 844 }, { audio: false, stored: kid({ alif: 3, 'surah-1': 3 }), reducedMotion: 'reduce', permissions: [] }); await q.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; }); await q.reload();
+  await world(q, 3); await stopAt(q, 'surah-1').click(); await q.click('.controls > .primary'); await q.waitForSelector('.note:not([hidden])'); assert.equal(await q.locator('.finish:not([hidden])').count(), 0);
+  await q.click('.bar .round'); await world(q, 0); await stopAt(q, 'alif').click(); await q.click('.chest'); await q.click('.next'); await q.click('[data-answer=yes]'); await q.click('.mic'); await q.waitForSelector('.mic.off'); assert.match(await q.textContent('.mic-text'), /Safari/); await q.click('text=قلتها!'); await q.waitForSelector('.tracer'); // no permission: says why, and the lesson goes on
   await q.click('.bar .round'); await world(q, 3); await stopAt(q, 'find-1').click(); await q.waitForFunction(() => /رقم/.test(document.querySelector('.bubble').textContent)); // asks by number instead
   await q.click('.bar .round'); await q.click('.games'); await q.click('[data-game=balloons]'); await pops(q, 'أ', 6); await q.waitForSelector('div.again'); assert.deepEqual(q.errors, []); console.log('ok trouble');
 }
@@ -161,10 +175,10 @@ async function offline(browser) {
   await stopAt(p, 'alif').click(); await p.waitForSelector('.chest'); console.log('ok offline');
 }
 server.listen(0, async () => {
-  const browser = await chromium.launch(); let code = 0;
+  const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }); let code = 0;
   // E2E_ONLY=letters or E2E_ONLY=rest runs one half, so the two halves can run side by side.
   const only = process.env.E2E_ONLY, letterRuns = () => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => letters(browser, i));
-  const rest = () => [journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), reading(browser), extras(browser), languages(browser), trouble(browser), offline(browser)];
+  const rest = () => [journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), reading(browser), extras(browser), languages(browser), helping(browser), trouble(browser), offline(browser)];
   const all = await Promise.allSettled(only === 'letters' ? letterRuns() : only === 'rest' ? rest() : [...rest(), ...letterRuns()]);
   for (const r of all) if (r.status === 'rejected') { code = 1; console.error('FAIL', r.reason.stack.split('\n').slice(0, 9).join('\n')); }
   for (const x of problems) { code = 1; console.error('LAYOUT', x); }
