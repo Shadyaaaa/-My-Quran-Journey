@@ -2,3 +2,5 @@ node_modules/
 dist/
 .netlify/
 assets/quran/audio/
+# Local secrets written by `elevenlabs onboard`
+/.env
