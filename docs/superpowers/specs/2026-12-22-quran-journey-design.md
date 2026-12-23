@@ -64,3 +64,9 @@
 - The device voice and claude.ai's voice are gone. Only Zaid, Layla, the family's recordings and real reciters are heard. A line that is not recorded yet is shown without sound; the companions' recorded parts of it still play. The English version hears the Arabic recordings until the English voices are recorded.
 - In "after the sheikh", children read the ayah during the child's turn (`kids.mp3`: their part of Al-Minshawi's teaching recitation, `tools/kids-parts.json`). It can be turned off, and is silent while the child's own voice is recorded.
 - A name typed in English letters is written in Arabic (`js/names.js`); the parent sees it while typing and can type the Arabic name instead.
+
+## Ninth round: fruit letters, a better hand, safer settings
+- **Fruit letters** (`js/screens/slice.js`): slice the fruit with the right letter, in Arabic or English. Three letters, five slices each. No bombs and no losing; a wrong fruit only wobbles. Every right slice, balloon and match makes the companion say the letter.
+- **Hand:** a 3D hand and a glowing ring. It chooses the side where it covers the least text.
+- **Settings:** boy or girl changes only after a confirmation; helping hand on or off; daily play time with a gentle rest screen, checked only between screens (`js/clock.js`, on this device); fruit speed; hear each companion.
+- The companions say hello when chosen. The skill test asks with recorded parts.

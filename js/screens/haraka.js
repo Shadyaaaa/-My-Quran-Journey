@@ -17,7 +17,7 @@ export default function haraka(root, app, { id }) {
   function pop(c) {
     const r = k.rounds[0]; let missed = 0; c.stage.dataset.step = 'pop';
     c.g.tell(`هيّا نفرقع بالونات ${r[0]}`, ['هيّا نفرقع بالونات', r[0]]);
-    return balloonRound(c.stage, { target: r[0], others: r.slice(1), goal: c.age <= 5 ? 4 : 5, onPop: n => { if (n === 3) c.g.tell(praise(c.name)); },
+    return balloonRound(c.stage, { target: r[0], others: r.slice(1), goal: c.age <= 5 ? 4 : 5, onPop: () => c.g.tell(r[0], undefined, 'cheer'),
       onMiss: () => { if (++missed === 3) c.miss(); c.g.tell(comfort(c.name)); }, onDone: () => c.advance() });
   }
   return activity(root, app, { id, theme: 'harakat', steps: [meet, ...rounds, pop], finish: () => ({ show: h('div', { class: 'big-letter' }, k.sign), say: `أحسنت يا ${child.name}! عرفنا ${k.name}.` }) });

@@ -187,10 +187,10 @@ const LOOKALIKE_WORDS = [[['قَمَر', 'قَلَم', 'جَمَل'], 'crescent_
 export function questionsFor(stage) {
   if (stage === 1) { // from every shape family, so the result covers the alphabet
     const one = shuffle(FAMILIES).slice(0, 5).map(f => byChar(shuffle([...f])[0]));
-    return one.map(l => ask(`أين حرف ${l.name}؟`, [l.char, ...choicesFor(l.id, 4).filter(c => c !== l.char)], { tests: l.id }));
+    return one.map(l => ask(`أين حرف ${l.name}؟`, [l.char, ...choicesFor(l.id, 4).filter(c => c !== l.char)], { tests: l.id, say: ['أين؟', `حرف ${l.name}`, l.sound] }));
   }
   if (stage === 2) return shuffle(['ba', 'seen', 'meem', 'lam', 'noon', 'fa', 'kaf']).slice(0, 5).map((id, i) => {
-    const l = letter(id), v = VOWEL[i % 3]; return ask(`أين ${l.name} مع ${v[0]}؟`, [v, ...VOWEL.filter(x => x !== v)].map(x => l.char + x[1]), { tests: v[0] });
+    const l = letter(id), v = VOWEL[i % 3]; return ask(`أين ${l.name} مع ${v[0]}؟`, [v, ...VOWEL.filter(x => x !== v)].map(x => l.char + x[1]), { tests: v[0], say: ['أين؟', l.char + v[1]] });
   });
   if (stage === 3) return shuffle(LOOKALIKE_WORDS).slice(0, 5).map(([o, p]) => ask('هيّا نقرأ: أيّ كلمة تناسب الصورة؟', o, { picture: p }));
   return shuffle(SENTENCES).slice(0, 5).map(([text, ...pics]) => ask('هيّا نقرأ الجملة، ثم نختار صورتها.', pics, { text }));

@@ -5,3 +5,5 @@ export function bare(line, name) {
 if (name) { t = t.replace(` يا ${name}`, ''); if (t.startsWith(`يا ${name}، `)) t = t.slice(`يا ${name}، `.length); }
   return t.replace(/^جمعنا .+ ملصقًا! /, '').replace(/^الحروف المضيئة: .+? هيّا/, 'هيّا').trim();
 }
+/** How the recorded greeting of each companion starts. */
+export const GREETING = 'السلام عليكم! أنا ';

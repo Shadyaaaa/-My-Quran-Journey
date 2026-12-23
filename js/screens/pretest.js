@@ -28,10 +28,10 @@ export default function pretest(root, app) {
       if (n) { stage = n; begin(); } else place(levelFrom(results));
     };
     const pictures = stage === 4;
-    box.replaceChildren(h('div', { class: `choose${stage === 3 ? ' wide-cards' : ''}` }, h('div', { class: 'prompt' }, q.picture && h('img', { class: 'show', src: pic(q.picture), alt: '' }), q.text && h('div', { class: 'read sentence' }, q.text), button('listen', 'لنستمع مرة أخرى', icon.sound, () => g.tell(q.q))),
+    box.replaceChildren(h('div', { class: `choose${stage === 3 ? ' wide-cards' : ''}` }, h('div', { class: 'prompt' }, q.picture && h('img', { class: 'show', src: pic(q.picture), alt: '' }), q.text && h('div', { class: 'read sentence' }, q.text), button('listen', 'لنستمع مرة أخرى', icon.sound, () => g.tell(q.q, q.say ?? q.q, 'point'))),
       h('div', { class: 'cards', style: `--n:${q.options.length}` }, shuffle(q.options).map(o => h('button', { type: 'button', class: 'card', 'data-answer': o === q.options[0] ? 'yes' : null, onclick: () => reply(o === q.options[0]) }, pictures ? h('img', { src: pic(o), alt: '' }) : o))),
       button('', '', null, () => reply(false), 'لم نتعلّمه بعد')));
-    g.tell(q.q, undefined, 'point');
+    g.tell(q.q, q.say ?? q.q, 'point');
   }
   async function place(level) {
     const tests = [...c.tests, { day: dayKey(), level, scores, missed: [...new Set(missed)] }].slice(-6);

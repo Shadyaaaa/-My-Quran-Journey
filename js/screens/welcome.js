@@ -1,5 +1,6 @@
 import { arabicName, isLatin } from '../names.js';
-import { h, button, icon, land, kid, put, setCompanion } from '../ui.js';
+import { h, button, icon, land, kid, put, setCompanion, companionName } from '../ui.js';
+import { introduce } from '../audio.js';
 import { AVATARS, AGES, arabicDigits, pic } from '../content.js';
 import * as accounts from '../accounts.js';
 import { addChild } from '../progress.js';
@@ -16,7 +17,8 @@ export default function welcome(root, app, keep = {}) {
   const arabicHint = h('p', { class: 'help', 'aria-live': 'polite' }), hint = () => { const n = input.value.trim(); put(arabicHint, isLatin(n) && app.state.settings.lang !== 'en' ? `نكتبه بالعربية: ${arabicName(n)}` : ''); }; input.addEventListener('input', hint); hint();
   const pair = h('div', { class: 'both-kids', 'data-pick': gender }, kid('girl', 'wave'), kid('boy', 'wave'));
   const group = (items, make, picked, pick) => { const all = items.map(x => { const b = make(x); b.setAttribute('aria-pressed', String(x === picked)); b.addEventListener('click', () => { pick(x); put(note, ''); all.forEach(o => o.setAttribute('aria-pressed', String(o === b))); }); return b; }); return all; };
-  const genders = group(['boy', 'girl'], x => h('button', { type: 'button', class: `who ${x}` }, kid(x), h('span', {}, x === 'boy' ? 'ولد' : 'بنت')), gender, x => { gender = x; pair.dataset.pick = x; });
+  const hello = h('p', { class: 'hello-line', 'aria-live': 'polite' });
+  const genders = group(['boy', 'girl'], x => h('button', { type: 'button', class: `who ${x}` }, kid(x), h('span', {}, x === 'boy' ? 'ولد' : 'بنت')), gender, x => { gender = x; pair.dataset.pick = x; setCompanion(x); setLanguage(app.state.settings.lang, x === 'girl'); put(hello, `أهلًا! أنا ${companionName()}، صديق الرحلة.`); introduce(x); });
   const ages = group(AGES, a => h('button', { type: 'button', class: 'age', 'aria-label': `${arabicDigits(a)} سنوات` }, arabicDigits(a)), age, a => { age = a; });
   const picks = group(AVATARS, a => h('button', { type: 'button', class: 'avatar', 'aria-label': NAMES[a] }, h('img', { src: pic(a), alt: '' })), avatar, a => { avatar = a; });
   const form = h('form', { novalidate: true, onsubmit: e => {
@@ -27,7 +29,7 @@ export default function welcome(root, app, keep = {}) {
     setCompanion(gender); app.set(addChild(app.state, { name: n, avatar, age, gender })); app.go('pretest');
   } },
     h('label', { for: 'child-name' }, 'ما اسم الطفل؟'), input, arabicHint,
-    h('fieldset', {}, h('legend', {}, 'ولد أم بنت؟'), h('div', { class: 'whos' }, genders)),
+    h('fieldset', {}, h('legend', {}, 'ولد أم بنت؟'), h('div', { class: 'whos' }, genders), hello),
     h('fieldset', {}, h('legend', {}, 'كم عمره؟'), h('div', { class: 'ages' }, ages)),
     h('fieldset', {}, h('legend', {}, 'من يرافقنا في الرحلة؟'), h('div', { class: 'avatars' }, picks)), note,
     h('button', { class: 'btn primary wide', type: 'submit' }, h('span', { class: 'ico', svg: icon.next }), h('span', {}, 'التالي')));

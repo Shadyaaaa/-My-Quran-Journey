@@ -1,7 +1,7 @@
 // Three kinds of sound, never mixed: recitation (a real reciter), the guide's voice, small effects.
 import { recorded } from './voices.js';
 import { isGirl } from './i18n.js';
-import { bare } from './clips-key.js';
+import { bare, GREETING } from './clips-key.js';
 import { CLIPS } from './clips.js';
 import { TIMES } from './recitation-times.js';
 import { PACKS } from './recitation-packs.js';
@@ -44,9 +44,22 @@ function playUrl(url) {
 // Zaid and Layla's own recorded lines. There is no machine voice in the app: what is not recorded yet is shown, not spoken.
 let childName = '';
 export const setChildName = n => { childName = n ?? ''; if (n && clipOf('هذا')) pack(clipOf('هذا')[0]); }; // ready before the first word
+// The same word can be written with more or fewer vowel marks. Single sounds are never matched this way.
+const plain = s => s.replace(/[\u064b-\u0652]/g, ''), words = {};
+function sameWord(who, t) {
+  const w = plain(t); if (w.length < 3) return null;
+  words[who] ??= new Map(Object.entries(CLIPS[who]).filter(([k]) => /^\S+$/.test(k)).map(([k, v]) => [plain(k), v]));
+  return words[who].get(w) ?? null;
+}
+/** Zaid or Layla says hello, before a child is chosen. */
+export async function introduce(kind) {
+  hush(); const mine = turn; if (!settings.voice) return 'off';
+  const line = Object.keys(CLIPS[kind]).find(k => k.startsWith(GREETING)), url = line && await loadClip(CLIPS[kind][line]);
+  return url && mine === turn ? playUrl(url) : 'missing';
+}
 const packs = new Map(), clips = new Map();
 function clipOf(line, who = isGirl() ? 'girl' : 'boy') {
-  return CLIPS[who][bare(line, childName)] ?? null;
+  const t = bare(line, childName); return CLIPS[who][t] ?? (/^\S{3,}$/.test(t) ? sameWord(who, t) : null);
 }
 function pack(name) {
   if (!packs.has(name)) packs.set(name, fetch(`assets/voice/${name}.mp3`).then(async r => { if (!r.ok) throw new Error('missing'); return r.blob(); }).catch(() => { packs.delete(name); return null; }));
@@ -121,7 +134,7 @@ export const playOwn = url => { hush(); return playUrl(url); };
 
 export function effect(kind) {
   if (!settings.sfx || !ctx || reciting) return;
-  const notes = { pop: [[520, 0, .07]], good: [[660, 0, .12], [880, .1, .18]], soft: [[300, 0, .14]], tap: [[440, 0, .05]], win: [[523, 0, .14], [659, .12, .14], [784, .24, .14], [1047, .36, .32]] }[kind];
+  const notes = { pop: [[520, 0, .07]], slice: [[1500, 0, .05], [980, .03, .09]], good: [[660, 0, .12], [880, .1, .18]], soft: [[300, 0, .14]], tap: [[440, 0, .05]], win: [[523, 0, .14], [659, .12, .14], [784, .24, .14], [1047, .36, .32]] }[kind];
   for (const [f, at, len] of notes) {
     const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
     o.type = 'triangle'; o.frequency.setValueAtTime(f, t); if (kind === 'pop') o.frequency.exponentialRampToValueAtTime(180, t + len);

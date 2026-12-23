@@ -56,9 +56,9 @@ export default function map(root, app, { world } = {}) {
   }
   const tabs = h('nav', { class: 'worlds', 'aria-label': 'عوالم الرحلة' }, WORLDS.map((w, i) => { const open = worldOpen(c, WORLDS, i);
     return h('button', { type: 'button', class: open ? '' : 'shut', 'aria-current': i === at ? 'page' : null, 'aria-label': open ? w.name : `${w.name}، يُفتح لاحقًا`, onclick: () => {
-      if (open) { effect('tap'); app.go('map', { world: i }); } else { effect('soft'); g.tell(`عالم ${w.name} ينتظرنا يا ${c.name}! نُكمل هذا العالم أولًا.`); }
+      if (open) { effect('tap'); app.go('map', { world: i }); } else { effect('soft'); g.tell(`عالم ${w.name} ينتظرنا يا ${c.name}! نُكمل هذا العالم أولًا.`, `سنصل إلى هنا قريبًا يا ${c.name}. هيّا إلى الجزيرة المضيئة أولًا.`); }
     } }, !open && h('span', { class: 'ico', svg: icon.lock }), h('span', {}, w.name)); }));
-  const GAMES = [['نتحدّث', 'happy', () => app.go('talk', { kind: 'chat', then: ['map', { world: at }] }), 'talk'], ['بالونات', 'balloon', () => app.go('balloons'), 'balloons'], ['الذاكرة', 'glowing_star', () => app.go('memory'), 'memory'], ['تلوين', 'artist_palette', () => app.go('colour'), 'colour'], ['ملصقاتي', 'trophy', () => app.go('album'), 'album']];
+  const GAMES = [['فواكه الحروف', 'watermelon', () => app.go('slice'), 'slice'], ['نتحدّث', 'happy', () => app.go('talk', { kind: 'chat', then: ['map', { world: at }] }), 'talk'], ['بالونات', 'balloon', () => app.go('balloons'), 'balloons'], ['الذاكرة', 'glowing_star', () => app.go('memory'), 'memory'], ['تلوين', 'artist_palette', () => app.go('colour'), 'colour'], ['ملصقاتي', 'trophy', () => app.go('album'), 'album']];
   const tray = h('div', { class: 'tray', hidden: true }, GAMES.map(([name, art, go, id]) => h('button', { type: 'button', 'data-game': id, onclick: () => { effect('tap'); go(); } }, h('img', { src: pic(art), alt: '' }), h('span', {}, name))));
   const play = h('button', { type: 'button', class: 'games', 'aria-expanded': 'false', onclick: () => { effect('tap'); tray.hidden = !tray.hidden; play.setAttribute('aria-expanded', String(!tray.hidden)); g.el.classList.toggle('hush', !tray.hidden); } }, h('span', { class: 'ico', svg: icon.games }), h('span', {}, 'ألعاب'));
   const today = c.today?.day === dayKey() ? Math.min(3, c.today.n) : 0;
@@ -77,7 +77,7 @@ export default function map(root, app, { world } = {}) {
   const resized = () => { if (innerWidth === w && Math.abs(innerHeight - hh) < 90) return; w = innerWidth; hh = innerHeight; place(); centre(); };
   addEventListener('resize', resized);
   const doneHere = stops.filter(s => c.done[s.id]).length;
-  g.tell(waiting < 0 ? `ما شاء الله يا ${c.name}! أتممنا عالم ${WORLDS[at].name}.` : doneHere ? `هيّا يا ${c.name}، إلى الجزيرة المضيئة!` : `هذا عالم ${WORLDS[at].name}. هيّا نلمس الجزيرة المضيئة!`, undefined, waiting < 0 ? 'cheer' : 'point');
+  g.tell(waiting < 0 ? `ما شاء الله يا ${c.name}! أتممنا عالم ${WORLDS[at].name}.` : doneHere ? `هيّا يا ${c.name}، إلى الجزيرة المضيئة!` : `هذا عالم ${WORLDS[at].name}. هيّا نلمس الجزيرة المضيئة!`, waiting < 0 ? `ما شاء الله يا ${c.name}!` : undefined, waiting < 0 ? 'cheer' : 'point');
   const hide = setTimeout(() => g.el.classList.add('hush'), 7000); // then the islands have the screen to themselves
   g.el.addEventListener('click', () => g.el.classList.remove('hush')); road.addEventListener('click', () => g.el.classList.remove('hush'));
   return () => { clearTimeout(hide); removeEventListener('resize', resized); delete root.dataset.world; };

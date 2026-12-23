@@ -33,7 +33,7 @@ export const TALKS = {
     grow: { say: 'هذه هي الشجاعة. الدرس الصعب اليوم يصير سهلًا غدًا.', answers: [{ text: 'سأحاول من جديد', big: true }] },
   }),
   milestone: (n, count) => ({
-    start: { say: `انظر كم مشينا يا ${n}! أتممنا ${count}.`, pic: 'trophy', answers: [{ text: 'ما شاء الله!', to: 'home' }] },
+    start: { say: `انظر كم مشينا يا ${n}! أتممنا ${count}.`, voice: `ما شاء الله يا ${n}!`, pic: 'trophy', answers: [{ text: 'ما شاء الله!', to: 'home' }] },
     home: { say: 'هيّا نخبر أحدًا نحبّه في البيت بما تعلّمناه اليوم.', answers: [{ text: 'سأخبرهم', big: true }] },
   }),
   chat: n => pick([

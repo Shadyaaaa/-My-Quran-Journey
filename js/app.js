@@ -16,6 +16,9 @@ import find from './screens/find.js';
 import account from './screens/account.js';
 import voices from './screens/voices.js';
 import memory from './screens/memory.js';
+import slice from './screens/slice.js';
+import rest from './screens/rest.js';
+import { startClock, timeUp } from './clock.js';
 import album from './screens/album.js';
 import { setLanguage, setNameInEnglish } from './i18n.js';
 import { arabicName } from './names.js';
@@ -23,10 +26,10 @@ import { setCompanion } from './ui.js';
 import board from './screens/board.js';
 import parents from './screens/parents.js';
 
-const screens = { map, welcome, lesson, talk, pretest, haraka, words, find, surah, balloons, colour, board, parents, account, voices, memory, album };
+const screens = { map, welcome, lesson, talk, pretest, haraka, words, find, surah, balloons, colour, board, parents, account, voices, memory, album, slice, rest };
+const PLAY = new Set(['map', 'lesson', 'haraka', 'words', 'find', 'surah', 'talk', 'balloons', 'memory', 'colour', 'album', 'board', 'slice']); // a limit is checked between screens, so nothing is cut short
 const ACTIVITY = new Set(['lesson', 'haraka', 'words', 'find']);
 const root = document.getElementById('app');
-startHelper(root);
 
 let state = P.empty(), saved = true;
 try { state = P.parse(localStorage.getItem(P.KEY)); } catch { saved = false; }
@@ -51,13 +54,14 @@ export const app = {
     stopReciting(); leave?.(); leave = null;
     if (!state.owner && accounts.wanted() && !['account', 'welcome'].includes(name)) name = 'account';
     if (!app.child && !['welcome', 'account'].includes(name)) name = 'welcome';
+    if (PLAY.has(name) && timeUp(state.active, state.settings.limit)) name = 'rest';
     dress(); root.replaceChildren(); root.className = `screen-${name}${ACTIVITY.has(name) ? ' activity' : ''}`; scrollTo(0, 0);
     leave = screens[name](root, app, params) || null;
     root.querySelector('[data-focus]')?.focus({ preventScroll: true });
   },
 };
 let leave = null;
-dress();
+dress(); startHelper(root, () => state.settings.hints); startClock(() => ['welcome', 'account', 'parents', 'voices', 'rest'].some(n => root.classList.contains(`screen-${n}`)) ? null : state.active);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopReciting(); });
 accounts.start(app).then(to => app.go(...to));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -104,7 +104,7 @@ export default function surah(root, app, { id, surah: n }) {
     recitePanel.hidden = true; light(null);
     app.finish(id, 3); effect('win'); g.el.classList.remove('quiet'); circle.dataset.turn = 'joy'; banner.textContent = '';
     end.replaceChildren(stars(3), button('primary', '', icon.next, () => app.go('map', { world: 3 }), 'نُكمل الرحلة')); end.hidden = false;
-    g.tell(`ما شاء الله يا ${name}! ${reading || q().mode !== 'listen' ? 'قرأنا' : 'استمعنا إلى'} سورة ${s.name} كاملة.`, undefined, 'cheer');
+    g.tell(`ما شاء الله يا ${name}! ${reading || q().mode !== 'listen' ? 'قرأنا' : 'استمعنا إلى'} سورة ${s.name} كاملة.`, `ما شاء الله يا ${name}!`, 'cheer');
   }
   root.append(h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go('map', { world: 3 })), h('h1', {}, `سورة ${s.name}`)), tabs,
     h('section', { class: 'stage' }, page), circle, h('div', { class: 'controls' }, sheet, recitePanel, playBtn, readBtn, optBtn, ownBtn, note, end), g.el);

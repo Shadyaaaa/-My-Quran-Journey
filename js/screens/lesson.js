@@ -49,7 +49,7 @@ export default function lesson(root, app, { id }) {
     let missed = 0; c.stage.dataset.step = 'pop';
     c.g.tell(`هيّا نفرقع بالونات حرف ${l.name}: ${l.char}`, ['هيّا نفرقع بالونات', `حرف ${l.name}`]);
     return balloonRound(c.stage, { target: l.char, others: distractorsFor(id), goal: c.age <= 5 ? 4 : 6,
-      onPop: n => { if (n === 3) c.g.tell(praise(c.name), undefined, 'cheer'); },
+      onPop: () => c.g.tell(l.en ? l.char : l.sound, [reads(l).at(-1)], 'cheer'),
       onMiss: () => { if (++missed === 3) c.miss(); const kind = comfort(c.name); c.g.tell(`${kind} نبحث عن ${l.char}`, [kind, `حرف ${l.name}`]); }, onDone: () => c.advance() });
   }
   function ayah(c) {
