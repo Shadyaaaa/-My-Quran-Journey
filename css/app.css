@@ -297,6 +297,7 @@ input:not([type=checkbox]){width:100%;min-height:56px;border-radius:18px;border:
 .half{position:absolute;pointer-events:none}.half>div{position:absolute;inset:0}
 .cut-icon{display:block;width:100%;text-align:center;font-size:36px;line-height:50px;height:50px;color:var(--pome);paint-order:stroke;-webkit-text-stroke:6px var(--paper)}
 .drop{position:absolute;width:15px;height:15px;border-radius:50%;pointer-events:none}
+.hearts{position:absolute;top:84px;inset-inline-start:16px;display:flex;gap:5px;z-index:2;pointer-events:none;color:var(--pome)}.hearts i{width:32px}.hearts .gone{opacity:.28;filter:grayscale(1)}@media(max-height:480px){.hearts{top:72px}}
 .blade{position:absolute;inset:0;pointer-events:none;z-index:9}.blade svg{width:100%;height:100%}.blade polyline{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px #ffd25e)}
 .screen-slice .again{position:absolute;inset:auto 0 46%;z-index:10}
 /* parents: confirm, hello, rest */

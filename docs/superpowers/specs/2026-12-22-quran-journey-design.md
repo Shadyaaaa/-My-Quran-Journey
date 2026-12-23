@@ -72,3 +72,4 @@
 - The companions say hello when chosen. The skill test asks with recorded parts.
 
 **Change:** the slicing game has no fruits any more. The letters themselves fly and are sliced in two.
+Letters are big, and a right letter that falls uncut costs a heart: three hearts, five up to age five. The companion says the letter again each time.
