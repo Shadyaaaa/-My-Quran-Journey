@@ -14,8 +14,8 @@ export function make(env) {
       if (y > h * .9 - S * .4) { y = h * .9 - S * .4; v = -h * .5; env.hit(); }
       for (const p of trees) { p.x += speed * dt; const near = p.x > X - 34 - S * .32 && p.x - 34 < X + S * .32;
         if (near && (y - S * .27 < p.top || y + S * .27 > p.top + gap) && !env.safe && env.hit()) { y = p.top + gap / 2; v = 0; }
-        if (p.star && Math.hypot(p.x - X, p.top + gap / 2 - y) < S * .62) { p.star = false; env.gain(2); }
-        if (!p.done && p.x - 34 > X + S * .3) { p.done = true; env.gain(1); } }
+        if (p.star && Math.hypot(p.x - X, p.top + gap / 2 - y) < S * .62) { p.star = false; env.gain(2, X, y); }
+        if (!p.done && p.x - 34 > X + S * .3) { p.done = true; env.gain(1, X, y - S * .5); } }
       if (trees.at(-1).x > space - 60) add(-60); trees = trees.filter(p => p.x < w + 80);
     },
     draw(c) {

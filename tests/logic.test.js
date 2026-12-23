@@ -40,7 +40,7 @@ test('content: a full lesson for each of the 28 letters', () => {
     const [x, y, w, h] = l.ayah.box;
     assert.ok(SURAHS[l.ayah.surah].rects[l.ayah.n].some(r => x >= r[0] - 2 && x + w <= r[0] + r[2] + 2 && y + h / 2 > r[1] && y + h / 2 < r[1] + r[3]), `${l.char} box sits on its ayah`);
   }
-  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 5 + 4 + 20 + 28 + 26);
+  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 12 + 14 + 20 + 28 + 26);
   for (const a of AVATARS) assert.ok(existsSync(pic(a)));
   for (const h of HARAKAT) for (const r of h.rounds) assert.equal(new Set(r).size, 3);
   for (const w of WORDS) for (const [t, p] of w.items) { assert.ok(existsSync(pic(p))); assert.equal(pieces(t).join(''), t); }
@@ -183,4 +183,8 @@ test('places: every screen stands somewhere, drawings are whole and light', asyn
 });
 test('nothing prints "false" where an optional part is left out', () => {
   for (const d of ['js', 'js/screens']) for (const f of readdirSync(d).filter(f => f.endsWith('.js'))) assert.doesNotMatch(readFileSync(`${d}/${f}`, 'utf8'), /\.append\((?:[^\n]*, )?\w+ && h\(/, f);
+});
+test('words: fourteen islands, no word twice, no letter tile that cannot be told apart', () => {
+  const all = WORDS.flatMap(w => w.items); assert.equal(WORDS.length, 14); assert.equal(new Set(all.map(i => i[0])).size, 42); assert.equal(new Set(all.map(i => i[1])).size, 42);
+  for (const w of WORDS) { assert.equal(w.items.length, 3); for (const [t] of w.items) assert.ok(pieces(t).length >= 2 && pieces(t).length <= 7, t); }
 });

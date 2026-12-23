@@ -7,9 +7,9 @@ export function make(env) {
   return {
     press() { if (y <= 2) { v = up; soon = 0; } else soon = .16; } /* a tap just before landing still counts */,
     step(dt) {
-      t += dt; speed = Math.min(430, speed + dt * 3); v -= 2300 * dt; y = Math.max(0, y + v * dt); if (!y) { v = Math.max(0, v); if (soon > 0) { v = up; soon = 0; } } soon -= dt; score += dt; if (score > 1) { score -= 1; env.gain(1); }
+      t += dt; speed = Math.min(430, speed + dt * 3); v -= 2300 * dt; y = Math.max(0, y + v * dt); if (!y) { v = Math.max(0, v); if (soon > 0) { v = up; soon = 0; } } soon -= dt; score += dt; if (score > 1) { score -= 1; env.gain(1, X, ground - y - S); }
       due -= dt; if (due < 0) { const star = Math.random() < .35; things.push({ x: -50, star, s: star ? 42 : S * (.42 + Math.random() * .16) }); due = Math.max(1.05, 300 / speed) + Math.random() * .9; }
-      for (const o of things) { o.x += speed * dt; const near = Math.abs(o.x - X) < S * .3 + o.s * .28; if (o.gone || !near) continue; if (o.star) { if (Math.abs(ground - S * 1.35 - (ground - y - S * .5)) < S * .75) { o.gone = true; env.gain(3); } } else if (y < o.s * .72 && env.hit()) o.gone = true; }
+      for (const o of things) { o.x += speed * dt; const near = Math.abs(o.x - X) < S * .3 + o.s * .28; if (o.gone || !near) continue; if (o.star) { if (Math.abs(ground - S * 1.35 - (ground - y - S * .5)) < S * .75) { o.gone = true; env.gain(3, X, ground - y - S * .6); } } else if (y < o.s * .72 && env.hit()) o.gone = true; }
       things = things.filter(o => o.x < w + 70 && !(o.gone && o.star));
     },
     draw(c) {

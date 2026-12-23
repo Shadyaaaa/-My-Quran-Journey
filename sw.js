@@ -1,5 +1,5 @@
 // Keeps the whole app on the device after the first visit. Raise VERSION with every release.
-const VERSION = 'journey-25';
+const VERSION = 'journey-26';
 const FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -202,6 +202,7 @@ const FILES = [
   './js/screens/gate.js',
   './js/screens/haraka.js',
   './js/screens/lesson.js',
+  './js/screens/lessons.js',
   './js/screens/map.js',
   './js/screens/memory.js',
   './js/screens/parents.js',

@@ -55,7 +55,12 @@ function sameWord(who, t) {
   return words[who].get(w) ?? null;
 }
 // Open voices (made ahead, never on the device): English, the Arabic lines that were not recorded, single sounds, and names.
-const openOf = (l, who) => OPEN.ar[who][bare(l, childName)] ?? OPEN.sound[who][bare(l, childName)] ?? null;
+const openWords = {}, openOf = (l, who) => {
+  const t = bare(l, childName), w = plain(t); if (OPEN.syll[who][t] ?? OPEN.ar[who][t]) return OPEN.syll[who][t] ?? OPEN.ar[who][t];
+  if (!/[\u0600-\u06ff]/.test(t)) return OPEN.sound[who][t] ?? null;
+  openWords[who] ??= new Map(Object.entries(OPEN.ar[who]).filter(([k]) => /^\S{3,}$/.test(plain(k))).map(([k, v]) => [plain(k), v]));
+  return w.length > 2 ? openWords[who].get(w) ?? null : null; // the same word with more or fewer marks
+};
 const englishOf = (l, who) => OPEN.en[who][bare(l, childName)] ?? (/[\u0600-\u06ff]/.test(l) ? null : OPEN.sound[who][l]) ?? null;
 /** The child's name, called before a line that speaks to the child: from the family's recording, or from the list of names. */
 export const nameLine = n => `يا ${n}!`;
