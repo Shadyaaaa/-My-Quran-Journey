@@ -108,6 +108,7 @@ async function journey(browser, name, size) {
 async function letters(browser, part) { // every letter can be opened, chosen, traced, and shows its whole ayah
   const p = await open(browser, { width: 1180, height: 820 }, { stored: kid(await allDone(), { age: 4 }).replace('"voice":true', '"voice":false') }); // speech has its own tests
   const list = await p.evaluate(async () => { const m = await import('/js/content.js'); return [...m.LETTERS, ...m.ENGLISH].map(l => [l.id, l.char, l.strokes.length, !!l.ayah]); });
+  await world(p, 0);
   for (const [id, ch, strokes, ayah] of list.filter((_, i) => i % 9 === part)) {
     if (id === 'en-a' || (id.startsWith('en-') && !(await stopAt(p, id).count()))) await world(p, 4);
     await stopAt(p, id).click(); await p.click('.chest'); await p.click('.next'); await p.click('[data-answer=yes]'); await p.click('text=قلتها!'); await p.waitForSelector('.tracer'); await drag(p, strokes);
