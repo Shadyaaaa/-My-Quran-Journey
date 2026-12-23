@@ -1,5 +1,5 @@
 // Keeps the whole app on the device after the first visit. Raise VERSION with every release.
-const VERSION = 'journey-26';
+const VERSION = 'journey-27';
 const FILES = [
   './index.html',
   './manifest.webmanifest',
@@ -162,6 +162,8 @@ const FILES = [
   './assets/voice/open-called-girl.mp3',
   './assets/voice/open-en-boy.mp3',
   './assets/voice/open-en-girl.mp3',
+  './assets/voice/open-names-boy.mp3',
+  './assets/voice/open-names-girl.mp3',
   './assets/voice/open-sound-boy.mp3',
   './assets/voice/open-sound-girl.mp3',
   './css/app.css',

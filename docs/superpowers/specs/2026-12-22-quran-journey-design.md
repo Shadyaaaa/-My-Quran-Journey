@@ -98,3 +98,5 @@ Letters are big, and a right letter that falls uncut costs a heart: three hearts
 - **Colouring:** 15 pages, twelve of them new, drawn for this app. Paintings are saved for each child.
 - **Places:** `js/scenes.js` draws a place for every screen (garden, sea, market, mosque courtyard, town, forest, sky, fair, bamboo, reef, room, dunes). One 1600×700 picture stands on the bottom edge; the canvas games use the same drawings.
 - **Voices:** in English every line has its English voice; only what is being taught stays in Arabic. `silent` events let the tests collect lines nobody can hear.
+- **Maths world:** `js/math.js` (25 lessons in order) and `js/screens/math.js`: count by touch, fill the basket, match, write, compare, order, shapes, patterns, adding, taking away, tens, times. Older children can start later in the road.
+- **Vowels:** only recordings that passed are used; lessons without one wait in `WAITING`.

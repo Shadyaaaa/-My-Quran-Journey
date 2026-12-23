@@ -2,9 +2,13 @@ import json,glob,re
 S='/tmp/claude-0/s/057031822923/scratchpad/tts/'; h={}; L=lambda f: json.load(open(f))
 for w in('girl','boy'):
     h.update(L(f'{S}gc-{w}.json'))
-    try: h.update({k:v for k,v in L(f'{S}gz-{w}.json').items() if v[0]>=(h.get(k) or [0])[0]})
+    for f in('gz','gm','gs','gr'):
+      try: h.update({k:v for k,v in L(f'{S}{f}-{w}.json').items() if v[0]>=(h.get(k) or [0])[0]})
+      except Exception as e: print(e)
+    try: pass
     except Exception as e: print(e)
-d=L(S+'list4.json'); sy=[]; bad={}
+d=L(S+'list6.json'); sy=[]; bad={}
+for f in glob.glob(S+'gn-?.json')+glob.glob(S+'gw-?.json'): h.update({k:v for k,v in L(f).items() if v[0]>=.7 or v[0]>=(h.get(k) or [0])[0]})
 for f in glob.glob(S+'bad-?.json'): bad.update(L(f))
 al={}
 for f in sorted(glob.glob(S+'syll-?.json')): al.update(L(f))

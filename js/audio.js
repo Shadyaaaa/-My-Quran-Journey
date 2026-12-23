@@ -104,7 +104,7 @@ export async function say(items) {
   if (!settings.voice) return 'off';
   const own = isGirl() ? 'girl' : 'boy', friend = own === 'girl' ? 'boy' : 'girl', from = f => all.map(l => recorded(l) ?? f(l));
   // First this companion's chosen voice, then the open voice for what it has not recorded, then the friend. In English, every line has the English voice.
-  const a = from(l => clipOf(l, own)), o = from(l => clipOf(l, own) ?? openOf(l, own)), b = from(l => clipOf(l, friend)), e = isEnglish() ? from(l => englishOf(l, own)) : [null];
+  const a = from(l => clipOf(l, own)), o = from(l => clipOf(l, own) ?? openOf(l, own)), b = from(l => clipOf(l, friend) ?? openOf(l, friend)), e = isEnglish() ? from(l => englishOf(l, own)) : [null];
   // In English only the letters, sounds and words being taught stay in Arabic.
   const best = (isEnglish() ? null : [a, o, b].find(x => x.every(Boolean))) ?? all.map((_, i) => (isEnglish() ? e[i] : null) ?? o[i] ?? b[i]);
   const parts = best.flatMap((x, i) => { const call = nameOf(all[i], own); return [...(call ? [[null, call]] : []), [all[i], x]]; }).filter(x => x[1]);

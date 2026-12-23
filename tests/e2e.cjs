@@ -132,7 +132,7 @@ async function reading(browser) { // words by building, and finding ayahs, to th
   }
   await p.waitForSelector('.done'); await p.waitForTimeout(700); await noSpill(p, 'words done'); assert.equal(await p.locator('.done .on').count(), 3); if (shots) await p.screenshot({ path: `${shots}/words-done.png` }); await p.click('.done .primary');
   await world(p, 3); await stopAt(p, 'find-112').click();
-  for (let i = 0; i < 3; i++) { await p.waitForFunction(() => !document.querySelector('.area.right') && document.querySelector('.area')); await p.waitForTimeout(1300); // the companion finishes speaking first
+  for (let i = 0; i < 3; i++) { await p.waitForFunction(() => !document.querySelector('.area.right') && document.querySelector('.area')); await p.waitForTimeout(4600); // the companion finishes speaking first
     for (let k = 1; k <= 4 && !(await p.locator('.area.right').count()); k++) { await p.locator(`.area[data-ayah="${k}"]`).first().click(); await p.waitForTimeout(60); } await p.waitForTimeout(1300); }
   await p.waitForSelector('.done'); await p.click('.done .primary'); await chatThrough(p); await p.waitForSelector('.stop'); await stopAt(p, 'surah-108').click(); // by heart, and options that stay
   await p.click('.modes button >> nth=2'); await p.waitForTimeout(200); await noSpill(p, 'my recitation'); if (shots) await p.screenshot({ path: `${shots}/recite-wide.png` });
@@ -300,7 +300,7 @@ async function openVoices(browser) { // the child is called by name; the English
       for (const kind in OPEN) for (const [t, [f, a, b]] of Object.entries(OPEN[kind][gender])) { packs[f] ??= await (await fetch(`/assets/voice/${f}.mp3`)).blob(); if (b > packs[f].size || b - a < 700) bad.push(t); }
       const src = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src'); Object.defineProperty(HTMLMediaElement.prototype, 'src', { ...src, set(v) { if (v.startsWith('blob:')) played.push(v); src.set.call(this, v); } });
       const praise = await say(`أحسنت يا ${name}! إجابة صحيحة.`), two = played.length; await say('أَسَد'); const plain = played.length - two;
-      return { bad, praise, two, plain, lines: ['هيّا نستمع، ثم نلمس الآية التي سمعناها.', 'لِ', 'A', 'Apple'].filter(l => !canSay(l)), english: Object.keys(OPEN.en[gender]).length };
+      return { bad, praise, two, plain, lines: ['هيّا نستمع، ثم نلمس الآية التي سمعناها.', 'ثلاثة', 'هيّا نضع في السلّة', 'A', 'Apple'].filter(l => !canSay(l)), english: Object.keys(OPEN.en[gender]).length };
     }, [name, gender, language]);
     if (language === 'en') { const heard = await p.evaluate(async () => { const { say } = await import('/js/audio.js'), { OPEN } = await import('/js/open-clips.js'); const got = []; const f = window.fetch; window.fetch = (u, ...x) => { got.push(String(u)); return f(u, ...x); }; await say('هذا'); return got.length ? got : [OPEN.en.boy['هذا'] ? 'open-en-boy' : '']; }); assert.match(heard.join(), /open-en-boy/, 'lessons speak English in the English app'); }
     assert.deepEqual(r.bad, []); assert.equal(r.praise, 'ended'); assert.equal(r.two, 2, `${language}: the name, then the praise`); assert.equal(r.plain, 1, 'a plain word has no name in front'); assert.deepEqual(r.lines, []); assert.ok(r.english > 80); assert.deepEqual(p.errors, []);

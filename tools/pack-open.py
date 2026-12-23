@@ -3,7 +3,7 @@ import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 d, src, heard = json.load(open(sys.argv[1])), sys.argv[2], json.load(open(sys.argv[3]))
 TRIM = 'silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.12,areverse'
-OK = {'ar': .7, 'names': .75, 'syll': .6} # how much of the line the listening program understood
+OK = {'ar': .7, 'names': .75, 'syll': 2} # how much of the line the listening program understood
 def one(f):
     log = subprocess.run(['ffmpeg', '-hide_banner', '-i', f, '-af', f'{TRIM},volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr
     if 'mean_volume: ' not in log or '-inf' in log.split('mean_volume: ')[1][:8]: return None
