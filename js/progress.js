@@ -11,7 +11,7 @@ const profile = c => ({ age: whole(c.age, 3, 12, null), gender: c.gender === 'gi
   rounds: whole(c.rounds, 0, 3, 0), place: Object.fromEntries(Object.entries(obj(c.place) ? c.place : {}).filter(([k, v]) => /^\d{1,3}$/.test(k) && Number.isInteger(v) && v > 0 && v < 300).slice(0, 40)), best: Object.fromEntries(['fly', 'snake', 'run'].map(k => [k, whole(obj(c.best) ? c.best[k] : 0, 0, 1e5, 0)])), recent: Array.isArray(c.recent) ? c.recent.map(x => whole(x, 1, 3, 2)).slice(-6) : [], support: ['more', 'usual', 'less'].includes(c.support) ? c.support : 'auto', fixed: Array.isArray(c.fixed) ? c.fixed.filter(x => typeof x === 'string' && x.length < 12).slice(-60) : [],
   level: whole(c.level, 1, 4, 1), talked: typeof c.talked === 'string' ? c.talked.slice(0, 10) : '', updated: whole(c.updated, 0, Number.MAX_SAFE_INTEGER, 0) });
 
-export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun', lang: 'ar', speaker: 'auto', hints: true, fun: true, english: true, pace: 'usual', limit: 0, quran: { mode: 'after', reader: 'hosary', times: 1, turn: 1, slow: false, record: false, kids: true } }, owner: null, deleted: [] });
+export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun', lang: 'ar', speaker: 'auto', hints: true, digits: 'ar', fun: true, english: true, pace: 'usual', limit: 0, quran: { mode: 'after', reader: 'hosary', times: 1, turn: 1, slow: false, record: false, kids: true } }, owner: null, deleted: [] });
 export const LOOKS = ['sun', 'sea', 'rose', 'forest'];
 
 export function parse(raw) {
@@ -21,6 +21,7 @@ export function parse(raw) {
   if (obj(d.settings)) for (const k of ['voice', 'sfx', 'hints', 'fun', 'english']) if (typeof d.settings[k] === 'boolean') s.settings[k] = d.settings[k];
   if (obj(d.settings) && ['calm', 'usual', 'fast'].includes(d.settings.pace)) s.settings.pace = d.settings.pace;
   if (obj(d.settings) && [15, 30, 45, 60].includes(d.settings.limit)) s.settings.limit = d.settings.limit;
+  if (obj(d.settings) && d.settings.digits === 'en') s.settings.digits = 'en';
   if (obj(d.settings) && LOOKS.includes(d.settings.look)) s.settings.look = d.settings.look;
   const q = obj(d.settings) && obj(d.settings.quran) ? d.settings.quran : {}, z = s.settings.quran;
   for (const [k, ok] of Object.entries({ mode: ['after', 'listen', 'recite', 'heart'], reader: READERS.map(r => r[0]), times: [1, 2, 3], turn: [1, 1.5, 2], slow: [true, false], record: [true, false], kids: [true, false] })) if (ok.includes(q[k])) z[k] = q[k];

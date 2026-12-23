@@ -94,3 +94,4 @@ Letters are big, and a right letter that falls uncut costs a heart: three hearts
 - **Recitation:** seven reciters for all of it (`tools/pack-juz.py`), the others for the short surahs. Children read along in 486 of the 521 new ayahs, where their part could be found with certainty. Private testing only: not in git, not in the online build.
 - **Index:** every surah is open for listening and reading. The app remembers the ayah where a child stopped in a long surah.
 - **Games:** the caterpillar refused half of its turns; fixed, with arrow buttons. Games wait for the first touch. Ten points buy three rounds, and unused rounds are kept. A robot player checks each game at every level.
+- **Numbers:** a parent can show 1 2 3 in place of ١ ٢ ٣ in the whole app (`setDigits`). The pages of the mushaf never change.

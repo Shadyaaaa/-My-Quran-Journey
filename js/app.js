@@ -28,7 +28,7 @@ import { lock } from './screens/gate.js';
 import { forgetCode } from './pin.js';
 import { startClock, timeUp } from './clock.js';
 import album from './screens/album.js';
-import { setLanguage, setNameInEnglish } from './i18n.js';
+import { setLanguage, setNameInEnglish, setDigits } from './i18n.js';
 import { arabicName } from './names.js';
 import { setCompanion, h, button } from './ui.js';
 import board from './screens/board.js';
@@ -43,7 +43,7 @@ const root = document.getElementById('app');
 let state = P.empty(), saved = true;
 try { state = P.parse(localStorage.getItem(P.KEY)); } catch { saved = false; }
 
-const dress = () => { configure(state.settings); document.documentElement.dataset.look = state.settings.look; const c = P.child(state); setLanguage(state.settings.lang, c?.gender === 'girl'); setCompanion(c?.gender); const n = c ? shownName(c.name) : ''; setChildName(n); setNameInEnglish(n, c?.name); };
+const dress = () => { configure(state.settings); document.documentElement.dataset.look = state.settings.look; const c = P.child(state); setLanguage(state.settings.lang, c?.gender === 'girl'); setDigits(state.settings.digits); setCompanion(c?.gender); const n = c ? shownName(c.name) : ''; setChildName(n); setNameInEnglish(n, c?.name); };
 const shownName = n => state.settings.lang === 'en' ? n : arabicName(n);
 export const app = {
   get state() { return state; },

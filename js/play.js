@@ -16,7 +16,7 @@ export function playground(root, app, { id, title, how, first = 'نلمس الش
   const steer = d => { if (on) { wake(); game.swipe?.(d); } }, wake = () => { if (!moving) { moving = true; prompt.hidden = true; } };
   let game = null, on = false, moving = false, frame = 0, last = 0, points = 0, left = 3, size = { w: 0, h: 0 }, safe = 0, alive = true;
   const HEART = '<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C6 20 2 15 2 9a7 7 0 0114-3 7 7 0 0114 3c0 6-4 11-14 19z" fill="currentColor" stroke="#fffdf6" stroke-width="2.5"/></svg>';
-  const show = () => { score.textContent = arabicDigits(points); lives.replaceChildren(...[0, 1, 2].map(i => h('i', { class: i < left ? '' : 'gone', svg: HEART }))); purse.replaceChildren(h('span', { class: 'ico', svg: coin }), h('b', {}, arabicDigits(balance(app.child)))); };
+  const show = () => { put(score, arabicDigits(points)); lives.replaceChildren(...[0, 1, 2].map(i => h('i', { class: i < left ? '' : 'gone', svg: HEART }))); purse.replaceChildren(h('span', { class: 'ico', svg: coin }), h('b', {}, arabicDigits(balance(app.child)))); };
   function fit() { const r = stage.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); size = { w: r.width, h: r.height }; canvas.width = r.width * d; canvas.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
   const best = () => app.child.best?.[id] ?? 0;
   function ready(ended) {
