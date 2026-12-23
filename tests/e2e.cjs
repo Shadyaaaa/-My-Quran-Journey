@@ -105,7 +105,7 @@ async function journey(browser, name, size) {
   assert.deepEqual(p.errors, []); console.log('ok', name);
 }
 async function letters(browser, part) { // every letter can be opened, chosen, traced, and shows its whole ayah
-  const p = await open(browser, { width: 1180, height: 820 }, { stored: kid({}, { openAll: true, age: 4 }) });
+  const p = await open(browser, { width: 1180, height: 820 }, { stored: kid({}, { openAll: true, age: 4 }).replace('"voice":true', '"voice":false') }); // speech has its own tests
   const list = await p.evaluate(async () => { const m = await import('/js/content.js'); return [...m.LETTERS, ...m.ENGLISH].map(l => [l.id, l.char, l.strokes.length, !!l.ayah]); });
   for (const [id, ch, strokes, ayah] of list.filter((_, i) => i % 9 === part)) {
     if (id === 'en-a' || (id.startsWith('en-') && !(await stopAt(p, id).count()))) await world(p, 4);
@@ -267,7 +267,7 @@ async function offline(browser) {
 server.listen(0, async () => {
   const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }); let code = 0;
   // E2E_ONLY=letters, rest or fresh runs one part, so the parts can run side by side.
-  const only = process.env.E2E_ONLY, letterRuns = () => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => letters(browser, i));
+  const only = process.env.E2E_ONLY, letterRuns = () => (process.env.E2E_PARTS ?? '012345678').split('').map(Number).map(i => letters(browser, i));
   const rest = () => [journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), reading(browser), extras(browser), languages(browser), helping(browser), chosenVoices(browser), reciters(browser), kidsRead(browser), trouble(browser), offline(browser)];
   const fresh = () => [slicing(browser), settings(browser), playing(browser), codeDoor(browser), reviewing(browser)];
   const all = await Promise.allSettled(only === 'fresh' ? fresh() : only === 'letters' ? letterRuns() : only === 'rest' ? rest() : [...rest(), ...fresh(), ...letterRuns()]);
