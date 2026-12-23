@@ -171,3 +171,7 @@ test('points: one payment is three rounds, unused rounds stay', () => {
   let s = base(); const id = s.active, me = () => P.child(s); assert.equal(P.takeRound(s, id), null); s = P.earn(s, id, 20);
   for (const [rounds, left] of [[2, 10], [1, 10], [0, 10], [2, 0], [1, 0], [0, 0]]) { s = P.takeRound(s, id); assert.deepEqual([me().rounds, P.balance(me())], [rounds, left]); } assert.equal(P.takeRound(s, id), null);
 });
+test('colouring pages: enough to choose from, every area has its own name and can be saved', async () => {
+  const { PICTURES } = await import('../js/pictures.js'); assert.equal(PICTURES.length, 15); assert.equal(new Set(PICTURES.map(p => p.id)).size, 15);
+  for (const p of PICTURES) { const r = [...p.svg.matchAll(/data-r="([^"]+)"/g)].map(m => m[1]); assert.equal(new Set(r).size, r.length, p.id); assert.ok(r.length >= 10 && r.length <= 60, `${p.id}: ${r.length}`); for (const x of r) assert.match(x, /^\w{1,24}$/); assert.ok(english(p.name), p.name); assert.doesNotMatch(p.svg, /NaN|undefined/); }
+});

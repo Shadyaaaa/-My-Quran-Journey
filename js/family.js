@@ -16,7 +16,7 @@ export function tidy(raw) {
     ...c, name: c.name.slice(0, 16), today: { day: /^\d{4}-\d\d-\d\d$/.test(c.today.day) ? c.today.day : '', n: c.today.n }, tests: c.tests.filter(t => /^\d{4}-\d\d-\d\d$/.test(t.day)).map(t => ({ ...t, missed: t.missed.filter(m => letter(m) || VOWELS.includes(m)) })), avatar: /^\w{1,24}$/.test(c.avatar) ? c.avatar : 'rabbit_face', updated: Math.min(c.updated, Date.now()),
     done: Object.fromEntries(Object.entries(c.done).filter(([k, v]) => /^[\w-]{1,24}$/.test(k) && [1, 2, 3].includes(v)).slice(0, 200)),
     days: c.days.filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).slice(-400),
-    art: Object.fromEntries(Object.entries(c.art).slice(0, 12).filter(([k, v]) => /^\w{1,24}$/.test(k) && v && typeof v === 'object').map(([k, v]) => [k, Object.fromEntries(Object.entries(v).slice(0, 60).filter(([r, x]) => /^\w{1,24}$/.test(r) && /^#[0-9a-f]{6}$/i.test(x)))])),
+    art: Object.fromEntries(Object.entries(c.art).slice(0, 40).filter(([k, v]) => /^\w{1,24}$/.test(k) && v && typeof v === 'object').map(([k, v]) => [k, Object.fromEntries(Object.entries(v).slice(0, 60).filter(([r, x]) => /^\w{1,24}$/.test(r) && /^#[0-9a-f]{6}$/i.test(x)))])),
   })) };
 }
 function joinChild(a, b) {
