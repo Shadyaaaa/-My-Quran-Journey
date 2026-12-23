@@ -1,5 +1,6 @@
 import { h, button, icon, put } from '../ui.js';
-import { say, hasArabicVoice, naturalVoice, VOICES } from '../audio.js';
+import { say } from '../audio.js';
+import { arabicName } from '../names.js';
 import { skillReport } from './report.js';
 import { LANGS } from './welcome.js';
 import { WORLDS, ALL_STOPS, AGES, arabicDigits, pic } from '../content.js';
@@ -32,11 +33,6 @@ export default function parents(root, app) {
     const p = h('p', { class: 'help' }), now = () => { put(p, accounts.lastSaved() ? 'التقدّم محفوظ في الحساب.' : navigator.onLine === false ? 'سيُحفظ التقدّم عند توفّر الإنترنت.' : 'يُحفظ التقدّم الآن…'); };
     now(); unwatch = accounts.watch(now); return p;
   }
-  function voicePick() { // only where the page offers natural voices
-    const row = h('div', { class: 'row', hidden: true }, h('span', { class: 'lab', id: 'v-l' }, 'اختيار الصوت'));
-    naturalVoice.then(ok => { if (!ok) return; row.hidden = false; const all = ['auto', ...VOICES], b = all.map((v, i) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(app.state.settings.speaker === v), onclick: e => { app.set({ ...app.state, settings: { ...app.state.settings, speaker: v } }); b.forEach(x => x.setAttribute('aria-pressed', String(x === e.currentTarget))); say([`أحسنت يا ${app.child.name}! إجابة صحيحة.`]); } }, i ? `صوت ${arabicDigits(i)}` : 'زيد وليلى')); row.append(h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'v-l' }, b)); });
-    return row;
-  }
   function accountBox() {
     const s = accounts.status(), msg = h('p', { class: 'error', role: 'alert' });
     if (s === 'setup') return h('p', {}, 'لم يُفعَّل تسجيل الدخول بعد. يُحفظ التقدّم على هذا الجهاز.');
@@ -50,7 +46,7 @@ export default function parents(root, app) {
   function area() {
     const c = app.child, set = p => { app.set(patchChild(app.state, c.id, p)); };
     const kids = h('div', { class: 'kids' }, app.state.children.map(k => h('button', { type: 'button', class: 'kid', 'aria-pressed': String(k.id === c.id), onclick: () => { app.set({ ...app.state, active: k.id }); app.go('parents'); } },
-      h('img', { src: pic(k.avatar), alt: '' }), h('span', {}, k.name))),
+      h('img', { src: pic(k.avatar), alt: '' }), h('span', {}, app.state.settings.lang === 'en' ? k.name : arabicName(k.name)))),
       h('button', { type: 'button', class: 'kid add', onclick: () => app.go('welcome') }, h('span', { class: 'ico', svg: icon.plus }), h('span', {}, 'إضافة طفل')));
     const finished = ALL_STOPS.filter(s => c.done[s.id]).length, days = streak(c.days, dayKey());
     const fact = (n, t) => h('li', {}, `${t} `, h('b', {}, n));
@@ -58,7 +54,7 @@ export default function parents(root, app) {
       (() => { const i = h('input', { type: 'checkbox', role: 'switch', onchange: e => change(e.target.checked) }); i.checked = on; return i; })());
     const settings = p => app.set({ ...app.state, settings: { ...app.state.settings, ...p } });
 
-    const name = h('input', { id: 'rename', maxlength: 16, value: c.name, onchange: () => { set({ name: name.value.trim() || c.name }); app.go('parents'); } });
+    const name = h('input', { id: 'rename', maxlength: 16, value: app.state.children.find(x => x.id === c.id).name, onchange: () => { set({ name: name.value.trim() || c.name }); app.go('parents'); } });
     const remove = h('div', { class: 'remove' }, button('quiet danger', '', icon.clear, () => remove.replaceChildren(
       h('p', {}, `سيُحذف ${c.name} وكل تقدّمه من هذا الجهاز.`),
       button('danger', '', null, () => { app.set(removeChild(app.state, c.id)); app.go('parents'); }, 'نعم، احذف'), button('', '', null, () => app.go('parents'), 'إبقاء')), `حذف ${c.name}`));
@@ -80,7 +76,6 @@ export default function parents(root, app) {
       h('section', {}, h('h2', {}, 'الإعدادات'),
         toggle('فتح كل المحطات', 'اختيار أي درس بحرّية', c.openAll, v => set({ openAll: v })),
         h('div', { class: 'row' }, h('span', { class: 'lab', id: 'lang-l' }, 'اللغة'), h('div', { class: 'levels', role: 'group', 'aria-labelledby': 'lang-l' }, LANGS.map(([k]) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(app.state.settings.lang === k), onclick: () => { settings({ lang: k }); app.go('parents'); } }, { ar: 'عربي', en: 'English', both: 'عربي + English' }[k])))),
-        voicePick(),
         h('div', { class: 'row' }, h('span', { class: 'lab', id: 'look-l' }, 'ألوان التطبيق'), h('div', { class: 'looks', role: 'group', 'aria-labelledby': 'look-l' }, Object.entries(LOOK).map(([k, t]) => h('button', { type: 'button', class: 'look', 'data-look': k, 'aria-pressed': String(app.state.settings.look === k), onclick: () => { settings({ look: k }); app.go('parents'); } }, h('i'), h('span', {}, t))))),
         button('', '', icon.sound, () => app.go('voices'), 'تسجيل الأصوات بصوت العائلة'),
         toggle('صوت الرفيق', 'نطق الحروف والكلمات', app.state.settings.voice, v => settings({ voice: v })),
@@ -91,7 +86,7 @@ export default function parents(root, app) {
         h('p', {}, accounts.status() === 'none' ? 'نسخة تجريبية خاصة. يُحفظ التقدّم على هذا الجهاز فقط، ولا توجد إعلانات.' : 'لا توجد إعلانات. نحفظ اسم الطفل وعمره وتقدّمه ورسوماته فقط.'),
         h('p', {}, h('b', {}, 'المصحف: '), 'مصحف المدينة النبوية الرقمي، رواية حفص، مجمع الملك فهد لطباعة المصحف الشريف.'),
         h('p', {}, h('b', {}, 'التلاوة: '), 'المصحف المعلّم بصوت الشيخ محمود خليل الحصري، والمرتّل بصوت الشيخ محمد صديق المنشاوي. للتجربة الخاصة فقط، ويلزم إذن قبل النشر.'),
-        h('p', {}, h('b', {}, 'نطق الحروف: '), 'صوت الجهاز، ما لم تسجّل العائلة صوتها. ', !hasArabicVoice() && 'لم نجد صوتًا عربيًا على هذا الجهاز. يمكن إضافته من إعدادات الجهاز.'),
+        h('p', {}, h('b', {}, 'نطق الحروف: '), 'بصوت زيد وليلى، أو بصوت العائلة. ما لم يُسجَّل بعد يظهر مكتوبًا دون صوت.'),
         button('', '', icon.sound, () => say(['أَسَد', 'بَطّة', 'تاج']), 'تجربة الصوت'),
         h('p', {}, h('small', {}, 'الرسوم: Fluent Emoji من Microsoft برخصة MIT، وصور صُنعت لهذا التطبيق. الخط: Baloo Bhaijaan 2 برخصة OFL.')))));
   }

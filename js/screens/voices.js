@@ -18,7 +18,7 @@ export default function voices(root, app) {
   const all = groups(app.child.name); let at = all[0], stop = null, live = null;
   const tabs = h('div', { class: 'levels' }), list = h('ul', { class: 'lines' }), hint = h('p', { class: 'help' }), msg = h('p', { class: 'error', role: 'alert' });
   root.append(h('header', { class: 'bar' }, button('round', 'رجوع', icon.back, () => app.go('parents')), h('h1', {}, 'تسجيل الأصوات')),
-    h('div', { class: 'parent one' }, h('p', {}, 'سجّلوا بصوتكم، أو بصوت أخ أو أخت، ليتكلّم الرفيق بصوت حقيقي. ما لم يُسجَّل يُنطق بصوت الجهاز.'), h('p', { class: 'help' }, 'تبقى التسجيلات على هذا الجهاز فقط، ولا تُرفع إلى الإنترنت.'), tabs, hint, msg, list));
+    h('div', { class: 'parent one' }, h('p', {}, 'سجّلوا بصوتكم، أو بصوت أخ أو أخت، ليتكلّم الرفيق بصوت حقيقي. ما لم يُسجَّل يُنطق بصوت زيد وليلى.'), h('p', { class: 'help' }, 'تبقى التسجيلات على هذا الجهاز فقط، ولا تُرفع إلى الإنترنت.'), tabs, hint, msg, list));
   function draw() {
     tabs.replaceChildren(...all.map(g => h('button', { type: 'button', class: 'level', 'aria-pressed': String(g === at), onclick: () => { finish(); at = g; draw(); } }, `${g.name} ${arabicDigits(g.lines.filter(l => recorded(l.key)).length)}/${arabicDigits(g.lines.length)}`)));
     put(hint, at.hint);

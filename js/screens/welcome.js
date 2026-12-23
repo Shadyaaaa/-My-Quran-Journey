@@ -1,3 +1,4 @@
+import { arabicName, isLatin } from '../names.js';
 import { h, button, icon, land, kid, put, setCompanion } from '../ui.js';
 import { AVATARS, AGES, arabicDigits, pic } from '../content.js';
 import * as accounts from '../accounts.js';
@@ -12,6 +13,7 @@ export default function welcome(root, app, keep = {}) {
   let { avatar = AVATARS[0], age = null, gender = null, name = '' } = keep;
   setLanguage(app.state.settings.lang, gender === 'girl');
   const input = h('input', { id: 'child-name', maxlength: 16, autocomplete: 'off', value: name }), note = h('p', { class: 'error', role: 'alert' });
+  const arabicHint = h('p', { class: 'help', 'aria-live': 'polite' }), hint = () => { const n = input.value.trim(); put(arabicHint, isLatin(n) && app.state.settings.lang !== 'en' ? `نكتبه بالعربية: ${arabicName(n)}` : ''); }; input.addEventListener('input', hint); hint();
   const pair = h('div', { class: 'both-kids', 'data-pick': gender }, kid('girl', 'wave'), kid('boy', 'wave'));
   const group = (items, make, picked, pick) => { const all = items.map(x => { const b = make(x); b.setAttribute('aria-pressed', String(x === picked)); b.addEventListener('click', () => { pick(x); put(note, ''); all.forEach(o => o.setAttribute('aria-pressed', String(o === b))); }); return b; }); return all; };
   const genders = group(['boy', 'girl'], x => h('button', { type: 'button', class: `who ${x}` }, kid(x), h('span', {}, x === 'boy' ? 'ولد' : 'بنت')), gender, x => { gender = x; pair.dataset.pick = x; });
@@ -24,7 +26,7 @@ export default function welcome(root, app, keep = {}) {
     if (!age) { put(note, 'نحتاج إلى العمر، لنختار الأسئلة المناسبة.'); ages[0].focus(); return; }
     setCompanion(gender); app.set(addChild(app.state, { name: n, avatar, age, gender })); app.go('pretest');
   } },
-    h('label', { for: 'child-name' }, 'ما اسم الطفل؟'), input,
+    h('label', { for: 'child-name' }, 'ما اسم الطفل؟'), input, arabicHint,
     h('fieldset', {}, h('legend', {}, 'ولد أم بنت؟'), h('div', { class: 'whos' }, genders)),
     h('fieldset', {}, h('legend', {}, 'كم عمره؟'), h('div', { class: 'ages' }, ages)),
     h('fieldset', {}, h('legend', {}, 'من يرافقنا في الرحلة؟'), h('div', { class: 'avatars' }, picks)), note,

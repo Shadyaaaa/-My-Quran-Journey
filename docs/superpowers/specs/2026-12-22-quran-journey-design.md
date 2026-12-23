@@ -59,3 +59,8 @@
 - 15 choices (`js/readers.js`): Al-Husary's teaching recitation, Al-Minshawi, his teaching recitation where children repeat, and twelve more from everyayah.com, one file per ayah, packed by `tools/pack-recitation.py`. Mustafa Ismail's basmala is split from the first ayah at the pause.
 - **Private testing only.** The recordings are not in git and not in the online build. Each needs its owner's permission before release.
 - Not found ayah by ayah: Al-Ausi, Hazza Al-Balushi, Idris Abkar, Al-Naehi, and the young reciters the owner listed. For minors, a guardian's consent is needed too.
+
+## Eighth round: no machine voice, children read along, Arabic names
+- The device voice and claude.ai's voice are gone. Only Zaid, Layla, the family's recordings and real reciters are heard. A line that is not recorded yet is shown without sound; the companions' recorded parts of it still play. The English version hears the Arabic recordings until the English voices are recorded.
+- In "after the sheikh", children read the ayah during the child's turn (`kids.mp3`: their part of Al-Minshawi's teaching recitation, `tools/kids-parts.json`). It can be turned off, and is silent while the child's own voice is recorded.
+- A name typed in English letters is written in Arabic (`js/names.js`); the parent sees it while typing and can type the Arabic name instead.

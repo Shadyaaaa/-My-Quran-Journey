@@ -17,3 +17,8 @@ test('the name is left out and the line speaks to a girl or a boy', () => {
   assert.equal(bare('يا سارة، هيّا نلعب', 'سارة'), 'هيّا نلعب'); assert.equal(bare('جمعنا ١٢ ملصقًا! هيّا نلمس واحدًا.', 'سارة'), 'هيّا نلمس واحدًا.');
   setLanguage('ar', false); assert.equal(bare('هيّا يا علي، إلى الجزيرة المضيئة!', 'علي'), 'هيّا، إلى الجزيرة المضيئة!');
 });
+test('names typed in English letters are written in Arabic', async () => {
+  const { arabicName } = await import('../js/names.js');
+  for (const [en, ar] of [['Sam', 'سام'], ['SARA', 'سارة'], ['Mohammed', 'محمد'], ['Abdul Rahman', 'عبد الرحمن'], ['Zaid Ali', 'زيد علي'], ['علي', 'علي'], ['Kareem', 'كريم'], ['José', 'جوس'], ['Tarfah', 'تارفة']]) assert.equal(arabicName(en), ar);
+  assert.doesNotMatch(arabicName('Bartholomew'), /[a-z]/i);
+});

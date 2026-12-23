@@ -66,7 +66,7 @@ test('a guessing child is not placed too high; a careful one is not held back', 
   for (let i = 0; i < 200; i++) assert.ok(run(.5)[1] <= 5);
 });
 test('every line the app shows or says has English, and girls and boys are spoken to correctly', () => {
-  const files = ['js', 'js/screens'].flatMap(d => readdirSync(d).filter(f => /\.js$/.test(f) && !/quran-data|recitation|admin|content|pictures|i18n|clips|progress/.test(f)).map(f => `${d}/${f}`)), missing = [];
+  const files = ['js', 'js/screens'].flatMap(d => readdirSync(d).filter(f => /\.js$/.test(f) && !/quran-data|recitation|admin|content|pictures|i18n|clips|names|progress/.test(f)).map(f => `${d}/${f}`)), missing = [];
   // Words that are taught or shown as they are, or that only appear inside a longer line.
   const asIs = new Set(['أَسَد', 'بَطّة', 'تاج', 'العربية + English', 'عربي', 'عربي + English', 'صباح الخير', 'مساء الخير', 'قرأنا', 'استمعنا إلى', 'دروس', 'درسًا', '٠١٢٣٤٥٦٧٨٩', '، ']);
   const check = (f, s) => { if (/[\u0600-\u06ff]/.test(s) && !/<svg/.test(s) && !asIs.has(s) && !/^(X|[٪:،،.!… ])+$/.test(s) && !/^الآية X: X$/.test(s) && s !== 'X هيّا نلمس البطاقات ونستمع.' && english(s) === null) missing.push(`${f}: ${s}`); };

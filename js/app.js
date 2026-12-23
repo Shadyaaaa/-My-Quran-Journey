@@ -17,7 +17,8 @@ import account from './screens/account.js';
 import voices from './screens/voices.js';
 import memory from './screens/memory.js';
 import album from './screens/album.js';
-import { setLanguage } from './i18n.js';
+import { setLanguage, setNameInEnglish } from './i18n.js';
+import { arabicName } from './names.js';
 import { setCompanion } from './ui.js';
 import board from './screens/board.js';
 import parents from './screens/parents.js';
@@ -30,10 +31,12 @@ startHelper(root);
 let state = P.empty(), saved = true;
 try { state = P.parse(localStorage.getItem(P.KEY)); } catch { saved = false; }
 
-const dress = () => { configure(state.settings); document.documentElement.dataset.look = state.settings.look; const c = P.child(state); setLanguage(state.settings.lang, c?.gender === 'girl'); setCompanion(c?.gender); setChildName(c?.name); };
+const dress = () => { configure(state.settings); document.documentElement.dataset.look = state.settings.look; const c = P.child(state); setLanguage(state.settings.lang, c?.gender === 'girl'); setCompanion(c?.gender); const n = c ? shownName(c.name) : ''; setChildName(n); setNameInEnglish(n, c?.name); };
+const shownName = n => state.settings.lang === 'en' ? n : arabicName(n);
 export const app = {
   get state() { return state; },
-  get child() { return P.child(state); },
+  /** The active child, with the name written for the chosen language. */
+  get child() { const c = P.child(state); return c && { ...c, name: shownName(c.name) }; },
   get canSave() { return saved; },
   set(next) {
     app.keep(next); accounts.changed();

@@ -17,7 +17,7 @@ export default function surah(root, app, { id, surah: n }) {
   const order = Object.keys(s.rects).map(Number).sort((a, b) => a - b), ayahs = order.filter(Boolean); // 0 is the basmala line
   const q = () => app.state.settings.quran, set = p => app.set({ ...app.state, settings: { ...app.state.settings, quran: { ...q(), ...p } } });
   const heard = new Set(), own = new Map(); let at = order[0], playing = false, reading = false, alive = true, turn = 0, endTurn = null;
-  const where = a => a ? [n, a] : [1, 1], preload = () => order.forEach(a => loadAyah(...where(a), q().reader)); preload();
+  const where = a => a ? [n, a] : [1, 1], preload = () => order.forEach(a => { loadAyah(...where(a), q().reader); if (q().kids) loadAyah(...where(a), 'kids'); }); preload();
 
   // the page
   const page = h('div', { class: 'page', style: `aspect-ratio:${s.w}/${s.h};--ratio:${s.w / s.h}` }, h('img', { src: s.image, alt: `سورة ${s.name} من مصحف المدينة النبوية` }));
@@ -46,7 +46,7 @@ export default function surah(root, app, { id, surah: n }) {
   async function compare(url) { const mine = ++turn; light(at, 'ours'); scene('kids', 'هذا صوتنا!'); await playOwn(url); if (alive && mine === turn) sheikh(); }
   function options() {
     const row = (label, key, list) => h('div', { class: 'opt', role: 'group', 'aria-label': label }, h('b', {}, label), h('div', { class: 'levels' }, list.map(([v, t]) => h('button', { type: 'button', class: 'level', 'aria-pressed': String(q()[key] === v), onclick: () => { pause(); set({ [key]: v }); if (key === 'reader') preload(); options(); } }, t))));
-    sheet.replaceChildren(row('القارئ', 'reader', READERS), row('تكرار الآية', 'times', [[1, 'مرة'], [2, 'مرتان'], [3, '٣ مرات']]), row('وقت القراءة لنا', 'turn', [[1, 'عادي'], [1.5, 'أطول'], [2, 'أطول كثيرًا']]),
+    sheet.replaceChildren(row('القارئ', 'reader', READERS), row('تكرار الآية', 'times', [[1, 'مرة'], [2, 'مرتان'], [3, '٣ مرات']]), row('الأطفال يقرؤون معنا', 'kids', [[true, 'نعم'], [false, 'لا']]), row('وقت القراءة لنا', 'turn', [[1, 'عادي'], [1.5, 'أطول'], [2, 'أطول كثيرًا']]),
       row('سرعة القارئ', 'slow', [[false, 'عادية'], [true, 'أبطأ']]), row('تسجيل صوتنا لنسمعه', 'record', [[false, 'لا'], [true, 'نعم']]), h('p', { class: 'help' }, 'التسجيل لا يُحفظ ولا يُرسل، ويزول عند الخروج من السورة.'));
   }
   function modes() {
@@ -71,12 +71,13 @@ export default function surah(root, app, { id, surah: n }) {
 
   /** The child's turn: as long as the ayah and a little more. They can finish early. */
   async function ours(a) {
-    const secs = Math.max(3, ayahSeconds(...where(a), q().reader) * 1.25 * q().turn / (q().slow ? .8 : 1));
-    light(a, 'ours'); scene('ours', `دورك يا ${name}!`); readBtn.hidden = false;
+    const mine = turn, kids = q().kids && !q().record && await loadAyah(...where(a), 'kids'); if (!alive || mine !== turn) return; // while we record our own voice, the children stay silent
+    const secs = Math.max(3, ayahSeconds(...where(a), q().reader) * 1.25 * q().turn / (q().slow ? .8 : 1), kids ? ayahSeconds(...where(a), 'kids') / (q().slow ? .8 : 1) + 1 : 0);
+    light(a, 'ours'); scene('ours', kids ? 'هيّا نقرأ مع الأطفال!' : `دورك يا ${name}!`); readBtn.hidden = false; if (kids) recite(...where(a), { reader: 'kids', slow: q().slow });
     let stop = null; if (q().record) stop = await listen(60, () => {}).catch(() => { set({ record: false }); options(); put(banner, `دورك يا ${name}! (لم نستطع التسجيل)`); return null; });
     const run = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: secs * 1000, fill: 'both' });
     const cut = await new Promise(ok => { const t = setTimeout(() => ok(false), secs * 1000); endTurn = c => { clearTimeout(t); ok(!!c); }; });
-    endTurn = null; run.cancel(); readBtn.hidden = true;
+    endTurn = null; run.cancel(); if (kids && cut !== true) stopReciting(); readBtn.hidden = true;
     if (stop) { const b = await stop(); if (!cut && alive && b.size > 200) { if (own.has(a)) URL.revokeObjectURL(own.get(a)); own.set(a, URL.createObjectURL(b)); ownBtn.hidden = false; } }
   }
   async function from(a) {
@@ -85,7 +86,7 @@ export default function surah(root, app, { id, surah: n }) {
       at = order[i];
       for (let k = 0; k < q().times; k++) {
         light(at); each(at, (e, j) => j || e.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); scene('teacher', q().mode === 'after' ? 'نستمع إلى الشيخ' : '');
-        const r = await recite(...where(at), q()); if (!on()) return;
+        const r = await recite(...where(at), q().mode === 'after' && q().reader === 'teacher' ? { ...q(), reader: 'menshawey' } : q()); if (!on()) return; // our turn already brings the children
         if (r === 'missing') { reading = true; note.hidden = false; playBtn.hidden = optBtn.hidden = tabs.hidden = true; }
         if (r !== 'ended') { light(null); scene('rest', ''); show(false); return; }
         if (q().mode === 'after') { await ours(at); if (!on()) return; }

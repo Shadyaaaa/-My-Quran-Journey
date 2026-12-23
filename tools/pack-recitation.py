@@ -29,6 +29,17 @@ def pack(reader):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{start(reader, k, f):.2f}', '-i', f, '-map', '0:a:0', '-af', f'volume={gain:.1f}dB,alimiter=limit=0.95', '-ac', '1', '-ar', '44100', '-b:a', '64k', '-map_metadata', '-1', '-id3v2_version', '0', out], check=True)
         one = open(out, 'rb').read(); places[k] = [len(data), len(data) + len(one), round(len(one) / 8000 - 0.03, 2)]; data += one
     open(f'assets/quran/audio/{reader}.mp3', 'wb').write(data); return reader, places, len(data)
+# Where the children read in the teaching recitation: from this second to the end. Measured by matching it with the same sheikh's recitation alone.
+KIDS = json.load(open('tools/kids-parts.json'))
+def pack_kids():
+    data, places = bytearray(), {}
+    for k in KEYS:
+        f, out, parts = f'{src}/teacher/{k}.mp3', f'{src}/kids-one.mp3', KIDS[k]
+        cut = ';'.join(f"[0:a:0]atrim={a}{f':{b}' if b else ''},asetpts=PTS-STARTPTS[p{i}]" for i, (a, b) in enumerate(parts)) + ';' + ''.join(f'[p{i}]' for i in range(len(parts))) + f'concat=n={len(parts)}:v=0:a=1,volume=2dB,alimiter=limit=0.95[o]'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-filter_complex', cut, '-map', '[o]', '-ac', '1', '-ar', '44100', '-b:a', '64k', '-map_metadata', '-1', '-id3v2_version', '0', out], check=True)
+        one = open(out, 'rb').read(); places[k] = [len(data), len(data) + len(one), round(len(one) / 8000 - 0.03, 2)]; data += one
+    open('assets/quran/audio/kids.mp3', 'wb').write(data); return 'kids', places, len(data)
 with ThreadPoolExecutor(4) as pool: done = list(pool.map(pack, READERS))
+done.append(pack_kids())
 open('js/recitation-packs.js', 'w').write('// Made by tools/pack-recitation.py: where each ayah is in a reciter\'s file, and how long it lasts: [start, end, seconds].\nexport const PACKS = {\n' + ',\n'.join(f'{r}: {json.dumps(p)}' for r, p, _ in done) + '\n};\n')
 print({r: f'{n / 1e6:.1f} MB' for r, _, n in done})
