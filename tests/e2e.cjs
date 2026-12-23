@@ -17,7 +17,8 @@ async function open(browser, size, { audio = true, stored, ...opt } = {}) {
   await p.goto(`http://localhost:${server.address().port}/`); return p;
 }
 const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
-const kid = (done = {}, more = {}) => JSON.stringify({ version: 1, active: 'a', children: [{ id: 'a', name: 'سارة', avatar: 'panda', done, days: [], openAll: false, art: {}, age: 6, level: 1, talked: today, ...more }], settings: { voice: true, sfx: true } });
+const kid = (done = {}, more = {}) => JSON.stringify({ version: 1, active: 'a', children: [{ id: 'a', name: 'سارة', avatar: 'panda', done, days: [], art: {}, age: 6, level: 1, talked: today, ...more }], settings: { voice: true, sfx: true } });
+const allDone = async () => Object.fromEntries((await import('../js/content.js')).ALL_STOPS.map(x => [x.id, 3]));
 const stopAt = (p, id) => p.locator(`[data-stop="${id}"]`);
 const world = async (p, n) => { if (n === 4) return p.click('.portal:not(.back)'); if (await p.locator('.portal.back').count()) await p.click('.portal.back'); await p.locator('.worlds button').nth(n).click(); };
 const CODE = '2580', sumOf = async p => { const [a, b] = (await p.textContent('.sum')).split(' × ').map(t => +t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))); return String(a * b); };
@@ -105,7 +106,7 @@ async function journey(browser, name, size) {
   assert.deepEqual(p.errors, []); console.log('ok', name);
 }
 async function letters(browser, part) { // every letter can be opened, chosen, traced, and shows its whole ayah
-  const p = await open(browser, { width: 1180, height: 820 }, { stored: kid({}, { openAll: true, age: 4 }).replace('"voice":true', '"voice":false') }); // speech has its own tests
+  const p = await open(browser, { width: 1180, height: 820 }, { stored: kid(await allDone(), { age: 4 }).replace('"voice":true', '"voice":false') }); // speech has its own tests
   const list = await p.evaluate(async () => { const m = await import('/js/content.js'); return [...m.LETTERS, ...m.ENGLISH].map(l => [l.id, l.char, l.strokes.length, !!l.ayah]); });
   for (const [id, ch, strokes, ayah] of list.filter((_, i) => i % 9 === part)) {
     if (id === 'en-a' || (id.startsWith('en-') && !(await stopAt(p, id).count()))) await world(p, 4);
@@ -119,7 +120,7 @@ async function letters(browser, part) { // every letter can be opened, chosen, t
   assert.deepEqual(p.errors, []); console.log('ok letters', part);
 }
 async function reading(browser) { // words by building, and finding ayahs, to the end
-  const p = await open(browser, { width: 844, height: 390 }, { stored: kid({}, { openAll: true }) }); await world(p, 2);
+  const p = await open(browser, { width: 844, height: 390 }, { stored: kid(await allDone(), { level: 4 }) }); await world(p, 2);
   await stopAt(p, 'words-4').click();
   for (let i = 0; i < 6; i++) {
     await p.waitForSelector('.choose [data-answer=yes]:not(.yes), .tile:not([disabled])'); await noSpill(p, `words step ${i}`);
@@ -247,6 +248,12 @@ async function codeDoor(browser) { // the parents' code: wrong tries wait, chang
   await p.click('.bar .round'); await p.click('.mapbar > .round'); for (let i = 0; i < 5; i++) { await p.fill('#code', '1199'); await p.click('.gate .primary'); await p.waitForFunction(() => !document.querySelector('#code').value); } await p.waitForFunction(() => /ننتظر/.test(document.querySelector('.gate').textContent)); await p.fill('#code', '4826'); await p.click('.gate .primary'); await p.waitForTimeout(300); assert.equal(await p.locator('.parent').count(), 0, 'waits even with the right code');
   assert.deepEqual(p.errors, []); console.log('ok code');
 }
+async function unsaid(browser) { // a vowel without a recording is shown; one with a recording is only heard
+  const p = await open(browser, { width: 390, height: 844 }, { stored: kid(await allDone()) }); await world(p, 1); await stopAt(p, 'kasra').click(); await p.locator('.card').nth(0).click(); await p.locator('.card').nth(1).click(); await p.click('.next'); await p.waitForSelector('.choose');
+  const [target, answer, said] = await p.evaluate(async () => { const { canSay } = await import('/js/audio.js'), a = document.querySelector('[data-answer=yes]').textContent; return [document.querySelector('.target')?.textContent ?? null, a, canSay(a)]; }); assert.equal(target, said ? null : answer); await p.waitForTimeout(300); await noSpill(p, 'unsaid'); if (shots) await p.screenshot({ path: `${shots}/unsaid.png` });
+  await gateFromLesson(p); assert.equal(await p.locator('text=فتح كل المحطات').count(), 0); assert.deepEqual(p.errors, []); console.log('ok unsaid');
+}
+const gateFromLesson = async p => { await p.click('.bar .round'); await p.waitForSelector('.stop'); await gate(p); };
 async function reviewing(browser) { // hard letters come back, more help shows the answer sooner
   const p = await open(browser, { width: 390, height: 844 }, { stored: kid({ alif: 1, ba: 1, ta: 1 }, { recent: [1, 1, 1, 2] }) }); await p.click('.games'); await p.click('[data-game=review]'); await p.waitForSelector('.cards'); await p.locator('.card:not([data-answer])').first().click(); await p.waitForSelector('.card.hint'); assert.equal(await p.locator('.card:disabled').count(), 1);
   for (let i = 0; i < 3; i++) { await p.waitForSelector('.choose [data-answer=yes]:not(.yes)'); await p.click('[data-answer=yes]'); await p.waitForFunction(() => !document.querySelector('.card.yes')); } await p.waitForSelector('.done .won'); await p.waitForTimeout(500); await noSpill(p, 'review done'); if (shots) await p.screenshot({ path: `${shots}/won.png` }); assert.deepEqual(p.errors, []); console.log('ok reviewing');
@@ -269,7 +276,7 @@ server.listen(0, async () => {
   // E2E_ONLY=letters, rest or fresh runs one part, so the parts can run side by side.
   const only = process.env.E2E_ONLY, letterRuns = () => (process.env.E2E_PARTS ?? '012345678').split('').map(Number).map(i => letters(browser, i));
   const rest = () => [journey(browser, 'phone', { width: 390, height: 844 }), journey(browser, 'wide', { width: 844, height: 390 }), journey(browser, 'tablet', { width: 1180, height: 820 }), reading(browser), extras(browser), languages(browser), helping(browser), chosenVoices(browser), reciters(browser), kidsRead(browser), trouble(browser), offline(browser)];
-  const fresh = () => [slicing(browser), settings(browser), playing(browser), codeDoor(browser), reviewing(browser)];
+  const fresh = () => [slicing(browser), settings(browser), playing(browser), codeDoor(browser), reviewing(browser), unsaid(browser)];
   const all = await Promise.allSettled(only === 'fresh' ? fresh() : only === 'letters' ? letterRuns() : only === 'rest' ? rest() : [...rest(), ...fresh(), ...letterRuns()]);
   for (const r of all) if (r.status === 'rejected') { code = 1; console.error('FAIL', r.reason.stack.split('\n').slice(0, 9).join('\n')); }
   for (const x of problems) { code = 1; console.error('LAYOUT', x); }

@@ -84,7 +84,6 @@ test('stops open one after another; the Quran world is open to everyone', () => 
   assert.equal(P.child(s).done[first], 3); assert.ok(open(0, 1) && !open(0, 2));
   for (const x of WORLDS[0].stops) s = P.complete(s, id, x.id, 2, '2026-12-22');
   assert.ok(open(1, 0) && !open(1, 1)); assert.equal(P.homeWorld(P.child(s), WORLDS), 1);
-  s = P.patchChild(s, id, { openAll: true }); assert.ok(open(2, 3) && open(3, 7));
 });
 test('placement opens everything below the level and starts there', () => {
   const s = P.patchChild(base(), base().active, {}); const c = { ...P.child(s), level: 3 };

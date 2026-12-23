@@ -82,3 +82,8 @@ Letters are big, and a right letter that falls uncut costs a heart: three hearts
 - **Skill test:** six questions a skill, five right pass. **Help level** (`support`): more, usual or less, from the test and then the last six lessons. It changes hints, number of choices, tracing tolerance, hearts and the helping hand. Parents can choose it. Hard letters return in a review round.
 - **Still pages** (`js/still.js`): the page no longer moves with the finger in games and tracing; one finger cuts at a time.
 - **Login:** e-mail and Google through Netlify Identity. Apple is not offered by Netlify Identity; it needs an Apple developer account and another login service.
+
+## Eleventh round
+- The "open every lesson" option is gone, also for children who had it on. The starting level can still be set by a parent.
+- A sound without a recording is shown beside the speaker in lessons. Not in the skill test, where it would give the answer away.
+- The giraffe, the horse and the bee are whole again.

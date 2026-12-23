@@ -326,3 +326,4 @@ html,body{overscroll-behavior:none}html.still,html.still body{overflow:hidden;po
 .oops{position:fixed;inset:auto 16px 16px;z-index:60;margin:auto;max-width:420px;background:var(--paper);border-radius:24px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 12px 34px rgb(43 35 80/.4)}
 .play-panel .kid-pic,.screen-rest .kid-pic,.confirm .kid-pic{position:relative;inset:auto;display:block;width:96px;flex:none}.screen-rest .kid-pic{width:130px}
 .change-code label,.codes label{display:block;margin-bottom:4px}.screen-pretest .panel .help{margin:0;font-size:16px}.screen-pretest .panel:has(.skills) .primary{position:sticky;bottom:0;z-index:2}.screen-pretest .skills{gap:4px}
+.sentence{line-height:1.85;padding:10px 26px 12px;text-align:center}.target{color:var(--pome);padding-inline:26px}

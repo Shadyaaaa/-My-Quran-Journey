@@ -32,7 +32,7 @@ export function parse(raw) {
   s.children = list.filter(c => obj(c) && c.id != null).map(c => ({
     id: String(c.id), name: String(c.name || 'بطل'), avatar: String(c.avatar || 'rabbit'),
     done: obj(c.done) ? c.done : {}, days: Array.isArray(c.days) ? c.days.filter(x => typeof x === 'string') : [],
-    openAll: !!c.openAll, art: obj(c.art) ? c.art : {}, ...profile(c),
+    art: obj(c.art) ? c.art : {}, ...profile(c),
   }));
   s.active = s.children.some(c => c.id === d.active) ? d.active : s.children[0]?.id ?? null;
   return s;
@@ -41,7 +41,7 @@ export const child = s => s.children.find(c => c.id === s.active) ?? null;
 
 export function addChild(s, { name, avatar, age = null, gender = 'boy' }) {
   const id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], openAll: false, art: {}, age, gender, today: { day: '', n: 0 }, tests: [], wallet: { e: 0, s: 0 }, best: { fly: 0, snake: 0, run: 0 }, recent: [], support: 'auto', fixed: [], level: 1, talked: '', updated: Date.now() }] };
+  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], art: {}, age, gender, today: { day: '', n: 0 }, tests: [], wallet: { e: 0, s: 0 }, best: { fly: 0, snake: 0, run: 0 }, recent: [], support: 'auto', fixed: [], level: 1, talked: '', updated: Date.now() }] };
 }
 export function removeChild(s, id) {
   const children = s.children.filter(c => c.id !== id);
@@ -79,10 +79,10 @@ export function support(c) {
 export const toReview = c => [...new Set([...(c.tests?.at(-1)?.missed ?? []), ...Object.keys(c.done).filter(k => c.done[k] === 1)])].filter(k => !(c.fixed ?? []).includes(k));
 // Worlds: 0 letters, 1 vowels, 2 words, 3 Quran, 4 English. Level 1–4 is where the pre-test placed the child.
 const finishedWorld = (c, w) => w.stops.every(s => c.done[s.id]);
-export const worldOpen = (c, worlds, w) => c.openAll || w >= 3 || w < c.level || finishedWorld(c, worlds[w - 1]);
+export const worldOpen = (c, worlds, w) => w >= 3 || w < c.level || finishedWorld(c, worlds[w - 1]);
 export function isOpen(c, worlds, w, i) {
   const stops = worlds[w].stops;
-  return worldOpen(c, worlds, w) && (i === 0 || c.openAll || w < c.level - 1 || !!c.done[stops[i].id] || !!c.done[stops[i - 1].id]);
+  return worldOpen(c, worlds, w) && (i === 0 || w < c.level - 1 || !!c.done[stops[i].id] || !!c.done[stops[i - 1].id]);
 }
 /** The world to show first: the child's level, or the next unfinished one after it. */
 export function homeWorld(c, worlds) {

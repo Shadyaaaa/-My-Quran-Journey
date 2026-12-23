@@ -51,6 +51,8 @@ function sameWord(who, t) {
   words[who] ??= new Map(Object.entries(CLIPS[who]).filter(([k]) => /^\S+$/.test(k)).map(([k, v]) => [plain(k), v]));
   return words[who].get(w) ?? null;
 }
+/** Is there a real voice for this line? */
+export const canSay = line => !!(recorded(line) || clipOf(line, 'girl') || clipOf(line, 'boy'));
 /** Zaid or Layla says hello, before a child is chosen. */
 export async function introduce(kind) {
   hush(); const mine = turn; if (!settings.voice) return 'off';

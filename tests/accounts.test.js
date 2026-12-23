@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { tidy, join } from '../js/family.js';
 import { familyHandler, adminHandler } from '../netlify/lib/handlers.mjs';
 
-const kid = (id, more = {}) => ({ id, name: 'سام', avatar: 'fox', done: {}, days: [], openAll: false, art: {}, age: 6, level: 1, talked: '', gender: 'boy', today: { day: '', n: 0 }, tests: [], updated: 1, ...more });
+const kid = (id, more = {}) => ({ id, name: 'سام', avatar: 'fox', done: {}, days: [], art: {}, age: 6, level: 1, talked: '', gender: 'boy', today: { day: '', n: 0 }, tests: [], updated: 1, ...more });
 const fam = (...children) => ({ children, deleted: [] });
 
 test('joining two devices keeps all progress, in any order, and can repeat', () => {

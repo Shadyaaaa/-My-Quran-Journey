@@ -1,6 +1,6 @@
 // The shared frame of every lesson: progress bar, guide, steps, stars at the end.
 import { h, button, icon, guide, stars, confetti, land, wait } from '../ui.js';
-import { say, effect, stopReciting } from '../audio.js';
+import { say, effect, stopReciting, canSay } from '../audio.js';
 import { shuffle, arabicDigits } from '../content.js';
 import { starsFor, balance, support } from '../progress.js';
 import { coin } from '../play.js';
@@ -43,6 +43,8 @@ export function activity(root, app, { id, theme, steps, finish, practice }) {
 /** One question with big cards. `first` is the answer. */
 export function choose(ctx, { ask, spoken = ask, options, first = options[0], show, picture, wide, yes, on = () => ctx.advance() }) {
   let tries = 0, solved = false;
+  // A sound that is not recorded yet is shown instead, so the question is always clear.
+  const cue = Array.isArray(spoken) && !picture && !canSay(spoken.at(-1)) ? h('div', { class: 'read target' }, first) : '';
   const again = () => ctx.g.tell(ask, spoken, 'point');
   const cards = shuffle(options).map(o => {
     const b = h('button', { type: 'button', class: 'card', 'aria-label': picture ? o : `الإجابة ${o}`, 'data-answer': o === first ? 'yes' : null, onclick: async () => {
@@ -59,6 +61,6 @@ export function choose(ctx, { ask, spoken = ask, options, first = options[0], sh
     } }, picture ? h('img', { src: picture(o), alt: '' }) : o);
     return b;
   });
-  ctx.stage.append(h('div', { class: `choose${wide ? ' wide-cards' : ''}` }, h('div', { class: 'prompt' }, show, button('listen', 'لنستمع مرة أخرى', icon.sound, again)), h('div', { class: 'cards', style: `--n:${options.length}` }, cards)));
+  ctx.stage.append(h('div', { class: `choose${wide ? ' wide-cards' : ''}` }, h('div', { class: 'prompt' }, show ?? cue, button('listen', 'لنستمع مرة أخرى', icon.sound, again)), h('div', { class: 'cards', style: `--n:${options.length}` }, cards)));
   again();
 }

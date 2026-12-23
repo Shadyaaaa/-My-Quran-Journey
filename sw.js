@@ -1,5 +1,5 @@
 // Keeps the whole app on the device after the first visit. Raise VERSION with every release.
-const VERSION = 'journey-19';
+const VERSION = 'journey-20';
 const FILES = [
   './index.html',
   './manifest.webmanifest',
