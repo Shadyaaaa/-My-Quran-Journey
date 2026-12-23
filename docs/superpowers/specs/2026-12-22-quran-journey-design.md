@@ -70,3 +70,5 @@
 - **Hand:** a 3D hand and a glowing ring. It chooses the side where it covers the least text.
 - **Settings:** boy or girl changes only after a confirmation; helping hand on or off; daily play time with a gentle rest screen, checked only between screens (`js/clock.js`, on this device); fruit speed; hear each companion.
 - The companions say hello when chosen. The skill test asks with recorded parts.
+
+**Change:** the slicing game has no fruits any more. The letters themselves fly and are sliced in two.

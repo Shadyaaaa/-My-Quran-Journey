@@ -93,7 +93,7 @@ export default function parents(root, app) {
         toggle('المؤثرات الصوتية', 'لا تعمل أبدًا أثناء التلاوة', app.state.settings.sfx, v => settings({ sfx: v })),
         toggle('اليد المساعدة', 'تشير إلى الخطوة التالية عندما يتوقّف الطفل', app.state.settings.hints, v => settings({ hints: v })),
         choice('lim-l', 'وقت اللعب اليومي', 'limit', [[0, 'بلا حدّ'], [15, '١٥ دقيقة'], [30, '٣٠ دقيقة'], [45, '٤٥ دقيقة'], [60, 'ساعة']], `لعبنا اليوم ${arabicDigits(minutesToday(c.id))} دقيقة على هذا الجهاز. عند انتهاء الوقت تظهر شاشة راحة لطيفة، ولا ينقطع درس ولا تلاوة.`),
-        choice('pace-l', 'سرعة الفواكه', 'pace', [['calm', 'هادئة'], ['usual', 'عادية'], ['fast', 'سريعة']]),
+        choice('pace-l', 'سرعة الحروف', 'pace', [['calm', 'هادئة'], ['usual', 'عادية'], ['fast', 'سريعة']]),
         h('div', { class: 'row' }, h('label', { for: 'rename' }, 'اسم الطفل'), name), remove),
       accounts.status() !== 'none' && h('section', { class: 'about' }, h('h2', {}, 'الحساب'), accountBox()),
       h('section', { class: 'about' }, h('h2', {}, 'عن هذه النسخة'),
