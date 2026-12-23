@@ -8,7 +8,7 @@ const whole = (v, lo, hi, other) => Number.isInteger(v) && v >= lo && v <= hi ? 
 const cleanTest = t => obj(t) && typeof t.day === 'string' && obj(t.scores) ? { day: t.day.slice(0, 10), level: whole(t.level, 1, 4, 1), missed: Array.isArray(t.missed) ? t.missed.filter(x => typeof x === 'string' && x.length < 12).slice(0, 12) : [],
   scores: Object.fromEntries([1, 2, 3, 4].filter(k => Array.isArray(t.scores[k])).map(k => [k, [whole(t.scores[k][0], 0, 9, 0), whole(t.scores[k][1], 1, 9, 1)]])) } : null;
 const profile = c => ({ age: whole(c.age, 3, 12, null), gender: c.gender === 'girl' ? 'girl' : 'boy', today: obj(c.today) && typeof c.today.day === 'string' ? { day: c.today.day.slice(0, 10), n: whole(c.today.n, 0, 99, 0) } : { day: '', n: 0 }, tests: Array.isArray(c.tests) ? c.tests.map(cleanTest).filter(Boolean).slice(-6) : [], wallet: obj(c.wallet) ? { e: whole(c.wallet.e, 0, 1e6, 0), s: whole(c.wallet.s, 0, 1e6, 0) } : { e: Object.values(obj(c.done) ? c.done : {}).reduce((a, b) => a + (Number(b) || 0) * 10, 0), s: 0 },
-  best: Object.fromEntries(['fly', 'snake', 'run'].map(k => [k, whole(obj(c.best) ? c.best[k] : 0, 0, 1e5, 0)])), recent: Array.isArray(c.recent) ? c.recent.map(x => whole(x, 1, 3, 2)).slice(-6) : [], support: ['more', 'usual', 'less'].includes(c.support) ? c.support : 'auto', fixed: Array.isArray(c.fixed) ? c.fixed.filter(x => typeof x === 'string' && x.length < 12).slice(-60) : [],
+  rounds: whole(c.rounds, 0, 3, 0), place: Object.fromEntries(Object.entries(obj(c.place) ? c.place : {}).filter(([k, v]) => /^\d{1,3}$/.test(k) && Number.isInteger(v) && v > 0 && v < 300).slice(0, 40)), best: Object.fromEntries(['fly', 'snake', 'run'].map(k => [k, whole(obj(c.best) ? c.best[k] : 0, 0, 1e5, 0)])), recent: Array.isArray(c.recent) ? c.recent.map(x => whole(x, 1, 3, 2)).slice(-6) : [], support: ['more', 'usual', 'less'].includes(c.support) ? c.support : 'auto', fixed: Array.isArray(c.fixed) ? c.fixed.filter(x => typeof x === 'string' && x.length < 12).slice(-60) : [],
   level: whole(c.level, 1, 4, 1), talked: typeof c.talked === 'string' ? c.talked.slice(0, 10) : '', updated: whole(c.updated, 0, Number.MAX_SAFE_INTEGER, 0) });
 
 export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun', lang: 'ar', speaker: 'auto', hints: true, fun: true, english: true, pace: 'usual', limit: 0, quran: { mode: 'after', reader: 'hosary', times: 1, turn: 1, slow: false, record: false, kids: true } }, owner: null, deleted: [] });
@@ -41,7 +41,7 @@ export const child = s => s.children.find(c => c.id === s.active) ?? null;
 
 export function addChild(s, { name, avatar, age = null, gender = 'boy' }) {
   const id = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], art: {}, age, gender, today: { day: '', n: 0 }, tests: [], wallet: { e: 0, s: 0 }, best: { fly: 0, snake: 0, run: 0 }, recent: [], support: 'auto', fixed: [], level: 1, talked: '', updated: Date.now() }] };
+  return { ...s, active: id, children: [...s.children, { id, name, avatar, done: {}, days: [], art: {}, age, gender, today: { day: '', n: 0 }, tests: [], wallet: { e: 0, s: 0 }, rounds: 0, place: {}, best: { fly: 0, snake: 0, run: 0 }, recent: [], support: 'auto', fixed: [], level: 1, talked: '', updated: Date.now() }] };
 }
 export function removeChild(s, id) {
   const children = s.children.filter(c => c.id !== id);
@@ -54,6 +54,13 @@ export const PRICE = 10;
 export const balance = c => Math.max(0, (c?.wallet?.e ?? 0) - (c?.wallet?.s ?? 0));
 export const earn = (s, id, n) => { const c = s.children.find(x => x.id === id); return c ? patchChild(s, id, { wallet: { ...c.wallet, e: c.wallet.e + n } }) : s; };
 export const spend = (s, id, n) => { const c = s.children.find(x => x.id === id); return c && balance(c) >= n ? patchChild(s, id, { wallet: { ...c.wallet, s: c.wallet.s + n } }) : s; };
+/** One payment is three rounds, and rounds that were not played are kept. Null when there is nothing to play with. */
+export const ROUNDS = 3;
+export function takeRound(s, id) {
+  const c = s.children.find(x => x.id === id); if (!c) return null;
+  if ((c.rounds ?? 0) > 0) return patchChild(s, id, { rounds: c.rounds - 1 });
+  return balance(c) < PRICE ? null : patchChild(spend(s, id, PRICE), id, { rounds: ROUNDS - 1 });
+}
 /** A new lesson gives ten points a star; an old one gives two, so new learning is worth more. The third lesson of the day adds twenty. */
 export const prize = (c, stop, stars, day) => (c.done[stop] ? Math.max(0, stars - c.done[stop]) * 10 + 2 * stars : stars * 10) + (c.today?.day === day && c.today.n === 2 ? 20 : 0);
 export function complete(s, id, stop, stars, day) {

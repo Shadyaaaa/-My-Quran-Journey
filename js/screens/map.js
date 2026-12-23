@@ -71,7 +71,7 @@ export default function map(root, app, { world } = {}) {
   const goal = h('span', { class: 'goal', role: 'img', 'aria-label': `هدف اليوم: ${arabicDigits(today)} من ٣ دروس` }, [1, 2, 3].map(i => h('i', { class: i <= today ? 'on' : '', svg: STAR })));
   root.append(scroller,
     h('header', { class: 'mapbar' }, h('button', { class: 'me', type: 'button', 'aria-label': `حروف ${c.name}`, onclick: () => { effect('tap'); app.go('board'); } }, h('img', { src: pic(c.avatar), alt: '' }), h('span', { class: 'me-text' }, h('b', {}, c.name), goal)),
-      tabs, button('round', 'للأهل', icon.parents, () => app.go('parents'))), fun && h('button', { type: 'button', class: 'purse map-purse', 'aria-label': `نقاطي: ${arabicDigits(balance(c))}`, onclick: () => { effect('tap'); app.go('arcade'); } }, purse()), (english || app.state.settings.english) && other, tray, play, g.el);
+      tabs, button('round', 'للأهل', icon.parents, () => app.go('parents'))), fun && h('button', { type: 'button', class: 'purse map-purse', 'aria-label': `نقاطي: ${arabicDigits(balance(c))}`, onclick: () => { effect('tap'); app.go('arcade'); } }, purse()), (english || app.state.settings.english) && other, at === 3 && h('button', { type: 'button', class: 'index-btn', onclick: () => { effect('tap'); app.go('surahs'); } }, h('span', { class: 'ico', svg: MUSHAF }), h('span', {}, 'سور جزء عمّ')), tray, play, g.el);
   place();
   const centre = () => {
     const box = scroller.getBoundingClientRect(), n = nodes[current].getBoundingClientRect();

@@ -23,6 +23,7 @@ import fly from './screens/fly.js';
 import snake from './screens/snake.js';
 import run from './screens/run.js';
 import review from './screens/review.js';
+import surahs from './screens/surahs.js';
 import { lock } from './screens/gate.js';
 import { forgetCode } from './pin.js';
 import { startClock, timeUp } from './clock.js';
@@ -33,8 +34,8 @@ import { setCompanion, h, button } from './ui.js';
 import board from './screens/board.js';
 import parents from './screens/parents.js';
 
-const screens = { map, welcome, lesson, talk, pretest, haraka, words, find, surah, balloons, colour, board, parents, account, voices, memory, album, slice, rest, arcade, fly, snake, run, review };
-const PLAY = new Set(['map', 'lesson', 'haraka', 'words', 'find', 'surah', 'talk', 'balloons', 'memory', 'colour', 'album', 'board', 'slice', 'arcade', 'fly', 'snake', 'run', 'review']); // a limit is checked between screens, so nothing is cut short
+const screens = { map, welcome, lesson, talk, pretest, haraka, words, find, surah, balloons, colour, board, parents, account, voices, memory, album, slice, rest, arcade, fly, snake, run, review, surahs };
+const PLAY = new Set(['map', 'lesson', 'haraka', 'words', 'find', 'surah', 'talk', 'balloons', 'memory', 'colour', 'album', 'board', 'slice', 'arcade', 'fly', 'snake', 'run', 'review', 'surahs']); // a limit is checked between screens, so nothing is cut short
 const ACTIVITY = new Set(['lesson', 'haraka', 'words', 'find', 'review']);
 const STILL = new Set(['slice', 'balloons', 'colour', 'fly', 'snake', 'run', 'memory']);
 const root = document.getElementById('app');

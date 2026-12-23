@@ -5,7 +5,7 @@ import { h } from './ui.js';
 const NEXT = ['.tray:not([hidden]) button', '.next:not([hidden])', '.done .primary', 'div.again .primary', '.finish:not([hidden]) .primary', '.tile.hint', '.card.hint', '.area.on.find-hint', '.answer',
   '.chest:not(.open)', '.meet .card:not(.yes)', '.together .mic:not([hidden]):not(.off)', '.together .primary', '.reciting .mic:not([hidden]):not(.off)', '.tracer .start', '.choose .listen', '.hear .listen', '.ayah .listen', '.flip:not(.up)', '.panel .primary', '.controls > .primary:not([hidden])', '.stop.current'];
 const FIRST = 3500, AGAIN = 9000; // for a child who needs the usual help; `pace()` stretches or shortens both, and 0 turns the hand off
-const OFF = /screen-(welcome|account|parents|voices|colour|album|board|slice|rest|fly|snake|run|arcade)/;
+const OFF = /screen-(welcome|account|parents|voices|colour|album|board|slice|rest|fly|snake|run|arcade|surahs)/;
 
 export function startHelper(root, pace) {
   const hand = h('div', { class: 'hand', hidden: true, 'aria-hidden': 'true' }, h('img', { src: 'assets/pics/pointer.webp', alt: '' })), ring = h('div', { class: 'hand-ring', hidden: true, 'aria-hidden': 'true' });

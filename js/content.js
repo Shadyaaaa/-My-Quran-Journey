@@ -150,11 +150,14 @@ export const WORDS = [
 export const pieces = w => w.match(/\p{L}\p{M}*/gu);
 
 const Q = [1, 112, 113, 114, 108, 110, 111, 106, 109, 107]; // the shortest and best known first
+const LONGER = Array.from({ length: 28 }, (_, i) => 105 - i); // then the rest of Juz Amma, back to An-Naba
+/** Al-Fatiha and Juz Amma in the order of the mushaf. */
+export const INDEX = [1, ...Array.from({ length: 37 }, (_, i) => 78 + i)];
 export const WORLDS = [
   { id: 'letters', name: 'الحروف', stops: LETTERS.map(l => ({ id: l.id, kind: 'letter' })) },
   { id: 'harakat', name: 'الحركات', stops: HARAKAT.map(h => ({ id: h.id, kind: 'haraka' })) },
   { id: 'words', name: 'الكلمات', stops: WORDS.map(w => ({ id: w.id, kind: 'words' })) },
-  { id: 'quran', name: 'القرآن', stops: Q.flatMap(n => [{ id: `surah-${n}`, kind: 'surah', surah: n }, { id: `find-${n}`, kind: 'find', surah: n }]) },
+  { id: 'quran', name: 'القرآن', stops: Q.flatMap(n => [{ id: `surah-${n}`, kind: 'surah', surah: n }, { id: `find-${n}`, kind: 'find', surah: n }]).concat(LONGER.map(n => ({ id: `surah-${n}`, kind: 'surah', surah: n }))) },
   { id: 'english', name: 'English', stops: ENGLISH.map(l => ({ id: l.id, kind: 'letter' })) },
 ];
 export const ALL_STOPS = WORLDS.flatMap(w => w.stops);

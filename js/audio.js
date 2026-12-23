@@ -5,6 +5,7 @@ import { bare, GREETING } from './clips-key.js';
 import { CLIPS } from './clips.js';
 import { TIMES } from './recitation-times.js';
 import { PACKS } from './recitation-packs.js';
+import { JUZ, BUNDLES, RATE } from './juz-packs.js';
 
 let settings = { voice: true, sfx: true };
 export const configure = s => { settings = s; if (!s.voice) hush(); };
@@ -97,15 +98,24 @@ export const playRecorded = line => { hush(); return recorded(line) ? playUrl(re
 const cache = new Map();
 const key = (s, n) => String(s).padStart(3, '0') + String(n).padStart(3, '0');
 const ayahFile = (s, n, reader) => `assets/quran/audio/${reader}/${key(s, n)}.mp3`;
+/** Which file holds this ayah, and where: [file, [start, end, seconds]]. */
+function placeOf(s, n, reader) {
+  const short = PACKS[reader]?.[key(s, n)]; if (short) return [reader, short];
+  const sizes = JUZ[reader]?.[s]; if (!sizes?.[n - 1]) return [null, null];
+  const b = BUNDLES.findIndex(([from, to]) => s >= from && s <= to); let at = 0;
+  for (let k = BUNDLES[b][0]; k < s; k++) at += JUZ[reader][k].reduce((a, x) => a + x, 0);
+  for (let k = 0; k < n - 1; k++) at += sizes[k];
+  return [`juz/${reader}-${b + 1}`, [at, at + sizes[n - 1], sizes[n - 1] / RATE]];
+}
 const whole = new Map();
 function wholeReader(r) {
   if (!whole.has(r)) whole.set(r, fetch(`assets/quran/audio/${r}.mp3`).then(x => { if (!x.ok) throw new Error('missing'); return x.blob(); }).catch(() => { whole.delete(r); return null; }));
   return whole.get(r);
 }
 export function loadAyah(s, n, reader = 'hosary') {
-  const f = ayahFile(s, n, reader), place = PACKS[reader]?.[key(s, n)];
+  const f = ayahFile(s, n, reader), [file, place] = placeOf(s, n, reader);
   if (place) { // this reciter is one file; an ayah is a part of it
-    if (!cache.has(f)) cache.set(f, wholeReader(reader).then(b => { if (!b || b.size < place[1]) { cache.delete(f); return null; } return URL.createObjectURL(b.slice(place[0], place[1], 'audio/mpeg')); }));
+    if (!cache.has(f)) cache.set(f, wholeReader(file).then(b => { if (!b || b.size < place[1]) { cache.delete(f); return null; } return URL.createObjectURL(b.slice(place[0], place[1], 'audio/mpeg')); }));
     return cache.get(f);
   }
   if (!cache.has(f)) cache.set(f, fetch(f).then(async r => {
@@ -130,7 +140,7 @@ export async function recite(s, n, { reader = 'hosary', slow = false } = {}) {
 }
 export const stopReciting = hush;
 /** How long the reciter takes for an ayah, in seconds. */
-export const ayahSeconds = (s, n, reader) => TIMES[reader]?.[key(s, n)] ?? (PACKS[reader]?.[key(s, n)]?.[2] ?? 5) / (reader === 'teacher' ? 2 : 1); // there, children repeat in the same recording
+export const ayahSeconds = (s, n, reader) => TIMES[reader]?.[key(s, n)] ?? (placeOf(s, n, reader)[1]?.[2] ?? 5) / (reader === 'teacher' ? 2 : 1); // there, children repeat in the same recording
 /** Plays the child's own reading back. */
 export const playOwn = url => { hush(); return playUrl(url); };
 

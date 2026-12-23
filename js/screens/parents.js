@@ -12,7 +12,7 @@ import { boardGrid } from './board.js';
 import * as accounts from '../accounts.js';
 
 const HELP = { more: 'الآن: مساعدة أكثر. تلميح بعد أول خطأ، وخيارات أقلّ، ووقت أهدأ.', usual: 'الآن: مساعدة عادية.', less: 'الآن: مساعدة أقلّ، لأن الأداء ممتاز. نترك له فرصة التفكير وحده.' };
-const LOOK = { sun: 'الشمس', sea: 'البحر', rose: 'الورد', forest: 'الغابة' };
+const LOOK = { sun: 'النهار', sea: 'البحر', rose: 'الورد', forest: 'الغابة' };
 
 export default function parents(root, app) {
   let unwatch = null;

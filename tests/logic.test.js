@@ -8,18 +8,22 @@ import { LETTERS, WORLDS, ALL_STOPS, HARAKAT, WORDS, ALPHABET, AVATARS, choicesF
 import * as P from '../js/progress.js';
 import { english, spoken, arabic, setLanguage } from '../js/i18n.js';
 import { TIMES } from '../js/recitation-times.js';
+import { JUZ, RATE } from '../js/juz-packs.js';
+import { READERS, readsSurah } from '../js/readers.js';
+import { INDEX } from '../js/content.js';
 import { advance, isDone } from '../js/trace.js';
 
-test('quran data: ayah counts and a highlight area for every ayah', () => {
-  for (const [s, n] of [[1, 7], [106, 4], [107, 7], [108, 3], [109, 6], [110, 3], [111, 5], [112, 4], [113, 5], [114, 6]]) {
-    assert.equal(SURAHS[s].ayahs.length, n);
-    for (let i = 1; i <= n; i++) assert.ok(SURAHS[s].rects[i]?.length, `${s}:${i}`);
-    assert.equal(!!SURAHS[s].rects[0], s !== 1);
-    assert.ok(existsSync(SURAHS[s].image));
-  }
+test('quran data: Al-Fatiha and all 37 surahs of Juz Amma, every ayah whole on one picture', () => {
+  const COUNT = [40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6]; // Hafs, 564 in all
+  assert.deepEqual(Object.keys(SURAHS).map(Number), INDEX); assert.equal(COUNT.reduce((a, b) => a + b), 564);
+  for (const n of INDEX) { const s = SURAHS[n], parts = s.parts ?? [s], want = n === 1 ? 7 : COUNT[n - 78]; assert.equal(s.ayahs.length, want, s.name);
+    const seen = parts.flatMap(p => Object.keys(p.rects).map(Number)); assert.deepEqual([...seen].sort((a, b) => a - b), Array.from({ length: want + (n === 1 ? 0 : 1) }, (_, i) => i + (n === 1 ? 1 : 0)), `${s.name}: each ayah exactly once`);
+    for (const p of parts) { assert.ok(existsSync(p.image), p.image); for (const r of Object.values(p.rects).flat()) assert.ok(r[0] >= -.1 && r[1] >= -.1 && r[0] + r[2] <= 100.6 && r[1] + r[3] <= 100.6 && r[2] > 2, `${s.name} ${r}`); } }
 });
-test('both reciters have a finishing time for every ayah', () => {
-  for (const t of Object.values(TIMES)) for (const [s, x] of Object.entries(SURAHS)) x.ayahs.forEach((_, i) => assert.ok(t[s.padStart(3, '0') + String(i + 1).padStart(3, '0')] > 1));
+test('recitations: a time or a place for every ayah of every reciter that offers the surah', () => {
+  for (const t of Object.values(TIMES)) for (const [s, x] of Object.entries(SURAHS)) if (!x.parts) x.ayahs.forEach((_, i) => assert.ok(t[s.padStart(3, '0') + String(i + 1).padStart(3, '0')] > 1));
+  for (const [r] of READERS) for (let s = 78; s <= 105; s++) if (readsSurah(r, s)) { assert.equal(JUZ[r][s].length, SURAHS[s].ayahs.length, `${r} ${s}`); for (const x of JUZ[r][s]) assert.ok(x > RATE * .6, `${r} ${s}: ${x}`); } else assert.ok(!JUZ[r]);
+  for (let s = 78; s <= 105; s++) assert.equal(JUZ.kids[s].length, SURAHS[s].ayahs.length);
 });
 test('quran text has not changed since it was verified', () => {
   const all = Object.values(SURAHS).flatMap(s => s.ayahs).join('\n');
@@ -36,7 +40,7 @@ test('content: a full lesson for each of the 28 letters', () => {
     const [x, y, w, h] = l.ayah.box;
     assert.ok(SURAHS[l.ayah.surah].rects[l.ayah.n].some(r => x >= r[0] - 2 && x + w <= r[0] + r[2] + 2 && y + h / 2 > r[1] && y + h / 2 < r[1] + r[3]), `${l.char} box sits on its ayah`);
   }
-  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 5 + 4 + 20 + 26);
+  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 5 + 4 + 20 + 28 + 26);
   for (const a of AVATARS) assert.ok(existsSync(pic(a)));
   for (const h of HARAKAT) for (const r of h.rounds) assert.equal(new Set(r).size, 3);
   for (const w of WORDS) for (const [t, p] of w.items) { assert.ok(existsSync(pic(p))); assert.equal(pieces(t).join(''), t); }
@@ -74,7 +78,7 @@ test('every line the app shows or says has English, and girls and boys are spoke
   for (const f of files) walk(f, parseCode(readFileSync(f, 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' }));
   assert.deepEqual(missing, []);
   for (const k of HARAKAT) { assert.ok(english(`${k.hint} هيّا نلمس البطاقات ونستمع.`)); assert.ok(english(k.name)); }
-  for (const w of [...WORLDS, ...WORDS]) assert.ok(english(w.name) !== null || w.id === 'english', w.name); for (const l of LETTERS) assert.ok(english(l.name), l.name); for (const x of Object.values(SURAHS)) assert.ok(english(x.name), x.name);
+  for (const w of [...WORLDS, ...WORDS]) assert.ok(english(w.name) !== null || w.id === 'english', w.name); for (const x of Object.values(SURAHS)) assert.ok(english(x.name), x.name); for (const l of LETTERS) assert.ok(english(l.name), l.name); for (const x of Object.values(SURAHS)) assert.ok(english(x.name), x.name);
   assert.equal(english('أين حرف الباء؟'), 'Where is the letter Ba?'); assert.equal(english('أحسنت يا سام! أضاء حرف الألِف.'), 'Well done سام! The letter Alif is glowing.'); assert.equal(english('بَيْت'), null);
 });
 test('stops open one after another; the Quran world is open to everyone', () => {
@@ -150,4 +154,20 @@ test('the parents code: only a hash is kept, wrong tries make it wait, easy code
   const kept = new Map(); globalThis.localStorage = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: k => kept.delete(k) };
   const pin = await import('../js/pin.js'); for (const c of ['1111', '1234', '9876', '0123']) assert.ok(pin.tooEasy(c)); assert.ok(!pin.tooEasy('2580'));
   await pin.setCode('2580'); assert.doesNotMatch([...kept.values()].join(), /2580/); assert.ok(await pin.checkCode('2580')); for (let i = 0; i < 5; i++) assert.ok(!await pin.checkCode('0000')); assert.ok(pin.waitLeft() > 50); assert.ok(!await pin.checkCode('2580'), 'even the right code waits'); delete globalThis.localStorage;
+});
+test('fun games: every turn works, and a careful player gets far at every age', async () => {
+  globalThis.document ??= { documentElement: { dataset: {} }, addEventListener() {} }; globalThis.window ??= globalThis; globalThis.Audio ??= class {}; globalThis.addEventListener ??= () => {}; globalThis.matchMedia ??= () => ({ matches: false });
+  const play = (make, easy, bot, seconds, w = 390, h = 700) => { let hits = 0, points = 0, safe = 0; const env = { w, h, easy, calm: false, gain: n => { points += n; }, hit: () => { if (safe > 0) return false; hits++; safe = 1.6; return true; }, get safe() { return safe > 0; } }, g = make(env); for (let t = 0; t < seconds; t += 1 / 60) { bot(g, t); g.step(1 / 60); safe = Math.max(0, safe - 1 / 60); } return { hits, points, g }; };
+  const snake = await import('../js/screens/snake.js'), fly = await import('../js/screens/fly.js'), run = await import('../js/screens/run.js');
+  const turns = { up: ['left', 'right'], down: ['left', 'right'], left: ['up', 'down'], right: ['up', 'down'] };
+  for (const from in turns) for (const to of ['up', 'down', 'left', 'right']) { const { g } = play(snake.make, 0, () => {}, 0); const path = from === 'left' ? [] : from === 'right' ? ['up', 'right'] : [from]; const go = d => { g.swipe(d); for (let i = 0; i < 14; i++) g.step(1 / 60); }; path.forEach(go); assert.equal(g.peek().dir, from); go(to); assert.equal(g.peek().dir, turns[from].includes(to) || to === from ? to : from, `${from} then ${to}`); }
+  for (const easy of [0, 1, 2]) {
+    const s = play(snake.make, easy, g => { const { body: [[x, y]], food, dir } = g.peek(), want = food.x !== x ? (food.x > x ? 'right' : 'left') : food.y > y ? 'down' : 'up'; if (want !== dir) g.swipe(want); if ({ left: 'right', right: 'left', up: 'down', down: 'up' }[dir] === want) g.swipe(want === 'left' || want === 'right' ? 'up' : 'left'); }, 40); assert.ok(s.points >= 5, `caterpillar ${easy}: ${s.points}`);
+    for (const [w, h] of [[390, 760], [844, 390]]) { const f = play(fly.make, easy, g => { const { y, v, X, S, gap, trees } = g.peek(), next = trees.filter(p => p.x - 34 < X + S * .3).at(0), aim = next ? next.top + gap * .62 : h * .5; if (y > aim && v > -h * .05) g.press(); }, 40, w, h); assert.ok(f.points >= 10 && f.hits <= 2, `hoopoe ${easy} ${w}: ${f.points} points, ${f.hits} hits`);
+      const r = play(run.make, easy, g => { const { y, X, S, speed, things } = g.peek(); if (y <= 2 && things.some(o => !o.star && !o.gone && X - o.x > 0 && X - o.x < speed * .3 + S * .3)) g.press(); }, 40, w, h); assert.ok(r.points >= 25 && r.hits <= 2, `camel ${easy} ${w}: ${r.points} points, ${r.hits} hits`); }
+  }
+});
+test('points: one payment is three rounds, unused rounds stay', () => {
+  let s = base(); const id = s.active, me = () => P.child(s); assert.equal(P.takeRound(s, id), null); s = P.earn(s, id, 20);
+  for (const [rounds, left] of [[2, 10], [1, 10], [0, 10], [2, 0], [1, 0], [0, 0]]) { s = P.takeRound(s, id); assert.deepEqual([me().rounds, P.balance(me())], [rounds, left]); } assert.equal(P.takeRound(s, id), null);
 });

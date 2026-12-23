@@ -7,7 +7,7 @@ import { praise, comfort } from '../talk.js';
 import { activity } from './activity.js';
 
 export default function find(root, app, { id, surah: n }) {
-  const s = SURAHS[n], child = app.child, asked = shuffle(s.ayahs.map((_, i) => i + 1)).slice(0, 3);
+  const whole = SURAHS[n], big = (whole.parts ?? [whole]).filter(p => Object.keys(p.rects).filter(Number).length >= 3), s = { ...whole, ...shuffle(big)[0] }, child = app.child, asked = shuffle(Object.keys(s.rects).map(Number).filter(Boolean)).slice(0, 3); // a long surah: one part of it
   asked.forEach(a => loadAyah(n, a));
   const round = a => c => {
     const mine = c.step, here = () => c.alive && c.step === mine; let tries = 0, solved = false, heard = false;

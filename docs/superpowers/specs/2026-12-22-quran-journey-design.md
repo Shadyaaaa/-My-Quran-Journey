@@ -87,3 +87,10 @@ Letters are big, and a right letter that falls uncut costs a heart: three hearts
 - The "open every lesson" option is gone, also for children who had it on. The starting level can still be set by a parent.
 - A sound without a recording is shown beside the speaker in lessons. Not in the skill test, where it would give the answer away.
 - The giraffe, the horse and the bee are whole again.
+
+## Twelfth round: the whole of Juz Amma
+- **Pages:** 582–604 of the King Fahd Complex digital Madinah mushaf, cropped only. Lines, headers and ayah markers are found by script; the count of every surah matched (37 surahs, 564 ayahs). Long surahs are shown in parts of at most eight lines, and no ayah is split between parts. Lines belonging to another part are faded.
+- **Text** (screen readers, checks): copied by script from `nourelquran.com/quran_search` and compared with an independent copy. The site joined the basmala to the first ayah of At-Tin and Al-Qadr; it was separated, and all 571 ayahs then matched (tatweel aside).
+- **Recitation:** seven reciters for all of it (`tools/pack-juz.py`), the others for the short surahs. Children read along in 486 of the 521 new ayahs, where their part could be found with certainty. Private testing only: not in git, not in the online build.
+- **Index:** every surah is open for listening and reading. The app remembers the ayah where a child stopped in a long surah.
+- **Games:** the caterpillar refused half of its turns; fixed, with arrow buttons. Games wait for the first touch. Ten points buy three rounds, and unused rounds are kept. A robot player checks each game at every level.
