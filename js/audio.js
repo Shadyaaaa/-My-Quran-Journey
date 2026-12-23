@@ -65,7 +65,7 @@ function nameOf(line, who) {
   const n = arabicName(childName); return recorded(nameLine(childName)) ?? (isEnglish() ? OPEN.called[who][n] : OPEN.names[who][n]) ?? null;
 }
 /** Is there a voice for this line? */
-export const canSay = line => !!(recorded(line) || clipOf(line, 'girl') || clipOf(line, 'boy') || openOf(line, 'girl') || openOf(line, 'boy'));
+export const canSay = line => !!(recorded(line) || clipOf(line, 'girl') || clipOf(line, 'boy') || openOf(line, 'girl') || openOf(line, 'boy') || (isEnglish() && englishOf(line, isGirl() ? 'girl' : 'boy')));
 /** Zaid or Layla says hello, before a child is chosen. */
 export async function introduce(kind) {
   hush(); const mine = turn; if (!settings.voice) return 'off';
