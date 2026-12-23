@@ -1,5 +1,6 @@
 import { h, button, icon } from '../ui.js';
 import { effect } from '../audio.js';
+import { holdStill } from '../still.js';
 import { patchChild } from '../progress.js';
 import { PICTURES } from '../pictures.js';
 
@@ -30,5 +31,5 @@ export default function colour(root, app) {
     button('round', 'تراجُع', icon.undo, () => { if (past.length) { save(past.pop()); draw(); } }),
     button('round', 'ورقة جديدة', icon.clear, () => { past.push(paint()); save({}); draw(); })),
     h('section', { class: 'stage' }, h('div', { class: 'thumbs' }, thumbs), frame, h('div', { class: 'pots' }, pots)));
-  draw();
+  draw(); holdStill(frame);
 }

@@ -1,6 +1,6 @@
 // Time to rest: a calm goodbye. Only a parent can add more time.
 import { h, button, icon, kid, land } from '../ui.js';
-import { gate } from './parents.js';
+import { gate } from './gate.js';
 import { moreTime } from '../clock.js';
 export default function rest(root, app) {
   const box = h('section', { class: 'stage' }), c = app.child;

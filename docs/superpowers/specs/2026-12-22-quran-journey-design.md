@@ -73,3 +73,12 @@
 
 **Change:** the slicing game has no fruits any more. The letters themselves fly and are sliced in two.
 Letters are big, and a right letter that falls uncut costs a heart: three hearts, five up to age five. The companion says the letter again each time.
+
+## Tenth round: points and playground, a separate English world, a parents' code
+- **Points:** a new lesson gives ten points a star, a repeated one two, the third lesson of the day twenty more, the skill test twenty, a review ten, a finished slicing round five. A turn in the playground costs ten. Points only grow or are spent (`wallet`), so two devices never lose any.
+- **Playground** (`js/play.js`, `fly.js`, `snake.js`, `run.js`): a flying hoopoe, a caterpillar, a running camel. Three hearts, easier for younger children, best score kept. Parents can turn it off; the daily time limit covers it.
+- **English world:** its own map behind the ABC button, never among the Arabic worlds. Its games use only English letters. The companion explains in Arabic and says the letter in English. Parents can turn it off.
+- **Parents' code** (`js/pin.js`, `js/screens/gate.js`): four digits, chosen twice with the first child, needed for the parents' area and adding children. Kept as a salted PBKDF2 hash on the device. Five wrong tries make the next one wait. Changing it needs the old code and the new one twice. Forgotten: a fresh login with an account, or a hard sum without one.
+- **Skill test:** six questions a skill, five right pass. **Help level** (`support`): more, usual or less, from the test and then the last six lessons. It changes hints, number of choices, tracing tolerance, hearts and the helping hand. Parents can choose it. Hard letters return in a review round.
+- **Still pages** (`js/still.js`): the page no longer moves with the finger in games and tracing; one finger cuts at a time.
+- **Login:** e-mail and Google through Netlify Identity. Apple is not offered by Netlify Identity; it needs an Apple developer account and another login service.

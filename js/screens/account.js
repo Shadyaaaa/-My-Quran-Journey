@@ -1,5 +1,6 @@
 import { h, button, icon, land, kid, put } from '../ui.js';
 import * as accounts from '../accounts.js';
+import { forgetCode } from '../pin.js';
 
 const GOOGLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M22.6 12.200c0-.7-.1-1.4-.2-2H12v3.900h6a5.1 5.1 0 01-2.2 3.3v2.800h3.600c2-1.900 3.200-4.700 3.200-8z"/><path fill="#34a853" d="M12 23c3 0 5.500-1 7.300-2.700l-3.600-2.800c-1 .7-2.200 1.100-3.700 1.100-2.900 0-5.300-1.900-6.200-4.500H2.200v2.800A11 11 0 0012 23z"/><path fill="#fbbc05" d="M5.800 14.100a6.600 6.600 0 010-4.200V7.100H2.200a11 11 0 000 9.800z"/><path fill="#ea4335" d="M12 5.400c1.600 0 3 .6 4.200 1.600l3.200-3.200A11 11 0 002.200 7.100l3.600 2.800C6.700 7.300 9.100 5.400 12 5.400z"/></svg>';
 const explain = (e, mode) => {
@@ -33,7 +34,7 @@ export default function account(root, app, { mode = 'in', note = '' } = {}) {
     const go = h('button', { class: 'btn primary wide', type: 'submit' }, T[1]);
     const to = m => { mode = m; note = ''; form(); };
     card.replaceChildren(...[h('h2', {}, T[0]),
-      ['in', 'up'].includes(mode) && accounts.google() ? h('button', { type: 'button', class: 'btn wide google', onclick: () => { try { accounts.withGoogle(); } catch { /* the browser leaves the page */ } } }, h('span', { class: 'ico', svg: GOOGLE }), h('span', {}, 'المتابعة بحساب Google')) : '',
+      ['in', 'up'].includes(mode) && accounts.google() ? h('button', { type: 'button', class: 'btn wide google', onclick: () => { try { sessionStorage.setItem('fresh-login', '1'); accounts.withGoogle(); } catch { /* the browser leaves the page */ } } }, h('span', { class: 'ico', svg: GOOGLE }), h('span', {}, 'المتابعة بحساب Google')) : '',
       ['in', 'up'].includes(mode) && accounts.google() ? h('p', { class: 'or' }, 'أو بالبريد الإلكتروني') : '',
       h('form', { novalidate: true, onsubmit: async e => {
         e.preventDefault(); put(msg, ''); put(ok, '');
@@ -43,9 +44,9 @@ export default function account(root, app, { mode = 'in', note = '' } = {}) {
         if (mode === 'in' && !p) { put(msg, 'نحتاج إلى كلمة السرّ.'); pass.focus(); return; }
         go.disabled = true;
         try {
-          if (mode === 'in') await accounts.login(m, p);
+          if (mode === 'in') { await accounts.login(m, p); forgetCode(); }
           else if (mode === 'forgot') { await accounts.forgot(m); put(ok, 'أرسلنا رابطًا إلى بريدكم، إن كان مسجّلًا لدينا.'); return; }
-          else if (mode === 'new') await accounts.newPassword(p);
+          else if (mode === 'new') { await accounts.newPassword(p); forgetCode(); }
           else if (await accounts.signup(m, p)) { put(ok, 'بقيت خطوة: افتحوا الرسالة التي أرسلناها إلى بريدكم، واضغطوا رابط التأكيد.'); return; }
           if (onScreen) app.go('map');
         } catch (x) { put(msg, explain(x, mode)); } finally { go.disabled = false; }

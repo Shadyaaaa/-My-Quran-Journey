@@ -2,20 +2,23 @@
 import { h, button, icon, guide, stars, confetti, land, wait } from '../ui.js';
 import { say, effect, stopReciting } from '../audio.js';
 import { shuffle, arabicDigits } from '../content.js';
-import { starsFor } from '../progress.js';
+import { starsFor, balance, support } from '../progress.js';
+import { coin } from '../play.js';
 import { live } from '../friends.js';
 import { praise, comfort } from '../talk.js';
 
 const WORLD = ['letters', 'harakat', 'words', 'quran', 'english'];
-export function activity(root, app, { id, theme, steps, finish }) {
+const HINT_AFTER = { more: 1, usual: 2, less: 3 };
+export function activity(root, app, { id, theme, steps, finish, practice }) {
+  const help = support(app.child);
   const home = ['map', { world: WORLD.indexOf(theme) }];
   const g = guide(say), fill = h('i'), stage = h('section', { class: 'stage' });
   let step = 0, mistakes = 0, alive = true, tidy = null;
   const next = button('primary next', '', icon.next, () => ctx.advance(), 'التالي'); next.hidden = true;
   const ctx = {
-    root, stage, g, name: app.child.name, age: app.child.age ?? 6,
+    root, stage, g, name: app.child.name, age: app.child.age ?? 6, help, count: help === 'more' ? 3 : help === 'less' || (app.child.age ?? 6) >= 7 ? 4 : 3,
     get alive() { return alive; }, get step() { return step; },
-    ready() { next.hidden = false; }, miss() { mistakes++; },
+    ready() { next.hidden = false; }, miss() { mistakes++; ctx.missed?.(); },
     advance() { if (!alive || step >= steps.length) return; stopReciting(); step++; run(); },
   };
   root.append(land(theme), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go(...home)),
@@ -26,11 +29,11 @@ export function activity(root, app, { id, theme, steps, finish }) {
     const r = step < steps.length ? steps[step](ctx) : done(); tidy = typeof r === 'function' ? r : null;
   }
   function done() {
-    const before = Object.keys(app.child.done).length, n = starsFor(mistakes); app.finish(id, n);
+    const before = Object.keys(app.child.done).length, n = starsFor(mistakes), had = balance(app.child); if (practice) practice(n); else app.finish(id, n); const won = balance(app.child) - had;
     const after = Object.keys(app.child.done).length, f = finish(ctx);
     const onward = n === 1 ? ['talk', { kind: 'brave', then: home }] : after > before && after % 5 === 0 ? ['talk', { kind: 'milestone', then: home, count: `${arabicDigits(after)} ${after <= 10 ? 'دروس' : 'درسًا'}` }] : home;
     effect('win'); if (!f.quiet) confetti(root);
-    stage.append(h('div', { class: 'done' }, h('div', { class: 'party' }, f.show, !f.quiet && live(app.child.avatar, 'dance')), stars(n), button('primary wide', '', icon.next, () => app.go(...onward), 'نُكمل الرحلة')));
+    stage.append(h('div', { class: 'done' }, h('div', { class: 'party' }, f.show, !f.quiet && live(app.child.avatar, 'dance')), stars(n), won > 0 && app.state.settings.fun && h('p', { class: 'won', role: 'status' }, h('span', { class: 'ico', svg: coin }), h('b', { dir: 'ltr' }, `+${arabicDigits(won)}`)), button('primary wide', '', icon.next, () => app.go(...onward), 'نُكمل الرحلة')));
     g.tell(f.say, f.spoken, 'cheer');
   }
   run();
@@ -49,7 +52,8 @@ export function choose(ctx, { ask, spoken = ask, options, first = options[0], sh
         await Promise.all([yes ? ctx.g.tell(yes.show, yes.spoken, 'cheer') : ctx.g.tell(praise(ctx.name), undefined, 'cheer'), wait(1100)]); if (ctx.alive) on();
       } else {
         tries++; effect('soft'); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400);
-        if (tries > 1) cards.find(c => c.dataset.answer).classList.add('hint');
+        if (tries >= HINT_AFTER[ctx.help ?? 'usual']) cards.find(c => c.dataset.answer).classList.add('hint');
+        if (ctx.help === 'more') b.disabled = true; // one wrong choice fewer
         ctx.g.tell(comfort(ctx.name), undefined, 'think');
       }
     } }, picture ? h('img', { src: picture(o), alt: '' }) : o);

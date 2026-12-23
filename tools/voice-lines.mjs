@@ -19,7 +19,7 @@ export function linesFor(kind) {
     letters: LETTERS.flatMap(l => [`حرف ${l.name}`, l.sound, l.word]),
     talks: talk(),
     reading: [...HARAKAT.map(k => `${k.hint} هيّا نلمس البطاقات ونستمع.`), ...new Set(HARAKAT.flatMap(k => k.rounds.flat())), ...WORDS.flatMap(w => w.items.map(i => i[0])), 'هيّا نقرأ الكلمة، ثم نختار صورتها.', 'أيّ كلمة تناسب الصورة؟', 'هيّا نركّب الكلمة، حرفًا بعد حرف، من اليمين.', 'هيّا نستمع، ثم نلمس الآية التي سمعناها.', 'يقرأ الشيخ آية، ثم نقرأ بعده بصوت جميل.', 'هيّا نستمع، وننظر إلى الآية المضيئة.', 'هيّا نقرأ من الذاكرة، ثم نلمس الآية لنتأكّد.', 'نضغط الميكروفون ونتلو الآية المضيئة.', 'هيّا نجد حرفًا وصورته!', 'كل درس نُتمّه يهدينا ملصقًا. هيّا نجمعها!', 'هنا تضيء الحروف التي نتعلّمها. هيّا نبدأ!', 'هيّا نلمس واحدًا.', 'هيّا نلمس حرفًا مضيئًا!'],
-    english: ENGLISH.flatMap(l => [`حرف ${l.name}`, ...reads(l), l.word, l.ar]),
+    english: ENGLISH.flatMap(l => [...reads(l), l.word, l.ar]),
   };
   const seen = new Set(), out = [];
   for (const [group, list] of Object.entries(groups)) for (const t of list) { const text = bare(t, N); if (!seen.has(text)) { seen.add(text); out.push({ group, text, id: createHash('sha256').update(text).digest('hex').slice(0, 10) }); } }

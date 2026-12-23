@@ -22,7 +22,8 @@ export function tidy(raw) {
 function joinChild(a, b) {
   const done = { ...a.done };
   for (const [k, v] of Object.entries(b.done)) done[k] = Math.max(v, done[k] || 0);
-  return { ...(b.updated > a.updated ? b : a), done, days: [...new Set([...a.days, ...b.days])].sort() };
+  const most = k => Math.max(a.wallet?.[k] ?? 0, b.wallet?.[k] ?? 0), best = Object.fromEntries(['fly', 'snake', 'run'].map(k => [k, Math.max(a.best?.[k] ?? 0, b.best?.[k] ?? 0)]));
+  return { ...(b.updated > a.updated ? b : a), ...(a.wallet || b.wallet ? { wallet: { e: most('e'), s: most('s') }, best } : {}), done, days: [...new Set([...a.days, ...b.days])].sort() };
 }
 export function join(a, b) {
   const deleted = [...new Set([...a.deleted, ...b.deleted])].slice(-50), all = new Map();

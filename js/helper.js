@@ -4,10 +4,10 @@ import { h } from './ui.js';
 
 const NEXT = ['.tray:not([hidden]) button', '.next:not([hidden])', '.done .primary', 'div.again .primary', '.finish:not([hidden]) .primary', '.tile.hint', '.card.hint', '.area.on.find-hint', '.answer',
   '.chest:not(.open)', '.meet .card:not(.yes)', '.together .mic:not([hidden]):not(.off)', '.together .primary', '.reciting .mic:not([hidden]):not(.off)', '.tracer .start', '.choose .listen', '.hear .listen', '.ayah .listen', '.flip:not(.up)', '.panel .primary', '.controls > .primary:not([hidden])', '.stop.current'];
-const FIRST = 3500, AGAIN = 9000;
-const OFF = /screen-(welcome|account|parents|voices|colour|album|board|slice|rest)/;
+const FIRST = 3500, AGAIN = 9000; // for a child who needs the usual help; `pace()` stretches or shortens both, and 0 turns the hand off
+const OFF = /screen-(welcome|account|parents|voices|colour|album|board|slice|rest|fly|snake|run|arcade)/;
 
-export function startHelper(root, wanted) {
+export function startHelper(root, pace) {
   const hand = h('div', { class: 'hand', hidden: true, 'aria-hidden': 'true' }, h('img', { src: 'assets/pics/pointer.webp', alt: '' })), ring = h('div', { class: 'hand-ring', hidden: true, 'aria-hidden': 'true' });
   document.body.append(ring, hand);
   let timer = null, shown = 0;
@@ -29,17 +29,17 @@ export function startHelper(root, wanted) {
   function hide() { away(); clearTimeout(timer); }
   function wait(ms) { clearTimeout(timer); timer = setTimeout(show, ms); }
   function show() {
-    if (document.hidden || OFF.test(root.className) || !wanted()) { away(); return wait(FIRST); }
+    if (document.hidden || OFF.test(root.className) || !pace()) { away(); return wait(FIRST); }
     if (busy()) { away(); return wait(800); }
     const target = NEXT.map(s => [...root.querySelectorAll(s)].find(visible)).find(Boolean);
     if (!target) { away(); return wait(1500); }
     place(target);
     const kid = root.querySelector('.guide .kid-pic'); if (kid && kid.dataset.pose === 'calm') { kid.dataset.pose = 'point'; setTimeout(() => { if (kid.dataset.pose === 'point') kid.dataset.pose = 'calm'; }, 2600); }
     if (++shown % 2 === 0 && shown < 7) { root.querySelector('.guide .bird')?.click(); } // says it again, a few times at most
-    wait(AGAIN);
+    wait(AGAIN * pace());
   }
-  addEventListener('pointerdown', e => { if (e.isTrusted === false) return; shown = 0; hide(); wait(FIRST); }, true);
+  addEventListener('pointerdown', e => { if (e.isTrusted === false) return; shown = 0; hide(); wait(FIRST * (pace() || 1)); }, true);
   addEventListener('scroll', () => { away(); }, true);
-  new MutationObserver(m => { if (m.some(x => x.target === root)) { shown = 0; hide(); wait(FIRST); } }).observe(root, { childList: true });
+  new MutationObserver(m => { if (m.some(x => x.target === root)) { shown = 0; hide(); wait(FIRST * (pace() || 1)); } }).observe(root, { childList: true });
   wait(FIRST);
 }

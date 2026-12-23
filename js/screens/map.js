@@ -3,7 +3,9 @@ import { say, effect } from '../audio.js';
 import { WORLDS, letter, HARAKAT, WORDS, pic, arabicDigits } from '../content.js';
 import { SURAHS } from '../quran-data.js';
 import { live } from '../friends.js';
-import { isOpen, worldOpen, homeWorld, dayKey } from '../progress.js';
+import { isOpen, worldOpen, homeWorld, dayKey, balance } from '../progress.js';
+import { coin } from '../play.js';
+import { hardLetters } from './review.js';
 
 const ISLAND = (id, a, b, c, d) => `<svg viewBox="0 0 200 150" aria-hidden="true"><defs><linearGradient id="${id}g" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${id}r" x2=".3" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs><path d="M18 62c2 26 20 34 26 50 8 22 32 34 56 34s46-10 54-32c6-16 26-26 28-52z" fill="url(#${id}r)"/><path d="M44 112c18 8 30 4 42-4 16 12 34 12 48 2 8 6 14 6 20 4-8 22-30 32-54 32s-48-12-56-34z" fill="${d}" opacity=".55"/><path d="M58 78c4 10 4 20 0 28M140 80c-3 8-2 18 2 26" stroke="${d}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/><path d="M12 60c-4 12 6 26 18 20 6 14 22 14 28 2 8 14 26 12 32 0 8 14 26 14 34 0 8 10 22 10 28-2 12 8 40 2 36-20z" fill="${b}"/><path d="M100 24c50 0 90 16 90 38s-40 32-90 32S10 84 10 62s40-38 90-38z" fill="url(#${id}g)"/><path d="M40 46c16-10 38-14 60-14" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".45"/></svg>`;
 const LAND = [ISLAND('a', '#a5e88f', '#4db56a', '#c98552', '#7d4527'), ISLAND('b', '#ffc6e4', '#d77fc0', '#b98be0', '#6b4aa3'), ISLAND('c', '#ffe39a', '#eeb04e', '#d98a56', '#8f4a2c'), ISLAND('d', '#8fe0c0', '#2f9c78', '#8a78c8', '#43337d'), ISLAND('e', '#a9e6ff', '#4aa9dc', '#c98552', '#7d4527')];
@@ -54,18 +56,22 @@ export default function map(root, app, { world } = {}) {
     });
     road.replaceChildren(...clouds, line, ...nodes);
   }
-  const tabs = h('nav', { class: 'worlds', 'aria-label': 'عوالم الرحلة' }, WORLDS.map((w, i) => { const open = worldOpen(c, WORLDS, i);
+  const english = at === 4, tabs = english ? h('div', { class: 'worlds solo' }, h('b', { lang: 'en', dir: 'ltr' }, 'English World')) : h('nav', { class: 'worlds', 'aria-label': 'عوالم الرحلة' }, WORLDS.slice(0, 4).map((w, i) => { const open = worldOpen(c, WORLDS, i);
     return h('button', { type: 'button', class: open ? '' : 'shut', 'aria-current': i === at ? 'page' : null, 'aria-label': open ? w.name : `${w.name}، يُفتح لاحقًا`, onclick: () => {
       if (open) { effect('tap'); app.go('map', { world: i }); } else { effect('soft'); g.tell(`عالم ${w.name} ينتظرنا يا ${c.name}! نُكمل هذا العالم أولًا.`, `سنصل إلى هنا قريبًا يا ${c.name}. هيّا إلى الجزيرة المضيئة أولًا.`); }
     } }, !open && h('span', { class: 'ico', svg: icon.lock }), h('span', {}, w.name)); }));
-  const GAMES = [['قطع الحروف', null, () => app.go('slice'), 'slice'], ['نتحدّث', 'happy', () => app.go('talk', { kind: 'chat', then: ['map', { world: at }] }), 'talk'], ['بالونات', 'balloon', () => app.go('balloons'), 'balloons'], ['الذاكرة', 'glowing_star', () => app.go('memory'), 'memory'], ['تلوين', 'artist_palette', () => app.go('colour'), 'colour'], ['ملصقاتي', 'trophy', () => app.go('album'), 'album']];
-  const tray = h('div', { class: 'tray', hidden: true }, GAMES.map(([name, art, go, id]) => h('button', { type: 'button', 'data-game': id, onclick: () => { effect('tap'); go(); } }, art ? h('img', { src: pic(art), alt: '' }) : h('b', { class: 'cut-icon', 'aria-hidden': 'true' }, letter('alif').char), h('span', {}, name))));
+  const en = { en: english }, hard = english ? [] : hardLetters(c);
+  const GAMES = [['قطع الحروف', null, () => app.go('slice', en), 'slice'], ['بالونات', 'balloon', () => app.go('balloons', en), 'balloons'], ['الذاكرة', 'glowing_star', () => app.go('memory', en), 'memory'],
+    ...(english ? [] : [['نتحدّث', 'happy', () => app.go('talk', { kind: 'chat', then: ['map', { world: at }] }), 'talk'], ['تلوين', 'artist_palette', () => app.go('colour'), 'colour'], ['ملصقاتي', 'trophy', () => app.go('album'), 'album']]), ...(hard.length ? [['مراجعة', 'books', () => app.go('review'), 'review']] : [])];
+  const fun = app.state.settings.fun, purse = () => [h('span', { class: 'ico', svg: coin }), h('b', {}, arabicDigits(balance(c)))];
+  const other = h('button', { type: 'button', class: `portal${english ? ' back' : ''}`, onclick: () => { effect('tap'); app.go('map', english ? {} : { world: 4 }); } }, h('b', english ? {} : { lang: 'en', dir: 'ltr' }, english ? 'أ ب ت' : 'ABC'), h('span', {}, english ? 'العالم العربي' : 'العالم الإنجليزي'));
+  const tray = h('div', { class: 'tray', hidden: true }, fun && h('button', { type: 'button', class: 'to-fun', 'data-game': 'arcade', onclick: () => { effect('tap'); app.go('arcade'); } }, h('img', { src: pic('hoopoe'), alt: '' }), h('span', {}, 'ساحة المرح'), h('span', { class: 'purse' }, purse())), GAMES.map(([name, art, go, id]) => h('button', { type: 'button', 'data-game': id, onclick: () => { effect('tap'); go(); } }, art ? h('img', { src: pic(art), alt: '' }) : h('b', { class: 'cut-icon', 'aria-hidden': 'true' }, letter('alif').char), h('span', {}, name))));
   const play = h('button', { type: 'button', class: 'games', 'aria-expanded': 'false', onclick: () => { effect('tap'); tray.hidden = !tray.hidden; play.setAttribute('aria-expanded', String(!tray.hidden)); g.el.classList.toggle('hush', !tray.hidden); } }, h('span', { class: 'ico', svg: icon.games }), h('span', {}, 'ألعاب'));
   const today = c.today?.day === dayKey() ? Math.min(3, c.today.n) : 0;
   const goal = h('span', { class: 'goal', role: 'img', 'aria-label': `هدف اليوم: ${arabicDigits(today)} من ٣ دروس` }, [1, 2, 3].map(i => h('i', { class: i <= today ? 'on' : '', svg: STAR })));
   root.append(scroller,
     h('header', { class: 'mapbar' }, h('button', { class: 'me', type: 'button', 'aria-label': `حروف ${c.name}`, onclick: () => { effect('tap'); app.go('board'); } }, h('img', { src: pic(c.avatar), alt: '' }), h('span', { class: 'me-text' }, h('b', {}, c.name), goal)),
-      tabs, button('round', 'للأهل', icon.parents, () => app.go('parents'))), tray, play, g.el);
+      tabs, button('round', 'للأهل', icon.parents, () => app.go('parents'))), fun && h('button', { type: 'button', class: 'purse map-purse', 'aria-label': `نقاطي: ${arabicDigits(balance(c))}`, onclick: () => { effect('tap'); app.go('arcade'); } }, purse()), (english || app.state.settings.english) && other, tray, play, g.el);
   place();
   const centre = () => {
     const box = scroller.getBoundingClientRect(), n = nodes[current].getBoundingClientRect();

@@ -1,31 +1,31 @@
 // Slicing letters: big letters fly by, the companion asks for one, and the child slices it before it falls. A right letter that falls costs a heart; a wrong slice only wobbles.
 import { h, button, icon, guide, confetti, land, calm, STAR } from '../ui.js';
 import { say, effect } from '../audio.js';
-import { LETTERS, ENGLISH, letter, reads, distractorsFor, shuffle, arabicDigits } from '../content.js';
+import { LETTERS, ENGLISH, reads, called, distractorsFor, shuffle, arabicDigits } from '../content.js';
+import { holdStill } from '../still.js';
+import { support, earn } from '../progress.js';
 import { praise, comfort } from '../talk.js';
 
 const PAINT = [['#e5415e', '#a81f3c'], ['#ff8a3d', '#c4540c'], ['#2f9e63', '#1b6b40'], ['#3f6fd8', '#24469a'], ['#8f5bd6', '#5d3399'], ['#1f9db3', '#0f6674']]; // face and side of a letter; the colour says nothing about the answer
 const EACH = 5, ROUNDS = 3; // three letters, five slices each
 const HEART = '<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C6 20 2 15 2 9a7 7 0 0114-3 7 7 0 0114 3c0 6-4 11-14 19z" fill="currentColor" stroke="#fffdf6" stroke-width="2.5"/></svg>';
 const PACE = { calm: 1.35, usual: 1, fast: .78 };
-let track = 'ar'; // stays as the child left it
 
-export default function slice(root, app) {
+export default function slice(root, app, { en = false } = {}) {
+  const home = () => app.go('map', en ? { world: 4 } : {});
   const g = guide(say), count = h('div', { class: 'count' }), stage = h('div', { class: 'stage' }), blade = h('div', { class: 'blade', 'aria-hidden': 'true' });
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); svg.append(line); blade.append(svg);
-  const full = (app.child.age ?? 6) <= 5 ? 5 : 3, hearts = h('div', { class: 'hearts', role: 'img' });
+  const full = (app.child.age ?? 6) <= 5 || support(app.child) === 'more' ? 5 : 3, hearts = h('div', { class: 'hearts', role: 'img' });
   let left = full;
   const drawHearts = () => { hearts.setAttribute('aria-label', `القلوب: ${arabicDigits(left)}`); hearts.replaceChildren(...Array.from({ length: full }, (_, i) => h('i', { class: i < left ? '' : 'gone', svg: HEART }))); };
   let live = [], target = null, last = null, cut = 0, round = 0, playing = false, frame = 0, before = 0, due = 0, bag = [], trail = [], missed = 0;
   const speed = PACE[app.state.settings.pace] ?? 1, still = calm();
-  const tabs = h('div', { class: 'worlds tracks', role: 'group', 'aria-label': 'لغة الحروف' });
-  const drawTabs = () => tabs.replaceChildren(...[['ar', 'أ ب ت'], ['en', 'A B C']].map(([k, t]) => h('button', { type: 'button', 'aria-current': track === k ? 'true' : null, onclick: () => { if (track !== k) { track = k; effect('tap'); drawTabs(); start(); } } }, t)));
 
   function pool() {
-    const all = track === 'ar' ? LETTERS : ENGLISH, known = all.filter(l => app.child.done[l.id]);
+    const all = en ? ENGLISH : LETTERS, known = all.filter(l => app.child.done[l.id]);
     return known.length >= 3 ? known : all.slice(0, 5);
   }
-  const ask = () => g.tell(`هيّا نقطع حرف ${target.name}: ${target.char}`, ['أين؟', `حرف ${target.name}`, ...reads(target)], 'point');
+  const ask = () => g.tell(`هيّا نقطع حرف ${target.name}: ${target.char}`, ['أين؟', called(target), ...reads(target)], 'point');
   function start() { round = 0; left = full; drawHearts(); next(); }
   function next() {
     clear(); target = shuffle(pool().filter(x => x !== last))[0]; last = target; cut = 0; missed = 0; bag = [];
@@ -55,18 +55,18 @@ export default function slice(root, app) {
     playing = false; live.forEach(o => o.el.remove()); live = []; const kind = comfort(app.child.name);
     g.tell(kind, undefined, 'think'); again();
   }
-  const again = () => stage.append(h('div', { class: 'again' }, button('primary', '', icon.repeat, start, 'مرة أخرى'), button('', '', icon.back, () => app.go('map'), 'إلى الخريطة')));
+  const again = () => stage.append(h('div', { class: 'again' }, button('primary', '', icon.repeat, start, 'مرة أخرى'), button('', '', icon.back, home, 'إلى الخريطة')));
   function slash(f, angle) {
     if (!playing || !live.includes(f)) return;
     if (f.char !== target.char) {
       if (f.no && performance.now() - f.no < 900) return; f.no = performance.now(); effect('soft'); f.el.classList.add('no'); setTimeout(() => f.el.classList.remove('no'), 400);
-      if (++missed % 3 === 1) g.tell(`${comfort(app.child.name)} نبحث عن ${target.char}`, [`حرف ${target.name}`, reads(target).at(-1)], 'think'); return;
+      if (++missed % 3 === 1) g.tell(`${comfort(app.child.name)} نبحث عن ${target.char}`, [called(target), reads(target).at(-1)], 'think'); return;
     }
     live = live.filter(o => o !== f); f.el.remove(); effect('slice'); burst(f, angle); cut++; count.children[cut - 1]?.classList.add('on');
     if (cut < EACH) { g.tell(target.en ? target.char : target.sound, [reads(target).at(-1)], 'cheer'); return; }
     playing = false; live.forEach(o => { o.el.classList.add('leave'); setTimeout(() => o.el.remove(), 260); }); live = []; round++; effect('win');
     if (round < ROUNDS) { g.tell(`${praise(app.child.name)}`, [praise(app.child.name)], 'cheer').then(() => { if (stage.isConnected && !playing && round) next(); }); return; }
-    confetti(root); g.tell(`${praise(app.child.name)} قطعنا كل الحروف!`, praise(app.child.name), 'cheer');
+    app.set(earn(app.state, app.child.id, 5)); confetti(root); g.tell(`${praise(app.child.name)} قطعنا كل الحروف!`, praise(app.child.name), 'cheer');
     again();
   }
   function burst(f, angle) { // two halves fall apart along the cut, with drops of its colour
@@ -85,12 +85,12 @@ export default function slice(root, app) {
     for (const f of [...live]) { const cx = f.cx + f.size / 2, cy = f.y + f.size / 2, dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy, k = L ? Math.max(0, Math.min(1, ((cx - a.x) * dx + (cy - a.y) * dy) / L)) : 0; if (Math.hypot(a.x + dx * k - cx, a.y + dy * k - cy) < f.size * .42) slash(f, L ? Math.atan2(dy, dx) : -.5); }
   }
   const paint = () => { const now = performance.now(); trail = trail.filter(p => now - p.t < 130); line.setAttribute('points', trail.map(p => `${p.x},${p.y}`).join(' ')); if (trail.length) requestAnimationFrame(paint); };
-  let down = null;
-  stage.addEventListener('pointerdown', e => { if (e.target.closest('.again')) return; e.preventDefault(); down = point(e); trail = [down]; crosses(down, down); try { stage.setPointerCapture(e.pointerId); } catch { /* still works without it */ } });
-  stage.addEventListener('pointermove', e => { if (!down) return; const p = point(e); crosses(down, p); down = p; trail.push(p); if (trail.length === 2) paint(); });
-  for (const t of ['pointerup', 'pointercancel']) stage.addEventListener(t, () => { down = null; });
+  let down = null, finger = null; // one finger cuts at a time
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.again')) return; e.preventDefault(); if (down) return; finger = e.pointerId; down = point(e); trail = [down]; crosses(down, down); try { stage.setPointerCapture(e.pointerId); } catch { /* still works without it */ } });
+  stage.addEventListener('pointermove', e => { if (!down || e.pointerId !== finger) return; const p = point(e); crosses(down, p); down = p; trail.push(p); if (trail.length === 2) paint(); });
+  for (const t of ['pointerup', 'pointercancel']) stage.addEventListener(t, e => { if (e.pointerId === finger) down = finger = null; });
 
-  root.append(land('words'), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, () => app.go('map')), count, tabs), stage, g.el); stage.append(blade, hearts);
-  drawTabs(); start();
+  root.append(land('words'), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, home), count), stage, g.el); stage.append(blade, hearts);
+  holdStill(stage); start();
   return () => { playing = false; cancelAnimationFrame(frame); };
 }

@@ -1,11 +1,12 @@
 // Draws a letter for the finger to follow, stroke by stroke in writing order.
 import { advance, isDone } from '../trace.js';
+import { holdStill } from '../still.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const s = (tag, a = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent?.append(e); return e; };
 const TOL = 34;
 
-export function tracer(l, { onStroke, onDone }) {
+export function tracer(l, { onStroke, onDone, ease = 1 }) {
   const svg = s('svg', { viewBox: '0 0 300 300', class: 'tracer', role: 'img', 'aria-label': `كتابة حرف ${l.name}` });
   const bed = s('g', { class: 'bed' }, svg), ink = s('g', { class: 'ink' }, svg), top = s('g', {}, svg);
   const start = s('g', { class: 'start' }, top); s('circle', { r: 20, class: 'pulse' }, start); s('circle', { r: 15 }, start); s('path', { d: 'M-5 -6L5 0L-5 6', class: 'arrow' }, start);
@@ -19,7 +20,7 @@ export function tracer(l, { onStroke, onDone }) {
       const path = s('path', { d: k.d, class: `hide${thin}` }, ink), len = path.getTotalLength(), n = Math.max(2, Math.round(len / 5));
       const points = Array.from({ length: n + 1 }, (_, j) => { const p = path.getPointAtLength(len * j / n); return { x: p.x, y: p.y }; });
       path.style.strokeDasharray = `${len} ${len + 60}`; path.style.strokeDashoffset = len;
-      return { ink: path, points, len, tol: k.thin ? 26 : TOL };
+      return { ink: path, points, len, tol: (k.thin ? 26 : TOL) * ease };
     });
     mark();
   }
@@ -45,6 +46,6 @@ export function tracer(l, { onStroke, onDone }) {
   svg.addEventListener('pointermove', e => { if (e.pointerId !== pen) return; for (const c of e.getCoalescedEvents?.() ?? []) { if (pen == null) return; touch(c); } if (pen != null) touch(e); });
   const up = e => { if (e.pointerId === pen) pen = null; };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-  build();
+  holdStill(svg); build();
   return { el: svg, reset: build, stop() {} };
 }

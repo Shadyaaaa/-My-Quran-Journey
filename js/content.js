@@ -124,6 +124,8 @@ export const ENGLISH = [
 const PHONICS = Object.fromEntries('A:ah B:buh C:kuh D:duh E:eh F:fuh G:guh H:huh I:eye J:juh K:kuh L:luh M:muh N:nuh O:oh P:puh Q:kwuh R:ruh S:suh T:tuh U:uh V:vuh W:wuh X:ks Y:yuh Z:zuh'.split(' ').map(x => x.split(':')));
 /** A letter as the companion reads it: its sound, twice. English says the letter's name first. */
 export const reads = l => l.en ? [l.char, PHONICS[l.char], PHONICS[l.char]] : [l.sound, l.sound];
+/** How a letter is called: in Arabic with its name, in English just the letter, so the companion says it in English. */
+export const called = l => l.en ? l.char : `حرف ${l.name}`;
 export const letter = id => LETTERS.find(l => l.id === id) ?? ENGLISH.find(l => l.id === id);
 /** What each picture is called in English, for the English and two-language versions. */
 export const MEANING = Object.fromEntries('lion:lion duck:duck crown:crown fox:fox camel:camel horse:horse ewe:lamb bear:bear wolf:wolf feather:feather giraffe:giraffe fish:fish sun:sun rocket:rocket frog:frog airplane:airplane envelope:envelope grapes:grapes deer:gazelle elephant:elephant crescent_moon:moon green_book:book lemon:lemon key:key honeybee:bee wrapped_gift:gift rose:rose hand:hand door:door house:house pencil:pencil banana:banana tree:tree red_apple:apple'.split(' ').map(x => x.split(':')));
@@ -178,7 +180,7 @@ export function distractorsFor(id) {
   return [...like, ...shuffle(family(l).filter(c => c !== l.char && !like.includes(c))).slice(0, 4)];
 }
 
-// The skill test: up to five questions for each stage. The first option is the answer.
+// The skill test: six questions for each stage. The first option is the answer.
 const ask = (q, options, more = {}) => ({ q, options, ...more });
 const VOWEL = [['الفتحة', 'َ'], ['الكسرة', 'ِ'], ['الضمّة', 'ُ']];
 const SENTENCES = [['السَّمَكَةُ تَسْبَحُ في الماء', 'fish', 'lion', 'camel'], ['أَكَلَ الوَلَدُ مَوْزَةً صَفْراء', 'banana', 'red_apple', 'grapes'], ['ظَهَرَ القَمَرُ في اللَّيْل', 'crescent_moon', 'sun', 'rose'], ['في الحَديقَةِ وَرْدَةٌ حَمْراء', 'rose', 'tree', 'lemon'],
@@ -186,14 +188,14 @@ const SENTENCES = [['السَّمَكَةُ تَسْبَحُ في الماء', '
 const LOOKALIKE_WORDS = [[['قَمَر', 'قَلَم', 'جَمَل'], 'crescent_moon'], [['باب', 'بَيْت', 'تاج'], 'door'], [['سَمَكَة', 'شَجَرَة', 'سَمَاء'], 'fish'], [['مِفْتاح', 'مِصْباح', 'تُفّاح'], 'key'], [['جَمَل', 'جَبَل', 'قَمَر'], 'camel'], [['تاج', 'باب', 'دَجاج'], 'crown'], [['شَجَرَة', 'سَمَكَة', 'شَعْرَة'], 'tree']];
 export function questionsFor(stage) {
   if (stage === 1) { // from every shape family, so the result covers the alphabet
-    const one = shuffle(FAMILIES).slice(0, 5).map(f => byChar(shuffle([...f])[0]));
+    const one = shuffle(FAMILIES).slice(0, 6).map(f => byChar(shuffle([...f])[0]));
     return one.map(l => ask(`أين حرف ${l.name}؟`, [l.char, ...choicesFor(l.id, 4).filter(c => c !== l.char)], { tests: l.id, say: ['أين؟', `حرف ${l.name}`, l.sound] }));
   }
-  if (stage === 2) return shuffle(['ba', 'seen', 'meem', 'lam', 'noon', 'fa', 'kaf']).slice(0, 5).map((id, i) => {
+  if (stage === 2) return shuffle(['ba', 'seen', 'meem', 'lam', 'noon', 'fa', 'kaf']).slice(0, 6).map((id, i) => {
     const l = letter(id), v = VOWEL[i % 3]; return ask(`أين ${l.name} مع ${v[0]}؟`, [v, ...VOWEL.filter(x => x !== v)].map(x => l.char + x[1]), { tests: v[0], say: ['أين؟', l.char + v[1]] });
   });
-  if (stage === 3) return shuffle(LOOKALIKE_WORDS).slice(0, 5).map(([o, p]) => ask('هيّا نقرأ: أيّ كلمة تناسب الصورة؟', o, { picture: p }));
-  return shuffle(SENTENCES).slice(0, 5).map(([text, ...pics]) => ask('هيّا نقرأ الجملة، ثم نختار صورتها.', pics, { text }));
+  if (stage === 3) return shuffle(LOOKALIKE_WORDS).slice(0, 6).map(([o, p]) => ask('هيّا نقرأ: أيّ كلمة تناسب الصورة؟', o, { picture: p }));
+  return shuffle(SENTENCES).slice(0, 6).map(([text, ...pics]) => ask('هيّا نقرأ الجملة، ثم نختار صورتها.', pics, { text }));
 }
 export const SKILLS = ['معرفة الحروف', 'قراءة الحركات', 'قراءة الكلمات', 'فهم الجمل'];
 

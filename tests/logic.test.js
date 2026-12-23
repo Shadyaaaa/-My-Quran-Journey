@@ -49,7 +49,7 @@ test('choices: different letters including the answer', () => {
 });
 test('pre-test questions are answerable: distinct options, real pictures', () => {
   for (const s of [1, 2, 3, 4]) for (let i = 0; i < 40; i++) {
-    const q = questionsFor(s); assert.equal(q.length, 5); if (s === 4) for (const x of q) for (const o of x.options) assert.ok(existsSync(pic(o)));
+    const q = questionsFor(s); assert.equal(q.length, 6); if (s === 4) for (const x of q) for (const o of x.options) assert.ok(existsSync(pic(o)));
     for (const x of q) { assert.equal(new Set(x.options).size, x.options.length); assert.ok(x.options.length >= 3); if (x.picture) assert.ok(existsSync(pic(x.picture))); }
   }
 });
@@ -60,10 +60,10 @@ test('pre-test starts by age and always ends with the right level', () => {
 });
 const base = () => P.addChild(P.empty(), { name: 'سارة', avatar: 'panda', age: 5 });
 test('a guessing child is not placed too high; a careful one is not held back', () => {
-  const run = p => { let right = 0, asked = 0; while (!P.stageOver(right, asked)) { asked++; if (Math.random() < p) right++; } return [right >= 4, asked]; };
+  const run = p => { let right = 0, asked = 0; while (!P.stageOver(right, asked)) { asked++; if (Math.random() < p) right++; } return [right >= P.PASS, asked]; };
   const pass = p => Array.from({ length: 6000 }, () => run(p)).filter(r => r[0]).length / 6000;
-  assert.ok(pass(.25) < .04, 'four choices by luck'); assert.ok(pass(1 / 3) < .08, 'three choices by luck'); assert.ok(pass(.95) > .95);
-  for (let i = 0; i < 200; i++) assert.ok(run(.5)[1] <= 5);
+  assert.ok(pass(.25) < .015, 'four choices by luck'); assert.ok(pass(1 / 3) < .035, 'three choices by luck'); assert.ok(pass(.95) > .95);
+  for (let i = 0; i < 200; i++) assert.ok(run(.5)[1] <= 6);
 });
 test('every line the app shows or says has English, and girls and boys are spoken to correctly', () => {
   const files = ['js', 'js/screens'].flatMap(d => readdirSync(d).filter(f => /\.js$/.test(f) && !/quran-data|recitation|admin|content|pictures|i18n|clips|names|progress/.test(f)).map(f => `${d}/${f}`)), missing = [];
@@ -134,4 +134,21 @@ test('offline list holds every shipped file and nothing missing', () => {
   for (const f of list) assert.ok(existsSync(f), f);
   const walk = d => readdirSync(d).flatMap(f => statSync(`${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : [`${d}/${f}`]);
   for (const f of ['css', 'js', 'assets'].flatMap(walk).filter(f => !/LICENSE|quran\/audio|\.txt$|admin\.|vendor/.test(f))) assert.ok(list.includes(f), f);
+});
+test('points: new learning pays most, spending never goes below zero, and two devices never lose points', () => {
+  let s = base(); const id = s.active, me = () => P.child(s), day = '2026-01-02';
+  s = P.complete(s, id, 'alif', 3, day); assert.equal(P.balance(me()), 30); s = P.complete(s, id, 'alif', 3, day); assert.equal(P.balance(me()), 36, 'an old lesson gives a little');
+  s = P.complete(s, id, 'ba', 2, day); assert.equal(P.balance(me()), 76, 'the third lesson adds the daily bonus');
+  s = P.spend(s, id, 70); assert.equal(P.balance(me()), 6); assert.equal(P.spend(s, id, 10), s, 'too few points');
+  assert.equal(P.balance(P.child(P.parse(JSON.stringify({ children: [{ id: 'x', done: { alif: 3, ba: 2 } }] })))), 50, 'earlier lessons count');
+});
+test('help follows how the child is doing, and a parent can decide', () => {
+  const c = P.child(base()); assert.equal(P.support({ ...c, age: 4 }), 'more'); assert.equal(P.support({ ...c, age: 7 }), 'usual');
+  const t = (a, b) => ({ ...c, tests: [{ day: 'x', level: 1, scores: { 1: [a, b] }, missed: [] }] }); assert.equal(P.support(t(5, 6)), 'less'); assert.equal(P.support(t(1, 3)), 'more');
+  assert.equal(P.support({ ...t(5, 6), recent: [1, 1, 2, 1] }), 'more', 'lessons weigh more than the test'); assert.equal(P.support({ ...t(1, 3), recent: [3, 3, 3, 3] }), 'less'); assert.equal(P.support({ ...t(5, 6), support: 'more' }), 'more');
+});
+test('the parents code: only a hash is kept, wrong tries make it wait, easy codes are refused', async () => {
+  const kept = new Map(); globalThis.localStorage = { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: k => kept.delete(k) };
+  const pin = await import('../js/pin.js'); for (const c of ['1111', '1234', '9876', '0123']) assert.ok(pin.tooEasy(c)); assert.ok(!pin.tooEasy('2580'));
+  await pin.setCode('2580'); assert.doesNotMatch([...kept.values()].join(), /2580/); assert.ok(await pin.checkCode('2580')); for (let i = 0; i < 5; i++) assert.ok(!await pin.checkCode('0000')); assert.ok(pin.waitLeft() > 50); assert.ok(!await pin.checkCode('2580'), 'even the right code waits'); delete globalThis.localStorage;
 });
