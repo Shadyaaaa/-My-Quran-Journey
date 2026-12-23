@@ -54,7 +54,7 @@ function pack(name) {
 }
 async function loadClip([name, from, to]) {
   const key = `${name}:${from}`; if (clips.has(key)) return clips.get(key);
-  const b = await pack(name); if (!b) return null;
+  const b = await pack(name); if (!b || b.size < to) return null;
   if (!clips.has(key)) clips.set(key, URL.createObjectURL(b.slice(from, to, 'audio/mpeg')));
   return clips.get(key);
 }
@@ -90,7 +90,7 @@ function wholeReader(r) {
 export function loadAyah(s, n, reader = 'hosary') {
   const f = ayahFile(s, n, reader), place = PACKS[reader]?.[key(s, n)];
   if (place) { // this reciter is one file; an ayah is a part of it
-    if (!cache.has(f)) cache.set(f, wholeReader(reader).then(b => { if (!b) { cache.delete(f); return null; } return URL.createObjectURL(b.slice(place[0], place[1], 'audio/mpeg')); }));
+    if (!cache.has(f)) cache.set(f, wholeReader(reader).then(b => { if (!b || b.size < place[1]) { cache.delete(f); return null; } return URL.createObjectURL(b.slice(place[0], place[1], 'audio/mpeg')); }));
     return cache.get(f);
   }
   if (!cache.has(f)) cache.set(f, fetch(f).then(async r => {

@@ -188,7 +188,7 @@ async function reciters(browser) { // every reciter plays the right part, and th
   assert.equal(await p.evaluate(() => JSON.parse(Object.values(localStorage).find(x => x.includes('"children"'))).settings.quran.reader), 'sudais'); assert.deepEqual(p.errors, []); console.log('ok reciters');
 }
 async function kidsRead(browser) { // after the sheikh, children read with the child; a pause stops them; it can be turned off
-  const p = await open(browser, { width: 390, height: 844 }, { stored: kid({}, { name: 'Sam', gender: 'boy' }) }), asked = []; p.on('request', r => { if (/quran\/audio\/kids/.test(r.url())) asked.push(1); });
+  const p = await open(browser, { width: 390, height: 844 }, { stored: kid({}, { name: 'Sam', gender: 'boy' }) }), asked = []; if (!require('fs').existsSync('assets/quran/audio/kids.mp3')) return console.log('skipped kids read: recordings not here'); await p.unroute('**/quran/audio/**'); p.on('request', r => { if (/quran\/audio\/kids/.test(r.url())) asked.push(1); });
   assert.match(await p.textContent('.me'), /سام/); await world(p, 3); await stopAt(p, 'surah-1').click(); await p.click('.controls > .primary'); await p.waitForFunction(() => document.querySelector('.circle').dataset.turn === 'ours');
   assert.match(await p.textContent('.turn'), /مع الأطفال/); assert.ok(asked.length); if (shots) await p.screenshot({ path: `${shots}/kids-read.png` }); await mushafClear(p, 'kids read');
   await p.click('text=قرأتها!'); await p.waitForFunction(() => document.querySelector('.circle').dataset.turn === 'teacher'); await p.click('.controls > .primary');
