@@ -63,6 +63,7 @@ export const app = {
     stopReciting(); leave?.(); leave = null;
     if (!state.owner && accounts.wanted() && !['account', 'welcome'].includes(name)) name = 'account';
     if (!app.child && !['welcome', 'account'].includes(name)) name = 'welcome';
+    if (PLAY.has(name) && app.child && !app.child.tests.length) name = 'pretest'; // every child is placed first
     if (PLAY.has(name) && timeUp(state.active, state.settings.limit)) name = 'rest';
     if (['arcade', 'fly', 'snake', 'run'].includes(name) && !state.settings.fun) name = 'map';
     if (PLAY.has(name)) lock(); // leaving the parents' area closes its door

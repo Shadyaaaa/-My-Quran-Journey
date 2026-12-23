@@ -91,7 +91,7 @@ test('stops open one after another; the Quran world is open to everyone', () => 
 });
 test('placement opens everything below the level and starts there', () => {
   const s = P.patchChild(base(), base().active, {}); const c = { ...P.child(s), level: 3 };
-  assert.ok(P.isOpen(c, WORLDS, 0, 27) && P.isOpen(c, WORLDS, 1, 4) && P.isOpen(c, WORLDS, 2, 0) && !P.isOpen(c, WORLDS, 2, 1));
+  assert.ok(P.isOpen(c, WORLDS, 0, 27) && P.isOpen(c, WORLDS, 1, 4) && P.isOpen(c, WORLDS, 2, 0) && P.isOpen(c, WORLDS, 2, 1) && P.isOpen(c, WORLDS, 2, 3));
   assert.equal(P.homeWorld(c, WORLDS), 2);
 });
 test('children are separate; removing the active one picks another', () => {

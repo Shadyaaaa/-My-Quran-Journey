@@ -90,7 +90,7 @@ const finishedWorld = (c, w) => w.stops.every(s => c.done[s.id]);
 export const worldOpen = (c, worlds, w) => w >= 3 || w < c.level || finishedWorld(c, worlds[w - 1]);
 export function isOpen(c, worlds, w, i) {
   const stops = worlds[w].stops;
-  return worldOpen(c, worlds, w) && (i === 0 || w < c.level - 1 || !!c.done[stops[i].id] || !!c.done[stops[i - 1].id]);
+  return worldOpen(c, worlds, w) && (i === 0 || w < c.level - 1 || (w > 0 && w === c.level - 1 && w < 3) || !!c.done[stops[i].id] || !!c.done[stops[i - 1].id]);
 }
 /** The world to show first: the child's level, or the next unfinished one after it. */
 export function homeWorld(c, worlds) {

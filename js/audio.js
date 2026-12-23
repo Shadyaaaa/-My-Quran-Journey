@@ -1,8 +1,10 @@
 // Three kinds of sound, never mixed: recitation (a real reciter), the guide's voice, small effects.
 import { recorded } from './voices.js';
-import { isGirl } from './i18n.js';
+import { isGirl, isEnglish } from './i18n.js';
 import { bare, GREETING } from './clips-key.js';
 import { CLIPS } from './clips.js';
+import { OPEN } from './open-clips.js';
+import { arabicName } from './names.js';
 import { TIMES } from './recitation-times.js';
 import { PACKS } from './recitation-packs.js';
 import { JUZ, BUNDLES, RATE } from './juz-packs.js';
@@ -42,7 +44,7 @@ function playUrl(url) {
     player.play().catch(e => { if (e.name !== 'AbortError') end(e.name === 'NotAllowedError' ? 'blocked' : 'missing'); });
   });
 }
-// Zaid and Layla's own recorded lines. There is no machine voice in the app: what is not recorded yet is shown, not spoken.
+// Zaid and Layla's own recorded lines. The device's own machine voice is never used.
 let childName = '';
 export const setChildName = n => { childName = n ?? ''; if (n && clipOf('هذا')) pack(clipOf('هذا')[0]); }; // ready before the first word
 // The same word can be written with more or fewer vowel marks. Single sounds are never matched this way.
@@ -52,8 +54,18 @@ function sameWord(who, t) {
   words[who] ??= new Map(Object.entries(CLIPS[who]).filter(([k]) => /^\S+$/.test(k)).map(([k, v]) => [plain(k), v]));
   return words[who].get(w) ?? null;
 }
-/** Is there a real voice for this line? */
-export const canSay = line => !!(recorded(line) || clipOf(line, 'girl') || clipOf(line, 'boy'));
+// Open voices (made ahead, never on the device): English, the Arabic lines that were not recorded, single sounds, and names.
+const openOf = (l, who) => OPEN.ar[who][bare(l, childName)] ?? OPEN.sound[who][bare(l, childName)] ?? null;
+const englishOf = (l, who) => OPEN.en[who][bare(l, childName)] ?? OPEN.sound[who][l] ?? null;
+/** The child's name, called before a line that speaks to the child: from the family's recording, or from the list of names. */
+export const nameLine = n => `يا ${n}!`;
+function nameOf(line, who) {
+  const call = nameLine(childName).slice(0, -1);
+  if (!childName || !(line.includes(` ${call}`) || line.startsWith(`${call}،`)) || recorded(line)) return null;
+  const n = arabicName(childName); return recorded(nameLine(childName)) ?? (isEnglish() ? OPEN.called[who][n] : OPEN.names[who][n]) ?? null;
+}
+/** Is there a voice for this line? */
+export const canSay = line => !!(recorded(line) || clipOf(line, 'girl') || clipOf(line, 'boy') || openOf(line, 'girl') || openOf(line, 'boy'));
 /** Zaid or Layla says hello, before a child is chosen. */
 export async function introduce(kind) {
   hush(); const mine = turn; if (!settings.voice) return 'off';
@@ -85,11 +97,14 @@ export async function say(items) {
   lastSaid = same; lastAt = performance.now();
   hush(); const mine = turn;
   if (!settings.voice) return 'off';
-  const own = isGirl() ? 'girl' : 'boy', from = who => all.map(l => recorded(l) ?? clipOf(l, who)), a = from(own), b = from(own === 'girl' ? 'boy' : 'girl');
-  const parts = (a.every(Boolean) ? a : b.every(Boolean) ? b : a.map((x, i) => x ?? b[i])).map((x, i) => [all[i], x]).filter(x => x[1]); // the friend helps with a line this companion has not recorded
+  const own = isGirl() ? 'girl' : 'boy', friend = own === 'girl' ? 'boy' : 'girl', from = f => all.map(l => recorded(l) ?? f(l));
+  // First this companion's chosen voice, then the open voice for what it has not recorded, then the friend. In English, the English voice comes first.
+  const a = from(l => clipOf(l, own)), o = from(l => clipOf(l, own) ?? openOf(l, own)), b = from(l => clipOf(l, friend)), e = isEnglish() ? from(l => englishOf(l, own)) : [null];
+  const best = [e, a, o, b].find(x => x.every(Boolean)) ?? all.map((_, i) => (isEnglish() ? e[i] : null) ?? o[i] ?? b[i]);
+  const parts = best.flatMap((x, i) => { const call = nameOf(all[i], own); return [...(call ? [[null, call]] : []), [all[i], x]]; }).filter(x => x[1]);
   const urls = await Promise.all(parts.map(([, x]) => typeof x === 'string' ? x : loadClip(x))); if (mine !== turn) return 'stopped';
   let r = 'missing';
-  for (const [i, u] of urls.entries()) { if (!u) continue; now(parts[i][0]); r = await playUrl(u); if (mine !== turn) return 'stopped'; if (r === 'blocked') return r; }
+  for (const [i, u] of urls.entries()) { if (!u) continue; if (parts[i][0]) now(parts[i][0]); r = await playUrl(u); if (mine !== turn) return 'stopped'; if (r === 'blocked') return r; }
   now(null); return r;
 }
 /** Plays one recorded line, for checking it. */

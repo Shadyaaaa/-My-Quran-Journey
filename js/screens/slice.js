@@ -1,4 +1,4 @@
-// Slicing letters: big letters fly by, the companion asks for one, and the child slices it before it falls. A right letter that falls costs a heart; a wrong slice only wobbles.
+// Slicing letters: big letters fly by, the companion asks for one, and the child slices it before it falls. A right letter that falls, or a wrong one that is cut, costs a heart.
 import { h, button, icon, guide, confetti, land, calm, STAR } from '../ui.js';
 import { say, effect } from '../audio.js';
 import { LETTERS, ENGLISH, reads, called, distractorsFor, shuffle, arabicDigits } from '../content.js';
@@ -18,7 +18,7 @@ export default function slice(root, app, { en = false } = {}) {
   const full = (app.child.age ?? 6) <= 5 || support(app.child) === 'more' ? 5 : 3, hearts = h('div', { class: 'hearts', role: 'img' });
   let left = full;
   const drawHearts = () => { hearts.setAttribute('aria-label', `القلوب: ${arabicDigits(left)}`); hearts.replaceChildren(...Array.from({ length: full }, (_, i) => h('i', { class: i < left ? '' : 'gone', svg: HEART }))); };
-  let live = [], target = null, last = null, cut = 0, round = 0, playing = false, frame = 0, before = 0, due = 0, bag = [], trail = [], missed = 0;
+  let live = [], target = null, last = null, cut = 0, round = 0, playing = false, frame = 0, before = 0, due = 0, bag = [], trail = [];
   const speed = PACE[app.state.settings.pace] ?? 1, still = calm();
 
   function pool() {
@@ -28,7 +28,7 @@ export default function slice(root, app, { en = false } = {}) {
   const ask = () => g.tell(`هيّا نقطع حرف ${target.name}: ${target.char}`, ['أين؟', called(target), ...reads(target)], 'point');
   function start() { round = 0; left = full; drawHearts(); next(); }
   function next() {
-    clear(); target = shuffle(pool().filter(x => x !== last))[0]; last = target; cut = 0; missed = 0; bag = [];
+    clear(); target = shuffle(pool().filter(x => x !== last))[0]; last = target; cut = 0; bag = [];
     count.replaceChildren(...Array.from({ length: EACH }, () => h('i', { svg: STAR }))); stage.dataset.target = target.char;
     playing = true; ask(); due = performance.now() + 900; before = performance.now(); cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
   }
@@ -50,17 +50,19 @@ export default function slice(root, app, { en = false } = {}) {
     for (const f of [...live]) { f.t += dt; if (f.t < f.life) { move(f); continue; } f.el.remove(); live = live.filter(o => o !== f); if (f.char === target.char) fell(); if (!playing) return; }
   }
 
-  function fell() { // the right letter came down uncut
-    left--; drawHearts(); effect('soft'); if (left > 0) { ask(); return; }
-    playing = false; live.forEach(o => o.el.remove()); live = []; const kind = comfort(app.child.name);
-    g.tell(kind, undefined, 'think'); again();
+  /** One heart less. `spoken` reminds the child of the letter; without it the whole question is asked again. */
+  function lose(spoken) {
+    left--; drawHearts(); hearts.animate([{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'none' }], 260);
+    if (left > 0) { if (spoken) g.tell(`${comfort(app.child.name)} نبحث عن ${target.char}`, spoken, 'think'); else ask(); return; }
+    playing = false; live.forEach(o => o.el.remove()); live = [];
+    g.tell(comfort(app.child.name), undefined, 'think'); again();
   }
+  const fell = () => { effect('soft'); lose(); }; // the right letter came down uncut
   const again = () => stage.append(h('div', { class: 'again' }, button('primary', '', icon.repeat, start, 'مرة أخرى'), button('', '', icon.back, home, 'إلى الخريطة')));
   function slash(f, angle) {
     if (!playing || !live.includes(f)) return;
-    if (f.char !== target.char) {
-      if (f.no && performance.now() - f.no < 900) return; f.no = performance.now(); effect('soft'); f.el.classList.add('no'); setTimeout(() => f.el.classList.remove('no'), 400);
-      if (++missed % 3 === 1) g.tell(`${comfort(app.child.name)} نبحث عن ${target.char}`, [called(target), reads(target).at(-1)], 'think'); return;
+    if (f.char !== target.char) { // the wrong letter is cut as well, in grey, and costs a heart
+      live = live.filter(o => o !== f); f.el.remove(); effect('soft'); burst({ ...f, face: '#8d86a3', side: '#5f5877' }, angle); lose([called(target), reads(target).at(-1)]); return;
     }
     live = live.filter(o => o !== f); f.el.remove(); effect('slice'); burst(f, angle); cut++; count.children[cut - 1]?.classList.add('on');
     if (cut < EACH) { g.tell(target.en ? target.char : target.sound, [reads(target).at(-1)], 'cheer'); return; }

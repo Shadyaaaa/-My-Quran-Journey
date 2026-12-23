@@ -22,7 +22,7 @@ export function linesFor(kind) {
     english: ENGLISH.flatMap(l => [...reads(l), l.word, l.ar]),
   };
   const seen = new Set(), out = [];
-  for (const [group, list] of Object.entries(groups)) for (const t of list) { const text = bare(t, N); if (!seen.has(text)) { seen.add(text); out.push({ group, text, id: createHash('sha256').update(text).digest('hex').slice(0, 10) }); } }
+  for (const [group, list] of Object.entries(groups)) for (const t of list) { const text = bare(t, N); if (!seen.has(text)) { seen.add(text); out.push({ group, from: t, text, id: createHash('sha256').update(text).digest('hex').slice(0, 10) }); } }
   return out;
 }
 if (process.argv[1]?.endsWith('voice-lines.mjs')) for (const k of ['girl', 'boy']) { const l = linesFor(k), by = {}; for (const x of l) { by[x.group] ??= [0, 0]; by[x.group][0]++; by[x.group][1] += x.text.length; } console.log(k, l.length, l.reduce((a, x) => a + x.text.length, 0), JSON.stringify(by)); if (process.argv[2]) console.log(l.filter(x => ['often', 'talks'].includes(x.group)).map(x => x.text).join('\n')); }

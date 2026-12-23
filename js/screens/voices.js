@@ -1,6 +1,6 @@
 // The family records the guide's lines in a real voice: a parent, a brother, a sister.
 import { h, button, icon, put } from '../ui.js';
-import { hush, playRecorded, ayahLine } from '../audio.js';
+import { hush, playRecorded, ayahLine, nameLine } from '../audio.js';
 import { keep, forget, recorded, listen, canKeep, ready } from '../voices.js';
 import { LETTERS, HARAKAT, WORDS, arabicDigits } from '../content.js';
 import { SURAHS } from '../quran-data.js';
@@ -8,7 +8,7 @@ import { PRAISE, COMFORT, WROTE } from '../talk.js';
 
 const line = (key, show = key, max = 8) => ({ key, show, max });
 export const groups = name => [
-  { id: 'cheer', name: 'التشجيع', hint: `عبارات بالاسم: ${name}. ابدأوا بها، فهي أكثر ما يُسمع.`, lines: [...PRAISE(name), ...COMFORT(name), ...WROTE(name)].map(t => line(t)) },
+  { id: 'cheer', name: 'التشجيع', hint: `عبارات بالاسم: ${name}. ابدأوا بها، فهي أكثر ما يُسمع.`, lines: [nameLine(name), ...PRAISE(name), ...COMFORT(name), ...WROTE(name)].map(t => line(t)) },
   { id: 'letters', name: 'الحروف', hint: 'اسم الحرف، ثم صوته، ثم كلمته.', lines: [line('هذا'), line('أين؟'), line('هيّا نفرقع بالونات'), ...LETTERS.flatMap(l => [line(`حرف ${l.name}`), line(l.sound), line(l.word)])] },
   { id: 'reading', name: 'القراءة', hint: 'الحركات والكلمات.', lines: [...new Set([...HARAKAT.flatMap(k => k.rounds.map(r => r[0])), ...WORDS.flatMap(w => w.items.map(i => i[0]))])].filter(t => !LETTERS.some(l => l.sound === t)).map(t => line(t)) },
   { id: 'quran', name: 'التلاوة', hint: 'لمن يُتقن التلاوة. تُستعمل حين لا تتوفر تلاوة القارئ.', lines: Object.entries(SURAHS).flatMap(([s, x]) => x.ayahs.map((_, i) => line(ayahLine(s, i + 1), `سورة ${x.name}، الآية ${arabicDigits(i + 1)}`, 45))) },

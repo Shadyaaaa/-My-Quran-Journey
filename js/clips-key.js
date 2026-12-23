@@ -3,7 +3,7 @@ import { arabic } from './i18n.js';
 export function bare(line, name) {
   let t = arabic(line);
 if (name) { t = t.replace(` يا ${name}`, ''); if (t.startsWith(`يا ${name}، `)) t = t.slice(`يا ${name}، `.length); }
-  return t.replace(/^جمعنا .+ ملصقًا! /, '').replace(/^الحروف المضيئة: .+? هيّا/, 'هيّا').trim();
+  return t.replace(/^جمعنا .+ ملصقًا! /, '').replace(/^الحروف المضيئة: .+? هيّا/, 'هيّا').replace(/^قرأنا .+ من ٣٨ سورة\. /, '').replace(/^لدينا .+ نقطة! /, '').trim();
 }
 /** How the recorded greeting of each companion starts. */
 export const GREETING = 'السلام عليكم! أنا ';

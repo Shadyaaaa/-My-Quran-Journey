@@ -3,8 +3,8 @@ import { shuffle } from '../content.js';
 import { effect } from '../audio.js';
 import { h, calm } from '../ui.js';
 
-const COLORS = [['#ff7d92', '#e5415e'], ['#6fd0ea', '#2191b5'], ['#ffd25e', '#e09600'], ['#86d79a', '#3a9c61'], ['#b7a2f2', '#7a5fd0']];
-const shape = ([a, b]) => `<svg viewBox="0 0 120 190" aria-hidden="true"><path d="M60 142q-8 22 2 46" stroke="#2b2350" stroke-width="2.500" fill="none" opacity=".5"/><path d="M60 6c32 0 52 24 52 56 0 38-30 72-52 78C38 134 8 100 8 62 8 30 28 6 60 6z" fill="${a}"/><path d="M60 140c22-6 52-40 52-78 0-14-4-27-11-36 2 50-22 90-64 100 8 7 16 12 23 14z" fill="${b}"/><path d="M60 138l-9 13h18z" fill="${b}"/><ellipse cx="36" cy="38" rx="9" ry="15" transform="rotate(28 36 38)" fill="#fff" opacity=".75"/></svg>`;
+export const COLORS = [['#ff7d92', '#e5415e'], ['#6fd0ea', '#2191b5'], ['#ffd25e', '#e09600'], ['#86d79a', '#3a9c61'], ['#b7a2f2', '#7a5fd0']];
+export const shape = ([a, b]) => `<svg viewBox="0 0 120 190" aria-hidden="true"><path d="M60 142q-8 22 2 46" stroke="#2b2350" stroke-width="2.500" fill="none" opacity=".5"/><path d="M60 6c32 0 52 24 52 56 0 38-30 72-52 78C38 134 8 100 8 62 8 30 28 6 60 6z" fill="${a}"/><path d="M60 140c22-6 52-40 52-78 0-14-4-27-11-36 2 50-22 90-64 100 8 7 16 12 23 14z" fill="${b}"/><path d="M60 138l-9 13h18z" fill="${b}"/><ellipse cx="36" cy="38" rx="9" ry="15" transform="rotate(28 36 38)" fill="#fff" opacity=".75"/></svg>`;
 
 export function balloonRound(host, { target, others, goal = 5, onPop, onMiss, onDone }) {
   const sky = h('div', { class: 'sky' }); host.append(sky);
