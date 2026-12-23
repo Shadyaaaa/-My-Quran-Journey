@@ -30,7 +30,7 @@ export default function memory(root, app, { en = false } = {}) {
       if (!left) { effect('win'); confetti(root); g.tell(`${praise(c.name)} وجدنا كل الأزواج.`, praise(c.name), 'cheer'); stage.append(h('div', { class: 'again' }, button('primary', '', icon.repeat, deal, 'مرة أخرى'), button('', '', icon.back, home, 'إلى الخريطة'))); }
     } else { busy = true; setTimeout(() => { if (!alive) return; a.classList.remove('up'); b.classList.remove('up'); busy = false; }, 1000); }
   }
-  root.append(land('harakat'), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, home), h('h1', {}, 'الذاكرة')), stage, g.el);
+  root.append(land('reef'), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, home), h('h1', {}, 'الذاكرة')), stage, g.el);
   deal();
   return () => { alive = false; };
 }

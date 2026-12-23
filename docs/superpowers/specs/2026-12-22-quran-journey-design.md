@@ -96,3 +96,5 @@ Letters are big, and a right letter that falls uncut costs a heart: three hearts
 - **Games:** the caterpillar refused half of its turns; fixed, with arrow buttons. Games wait for the first touch. Ten points buy three rounds, and unused rounds are kept. A robot player checks each game at every level.
 - **Numbers:** a parent can show 1 2 3 in place of ١ ٢ ٣ in the whole app (`setDigits`). The pages of the mushaf never change.
 - **Colouring:** 15 pages, twelve of them new, drawn for this app. Paintings are saved for each child.
+- **Places:** `js/scenes.js` draws a place for every screen (garden, sea, market, mosque courtyard, town, forest, sky, fair, bamboo, reef, room, dunes). One 1600×700 picture stands on the bottom edge; the canvas games use the same drawings.
+- **Voices:** in English every line has its English voice; only what is being taught stays in Arabic. `silent` events let the tests collect lines nobody can hear.

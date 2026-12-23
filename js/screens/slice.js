@@ -1,6 +1,6 @@
 // Slicing letters: big letters fly by, the companion asks for one, and the child slices it before it falls. A right letter that falls, or a wrong one that is cut, costs a heart.
 import { h, button, icon, guide, confetti, land, calm, STAR } from '../ui.js';
-import { say, effect } from '../audio.js';
+import { say, effect, canSay } from '../audio.js';
 import { LETTERS, ENGLISH, reads, called, distractorsFor, shuffle, arabicDigits } from '../content.js';
 import { holdStill } from '../still.js';
 import { support, earn } from '../progress.js';
@@ -25,7 +25,7 @@ export default function slice(root, app, { en = false } = {}) {
     const all = en ? ENGLISH : LETTERS, known = all.filter(l => app.child.done[l.id]);
     return known.length >= 3 ? known : all.slice(0, 5);
   }
-  const ask = () => g.tell(`هيّا نقطع حرف ${target.name}: ${target.char}`, ['أين؟', called(target), ...reads(target)], 'point');
+  const ask = () => g.tell(`هيّا نقطع حرف ${target.name}: ${target.char}`, [canSay('هيّا نقطع') ? 'هيّا نقطع' : 'أين؟', called(target), ...reads(target)], 'point');
   function start() { round = 0; left = full; drawHearts(); next(); }
   function next() {
     clear(); target = shuffle(pool().filter(x => x !== last))[0]; last = target; cut = 0; bag = [];
@@ -92,7 +92,7 @@ export default function slice(root, app, { en = false } = {}) {
   stage.addEventListener('pointermove', e => { if (!down || e.pointerId !== finger) return; const p = point(e); crosses(down, p); down = p; trail.push(p); if (trail.length === 2) paint(); });
   for (const t of ['pointerup', 'pointercancel']) stage.addEventListener(t, e => { if (e.pointerId === finger) down = finger = null; });
 
-  root.append(land('words'), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, home), count), stage, g.el); stage.append(blade, hearts);
+  root.append(land('bamboo'), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, home), count), stage, g.el); stage.append(blade, hearts);
   holdStill(stage); start();
   return () => { playing = false; cancelAnimationFrame(frame); };
 }

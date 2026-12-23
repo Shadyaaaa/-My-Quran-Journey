@@ -19,7 +19,7 @@ export function make(env) {
       if (trees.at(-1).x > space - 60) add(-60); trees = trees.filter(p => p.x < w + 80);
     },
     draw(c) {
-      scenery(c, w, h, calm ? 0 : t, ['#7fd3f2', '#e3f8ff', '#9fdba5', '#5cb970']);
+      scenery(c, w, h, calm ? 0 : t, 'forest');
       for (const p of trees) for (const [a, b, up] of [[0, p.top, true], [p.top + gap, h, false]]) {
         const g = c.createLinearGradient(p.x - 26, 0, p.x + 26, 0); g.addColorStop(0, '#a06a3c'); g.addColorStop(.45, '#c98f58'); g.addColorStop(1, '#7c4d28'); c.fillStyle = g; c.fillRect(p.x - 24, a, 48, b - a);
         const e = up ? b : a; c.fillStyle = '#3f9f5b'; c.beginPath(); c.roundRect(p.x - 40, up ? e - 34 : e, 80, 34, 17); c.fill(); c.fillStyle = '#6cc77e'; c.beginPath(); c.roundRect(p.x - 34, up ? e - 30 : e + 4, 68, 12, 6); c.fill(); }

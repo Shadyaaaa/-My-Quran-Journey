@@ -21,7 +21,7 @@ export default function balloons(root, app, { en = false } = {}) {
       onDone: () => { stop?.(); effect('win'); confetti(root); g.tell(`${praise(app.child.name)} فرقعنا كل البالونات.`, praise(app.child.name), 'cheer');
         stage.append(h('div', { class: 'again' }, button('primary', '', icon.repeat, start, 'مرة أخرى'), button('', '', icon.back, home, 'إلى الخريطة'))); } });
   }
-  root.append(land('letters'), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, home), count), stage, g.el);
+  root.append(land('sky'), h('header', { class: 'bar' }, button('round', 'خروج', icon.close, home), count), stage, g.el);
   holdStill(stage); start();
   return () => stop?.();
 }

@@ -1,6 +1,7 @@
 // The small engine under the fun games: a sharp canvas, steady time, a pause when the page is hidden, hearts and a score.
 import { h, button, icon, kid, calm, put } from './ui.js';
 import { effect } from './audio.js';
+import { PLACES, sceneImage } from './scenes.js';
 import { holdStill } from './still.js';
 import { pic, arabicDigits } from './content.js';
 import { PRICE, balance, takeRound, patchChild } from './progress.js';
@@ -45,14 +46,18 @@ export function playground(root, app, { id, title, how, first = 'نلمس الش
   const keys = e => { const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key]; if (!on || (!k && e.key !== ' ')) return; e.preventDefault(); if (k && game.swipe) steer(k); if (game.press && (e.key === ' ' || k === 'up')) { wake(); game.press({}); } };
   const resized = () => { if (!on) fit(); };
   addEventListener('keydown', keys); addEventListener('resize', resized); holdStill(stage);
-  root.append(stage, h('header', { class: 'bar play-bar' }, button('round', 'خروج', icon.close, () => app.go('arcade')), score, lives, h('span', { class: 'gap' }), purse), prompt, arrows, panel);
+  root.append(stage, h('header', { class: 'bar play-bar' }, button('round', 'خروج', icon.close, () => app.go('arcade')), score, lives, h('span', { class: 'gap' }), purse), prompt, arrows || '', panel);
   if (pad) root.classList.add('with-pad');
   fit(); ready(false);
   return () => { alive = on = false; cancelAnimationFrame(frame); removeEventListener('keydown', keys); removeEventListener('resize', resized); };
 }
-/** Soft sky, sun and hills behind every game. Everything moves from left to right, the way we read. */
-export function scenery(ctx, w, hh, t, [sky, low, far, near]) {
-  const g = ctx.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, sky); g.addColorStop(1, low); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh);
-  const cloud = picture('cloud'); if (cloud.complete && cloud.naturalWidth) for (let i = 0; i < 4; i++) { const s = 90 + i % 2 * 40, x = ((i * .31 * w + t * (8 + i * 3)) % (w + s * 2)) - s; ctx.drawImage(cloud, x, hh * (.08 + i % 3 * .12), s, s); }
-  for (const [c, k, y, a] of [[far, 14, .8, 26], [near, 34, .88, 18]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, hh); for (let x = 0; x <= w + 12; x += 12) ctx.lineTo(x, hh * y + Math.sin((x - t * k) / 90) * a); ctx.lineTo(w, hh); ctx.fill(); }
+const views = new Map();
+/** The place behind a running game. It moves from left to right, the way we read; every second copy is turned round, so the edges always meet. */
+export function scenery(ctx, w, hh, t, name) {
+  if (!views.has(name)) views.set(name, sceneImage(name));
+  const img = views.get(name), sky = PLACES[name].sky, g = ctx.createLinearGradient(0, 0, 0, hh); sky.forEach((c, i) => g.addColorStop(i / 2 * .8, c)); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh);
+  const cloud = picture('cloud'); if (cloud.complete && cloud.naturalWidth) for (let i = 0; i < 4; i++) { const s = 90 + i % 2 * 40, x = ((i * .31 * w + t * (8 + i * 3)) % (w + s * 2)) - s; ctx.globalAlpha = .9; ctx.drawImage(cloud, x, hh * (.08 + i % 3 * .12), s, s * cloud.naturalHeight / cloud.naturalWidth); } ctx.globalAlpha = 1;
+  if (!img.naturalWidth) return;
+  const k = hh * .66 / 700, W = 1600 * k, y = hh - 700 * k, off = t * 30, n0 = Math.floor(-off / W);
+  for (let n = n0; n * W + off < w; n++) { const x = Math.round(n * W + off); if (n % 2) { ctx.save(); ctx.translate(x + W, 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, y, W + 1, 700 * k); ctx.restore(); } else ctx.drawImage(img, x, y, W + 1, 700 * k); }
 }

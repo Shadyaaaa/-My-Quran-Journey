@@ -1,3 +1,4 @@
+import { place } from './scenes.js';
 import { effect } from './audio.js';
 import { lines, label, put, FRIEND } from './i18n.js';
 export { put };
@@ -73,20 +74,11 @@ export function guide(say) {
   return { el, tell };
 }
 
-/** The land behind an activity: sky, drifting clouds, soft hills and a few 3D things. */
-const LANDS = {
-  letters: { things: [['tree', 'l1'], ['sunflower', 'l2'], ['mushroom', 'r2'], ['tree', 'r1']], light: 'sun' },
-  harakat: { things: [['tree', 'l1'], ['mushroom', 'l2'], ['rose', 'r2'], ['house', 'r1']], light: 'sun' },
-  words: { things: [['cactus', 'l1'], ['cactus', 'r2'], ['palm_tree', 'r1'], ['palm_tree', 'l3']], light: 'sun' },
-  quran: { things: [['palm_tree', 'l1'], ['mosque', 'r1']], light: 'crescent_moon' },
-  english: { things: [['tree', 'l1'], ['house', 'r1'], ['mushroom', 'l2'], ['sunflower', 'r2']], light: 'sun' },
-};
+/** The place behind a screen: its sky, a light, drifting clouds and the drawing on the ground. Places are in scenes.js. */
 export function land(kind) {
-  const l = LANDS[kind];
-  return h('div', { class: `land ${kind}`, 'aria-hidden': 'true' }, h('img', { class: 'light', src: `assets/pics/${l.light}.webp`, alt: '' }),
-    [1, 2, 3].map(i => h('img', { class: `drift d${i}`, src: 'assets/pics/cloud.webp', alt: '' })),
-    h('div', { class: 'hills', svg: '<svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path class="far" d="M0 150C180 60 330 70 520 130S900 60 1200 120V300H0z"/><path class="mid" d="M0 210C220 120 420 150 640 190S1000 130 1200 190V300H0z"/><path class="near" d="M0 262C260 190 520 222 760 240S1080 210 1200 236V300H0z"/></svg>' }),
-    l.things.map(([p, at]) => h('img', { class: `thing ${at}`, src: `assets/pics/${p}.webp`, alt: '' })));
+  const q = place(kind);
+  return h('div', { class: `land ${kind}`, 'aria-hidden': 'true', style: `background:linear-gradient(${q.sky.join(',')})` }, q.light && h('img', { class: 'light', src: `assets/pics/${q.light}.webp`, alt: '' }),
+    q.clouds && [1, 2, 3].map(i => h('img', { class: `drift d${i}`, src: 'assets/pics/cloud.webp', alt: '' })), h('div', { class: 'ground', svg: q.svg }));
 }
 
 export function confetti(host) {

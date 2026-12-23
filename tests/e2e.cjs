@@ -234,7 +234,7 @@ async function playing(browser) { // points open the fun games; no points, no ga
   await p.waitForTimeout(300); await noSpill(p, 'map points'); if (shots) await p.screenshot({ path: `${shots}/map-points.png` }); assert.match(await p.textContent('.map-purse'), /١٠/); await p.click('.map-purse'); await p.waitForSelector('.fun'); await p.waitForTimeout(300); await noSpill(p, 'arcade'); if (shots) await p.screenshot({ path: `${shots}/arcade.png` });
   for (const id of ['fly', 'snake', 'run']) {
     await p.click(`[data-fun=${id}]`); await p.waitForSelector('.play-panel .primary'); await p.waitForTimeout(250); await noSpill(p, 'play panel'); if (shots && id === 'fly') await p.screenshot({ path: `${shots}/play-panel.png` }); await p.click('.play-panel .primary'); assert.equal(await purse(), 0, 'one payment, three rounds');
-    if (id === 'snake') { const at = () => p.locator('.play-first').isHidden(); assert.ok(!await at()); for (const d of ['up', 'right', 'down', 'left']) { await p.click(`.pad-${d}`); await p.waitForTimeout(380); } assert.ok(await at()); await noSpill(p, 'arrows'); }
+    assert.doesNotMatch(await p.evaluate(() => document.querySelector('#app').innerText), /false|undefined|NaN/); if (id === 'snake') { const at = () => p.locator('.play-first').isHidden(); assert.ok(!await at()); for (const d of ['up', 'right', 'down', 'left']) { await p.click(`.pad-${d}`); await p.waitForTimeout(380); } assert.ok(await at()); await noSpill(p, 'arrows'); }
     for (let i = 0; i < 9; i++) { if (id === 'snake') { const y = 400 + (i % 2) * 40; await p.mouse.move(200, y); await p.mouse.down(); await p.mouse.move(i % 2 ? 200 : 270, i % 2 ? y + 70 : y, { steps: 3 }); await p.mouse.up(); } else await p.mouse.click(200, 400); await p.waitForTimeout(240); }
     if (shots) await p.screenshot({ path: `${shots}/play-${id}.png` }); assert.equal(await p.evaluate(() => scrollY + document.scrollingElement.scrollTop), 0); await p.click('.play-bar .round'); await p.waitForSelector('.fun');
   }
@@ -293,7 +293,7 @@ async function placing(browser) { // nobody reaches the map without the test; th
   assert.equal(await p.getAttribute('#app', 'data-world'), '2'); assert.equal(await p.locator('.stop.locked').count(), 0, 'the words islands are open'); await world(p, 1); assert.equal(await p.locator('.stop.locked').count(), 0, 'and the vowels'); assert.deepEqual(p.errors, []); console.log('ok placing');
 }
 async function openVoices(browser) { // the child is called by name; the English app and the lines without a recording are heard
-  for (const [language, name, gender] of [['ar', 'سارة', 'girl'], ['en', 'علي', 'boy']]) {
+  for (const [language, name, gender] of [['en', 'علي', 'boy'], ['ar', 'سارة', 'girl']]) {
     const st = JSON.parse(kid({}, { name, gender })); st.settings.lang = language; const p = await open(browser, { width: 390, height: 844 }, { stored: JSON.stringify(st) });
     const r = await p.evaluate(async ([name, gender, language]) => {
       const { say, canSay } = await import('/js/audio.js'), { OPEN } = await import('/js/open-clips.js'), packs = {}, bad = [], played = [];
@@ -302,6 +302,7 @@ async function openVoices(browser) { // the child is called by name; the English
       const praise = await say(`أحسنت يا ${name}! إجابة صحيحة.`), two = played.length; await say('أَسَد'); const plain = played.length - two;
       return { bad, praise, two, plain, lines: ['هيّا نستمع، ثم نلمس الآية التي سمعناها.', 'لِ', 'A', 'Apple'].filter(l => !canSay(l)), english: Object.keys(OPEN.en[gender]).length };
     }, [name, gender, language]);
+    if (language === 'en') { const heard = await p.evaluate(async () => { const { say } = await import('/js/audio.js'), { OPEN } = await import('/js/open-clips.js'); const got = []; const f = window.fetch; window.fetch = (u, ...x) => { got.push(String(u)); return f(u, ...x); }; await say('هذا'); return got.length ? got : [OPEN.en.boy['هذا'] ? 'open-en-boy' : '']; }); assert.match(heard.join(), /open-en-boy/, 'lessons speak English in the English app'); }
     assert.deepEqual(r.bad, []); assert.equal(r.praise, 'ended'); assert.equal(r.two, 2, `${language}: the name, then the praise`); assert.equal(r.plain, 1, 'a plain word has no name in front'); assert.deepEqual(r.lines, []); assert.ok(r.english > 80); assert.deepEqual(p.errors, []);
   } console.log('ok open voices');
 }

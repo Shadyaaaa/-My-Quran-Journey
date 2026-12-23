@@ -16,6 +16,6 @@ export default function talk(root, app, { kind = 'chat', count, then = ['map'] }
       h('button', { type: 'button', class: `answer${a.big ? ' big' : ''}`, onclick: () => { effect(a.big ? 'win' : 'tap'); a.to ? show(a.to) : leave(); } }, a.pic && h('img', { src: pic(a.pic), alt: '' }), h('span', {}, a.text)))].filter(Boolean));
     g.tell(p.say, p.voice, key === 'start' ? 'wave' : p.answers.some(a => a.big) ? 'cheer' : 'calm');
   }
-  root.append(land('letters'), h('header', { class: 'bar' }, button('round', 'إلى الخريطة', icon.close, () => app.go('map'))), h('div', { class: 'talk-box' }, h('div', { class: 'pair' }, g.el, live(app.child.avatar, 'pal')), stage));
+  root.append(land('room'), h('header', { class: 'bar' }, button('round', 'إلى الخريطة', icon.close, () => app.go('map'))), h('div', { class: 'talk-box' }, h('div', { class: 'pair' }, g.el, live(app.child.avatar, 'pal')), stage));
   show('start');
 }

@@ -56,7 +56,7 @@ function sameWord(who, t) {
 }
 // Open voices (made ahead, never on the device): English, the Arabic lines that were not recorded, single sounds, and names.
 const openOf = (l, who) => OPEN.ar[who][bare(l, childName)] ?? OPEN.sound[who][bare(l, childName)] ?? null;
-const englishOf = (l, who) => OPEN.en[who][bare(l, childName)] ?? OPEN.sound[who][l] ?? null;
+const englishOf = (l, who) => OPEN.en[who][bare(l, childName)] ?? (/[\u0600-\u06ff]/.test(l) ? null : OPEN.sound[who][l]) ?? null;
 /** The child's name, called before a line that speaks to the child: from the family's recording, or from the list of names. */
 export const nameLine = n => `يا ${n}!`;
 function nameOf(line, who) {
@@ -98,10 +98,12 @@ export async function say(items) {
   hush(); const mine = turn;
   if (!settings.voice) return 'off';
   const own = isGirl() ? 'girl' : 'boy', friend = own === 'girl' ? 'boy' : 'girl', from = f => all.map(l => recorded(l) ?? f(l));
-  // First this companion's chosen voice, then the open voice for what it has not recorded, then the friend. In English, the English voice comes first.
+  // First this companion's chosen voice, then the open voice for what it has not recorded, then the friend. In English, every line has the English voice.
   const a = from(l => clipOf(l, own)), o = from(l => clipOf(l, own) ?? openOf(l, own)), b = from(l => clipOf(l, friend)), e = isEnglish() ? from(l => englishOf(l, own)) : [null];
-  const best = [e, a, o, b].find(x => x.every(Boolean)) ?? all.map((_, i) => (isEnglish() ? e[i] : null) ?? o[i] ?? b[i]);
+  // In English only the letters, sounds and words being taught stay in Arabic.
+  const best = (isEnglish() ? null : [a, o, b].find(x => x.every(Boolean))) ?? all.map((_, i) => (isEnglish() ? e[i] : null) ?? o[i] ?? b[i]);
   const parts = best.flatMap((x, i) => { const call = nameOf(all[i], own); return [...(call ? [[null, call]] : []), [all[i], x]]; }).filter(x => x[1]);
+  for (const [i, x] of best.entries()) if (!x) document.dispatchEvent(new CustomEvent('silent', { detail: all[i] })); // the tests collect lines nobody can hear
   const urls = await Promise.all(parts.map(([, x]) => typeof x === 'string' ? x : loadClip(x))); if (mine !== turn) return 'stopped';
   let r = 'missing';
   for (const [i, u] of urls.entries()) { if (!u) continue; if (parts[i][0]) now(parts[i][0]); r = await playUrl(u); if (mine !== turn) return 'stopped'; if (r === 'blocked') return r; }

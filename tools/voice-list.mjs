@@ -4,12 +4,13 @@ import { createHash } from 'node:crypto';
 const { ENGLISH, LETTERS, HARAKAT, called } = await import('../js/content.js'), { english, setLanguage } = await import('../js/i18n.js'), { bare } = await import('../js/clips-key.js'), { CLIPS } = await import('../js/clips.js'), { LIST } = await import('../js/names.js');
 const N = 'ن‌ن', id = s => createHash('sha256').update(s).digest('hex').slice(0, 12), plain = s => s.replace(/[\u064b-\u0652]/g, '');
 export const EXTRA = [`كل درس يعطينا نقاطًا يا ${N}. هيّا نتعلّم ثم نلعب!`, 'أيّ لعبة نختار؟', 'أيّ سورة نختار؟', `أحسنت اليوم يا ${N}!`, 'هيّا إلى الكنز!', 'أحسنت! راجعنا الحروف.', 'أذنان منتبهتان وعينان تقرآن.', 'أضاء الحرف!', 'هيّا نقطع', 'قرأنا السورة كاملة.', 'هذا العالم الإنجليزي. هيّا نلمس الجزيرة المضيئة!'];
+const EN = { 'أيّ سورة نختار؟': 'Which surah shall we choose?', 'أيّ لعبة نختار؟': 'Which game shall we play?', 'هيّا نلمس واحدًا.': 'Tap one of them.', 'هيّا نلمس حرفًا مضيئًا!': 'Tap a glowing letter!', 'هيّا نقطع': 'Let’s slice', 'أحسنت! راجعنا الحروف.': 'Well done! We practised the letters.', 'أذنان منتبهتان وعينان تقرآن.': 'Listening ears, and reading eyes.', 'أضاء الحرف!': 'The letter is glowing!', 'قرأنا السورة كاملة.': 'We read the whole surah.', 'هذا العالم الإنجليزي. هيّا نلمس الجزيرة المضيئة!': 'This is the English world. Tap the glowing island!' };
 const out = { ar: { girl: [], boy: [] }, en: { girl: [], boy: [] }, sound: [], names: { girl: [], boy: [] }, called: { girl: [], boy: [] } };
 for (const who of ['girl', 'boy']) {
   const all = [...linesFor(who).filter(l => l.group !== 'english').map(l => [l.text, l.from]), ...EXTRA.map(t => [bare(t, N), t])], have = new Set([...Object.keys(CLIPS.girl), ...Object.keys(CLIPS.boy)].map(plain));
   for (const [key, from] of new Map(all)) {
     if (!CLIPS[who][key] && !have.has(plain(key)) || !CLIPS[who][key] && key.length < 4 && !CLIPS.girl[key] && !CLIPS.boy[key]) out.ar[who].push({ id: id(key), key, say: key });
-    const e = (english(from) ?? '').replace(new RegExp(`,? ?${N},? ?`, 'g'), m => /^, .*,/.test(m) ? ', ' : '').replace(/^[a-z]/, x => x.toUpperCase()); if (e && /[a-z]/i.test(e) && !/[\u0600-\u06ff]/.test(e)) out.en[who].push({ id: id('en' + key), key, say: e.replace(/…/g, ',') });
+    const e = (EN[key] ?? english(from) ?? '').replace(new RegExp(`,? ?${N},? ?`, 'g'), m => /^, .*,/.test(m) ? ', ' : '').replace(/^[a-z]/, x => x.toUpperCase()); if (e && /[a-z]/i.test(e) && !/[\u0600-\u06ff]/.test(e)) out.en[who].push({ id: id('en' + key), key, say: e.replace(/…/g, ',') });
   }
   for (const l of ENGLISH) if (!have.has(plain(l.ar))) out.ar[who].push({ id: id(l.ar), key: l.ar, say: l.ar });
 }

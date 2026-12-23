@@ -175,3 +175,12 @@ test('colouring pages: enough to choose from, every area has its own name and ca
   const { PICTURES } = await import('../js/pictures.js'); assert.equal(PICTURES.length, 15); assert.equal(new Set(PICTURES.map(p => p.id)).size, 15);
   for (const p of PICTURES) { const r = [...p.svg.matchAll(/data-r="([^"]+)"/g)].map(m => m[1]); assert.equal(new Set(r).size, r.length, p.id); assert.ok(r.length >= 10 && r.length <= 60, `${p.id}: ${r.length}`); for (const x of r) assert.match(x, /^\w{1,24}$/); assert.ok(english(p.name), p.name); assert.doesNotMatch(p.svg, /NaN|undefined/); }
 });
+test('places: every screen stands somewhere, drawings are whole and light', async () => {
+  const { PLACES, place } = await import('../js/scenes.js'); const used = new Set();
+  for (const f of readdirSync('js/screens')) for (const m of readFileSync(`js/screens/${f}`, 'utf8').matchAll(/land\('(\w+)'\)/g)) used.add(m[1]);
+  for (const k of [...used, 'letters', 'harakat', 'words', 'quran', 'english']) assert.ok(PLACES[k], k);
+  for (const k in PLACES) { const a = place(k), b = place(k); assert.equal(a.sky.length, 3); assert.doesNotMatch(a.svg, /NaN|undefined|<text/); assert.ok(a.svg.length < 90000, `${k} ${a.svg.length}`); const ids = [...a.svg.matchAll(/id="(\w+)"/g)].map(m => m[1]); for (const [, u] of a.svg.matchAll(/url\(#(\w+)\)/g)) assert.ok(ids.includes(u), `${k} ${u}`); for (const i of ids) assert.ok(!b.svg.includes(`id="${i}"`)); }
+});
+test('nothing prints "false" where an optional part is left out', () => {
+  for (const d of ['js', 'js/screens']) for (const f of readdirSync(d).filter(f => f.endsWith('.js'))) assert.doesNotMatch(readFileSync(`${d}/${f}`, 'utf8'), /\.append\((?:[^\n]*, )?\w+ && h\(/, f);
+});

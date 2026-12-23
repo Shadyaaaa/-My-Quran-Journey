@@ -19,7 +19,7 @@ export default function pretest(root, app) {
   const hero = h('img', { class: 'hero', src: pic(c.avatar), alt: '' }), team = h('span', { class: 'team' }), chest = h('img', { class: 'treasure', src: pic('wrapped_gift'), alt: '' }), trail = h('div', { class: 'trail', role: 'img', 'aria-label': 'الطريق إلى الكنز' }, h('i'), h('span', { class: 'walkers' }, team, hero), chest);
   let steps = 0, friends = 0;
   const walk = () => { trail.style.setProperty('--at', (steps ? .06 + .8 * (1 - .87 ** steps) : 0).toFixed(3)); hero.animate([{ transform: 'none' }, { transform: 'translateY(-22px) rotate(8deg)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); };
-  root.append(land('harakat'), h('header', { class: 'bar quest-bar' }, first ? '' : button('round', 'خروج', icon.close, () => app.go('map')), trail, dots), box, g.el);
+  root.append(land('quest'), h('header', { class: 'bar quest-bar' }, first ? '' : button('round', 'خروج', icon.close, () => app.go('map')), trail, dots), box, g.el);
 
   function intro() {
     box.replaceChildren(h('div', { class: 'panel' }, live(c.avatar, 'dance quest-friend'), h('h1', {}, 'رحلة الكنز'), h('p', {}, 'نجيب عن أسئلة قصيرة، فنصل إلى الكنز ونعرف من أين نبدأ. كل إجابة خطوة!'),

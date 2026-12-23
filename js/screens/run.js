@@ -13,7 +13,7 @@ export function make(env) {
       things = things.filter(o => o.x < w + 70 && !(o.gone && o.star));
     },
     draw(c) {
-      scenery(c, w, h, calm ? 0 : t * 2, ['#ffd98f', '#fff0cd', '#f0b56b', '#e39c4e']); c.fillStyle = '#c98343'; c.fillRect(0, ground, w, h - ground); c.fillStyle = '#d99a5b'; for (let i = 0; i < 9; i++) c.fillRect((i * w / 8 + t * speed) % (w + 60) - 60, ground + 16 + i % 3 * 18, 46, 6);
+      scenery(c, w, h, calm ? 0 : t * 2, 'dunes'); c.fillStyle = '#c98343'; c.fillRect(0, ground, w, h - ground); c.fillStyle = '#d99a5b'; for (let i = 0; i < 9; i++) c.fillRect((i * w / 8 + t * speed) % (w + 60) - 60, ground + 16 + i % 3 * 18, 46, 6);
       const cactus = picture('cactus'), star = picture('glowing_star'); for (const o of things) { const p = o.star ? star : cactus; if (!p.naturalWidth) continue; if (o.gone) c.globalAlpha = .35; c.drawImage(p, o.x - o.s / 2, o.star ? ground - S * 1.35 - o.s / 2 : ground - o.s + 6, o.s, o.s); c.globalAlpha = 1; }
       const m = picture('camel'), bob = y ? 0 : Math.abs(Math.sin(t * 11)) * 6; c.fillStyle = 'rgba(43,35,80,.18)'; c.beginPath(); c.ellipse(X, ground + 4, S * .36 * (1 - Math.min(.5, y / 400)), 7, 0, 0, 7); c.fill();
       c.save(); c.translate(X, ground - y - S / 2 - bob + 6); c.rotate(y ? -.08 : Math.sin(t * 11) * .035); if (env.safe) c.globalAlpha = .45 + .4 * Math.sin(t * 24); if (m.naturalWidth) c.drawImage(m, -S / 2, -S / 2, S, S); c.restore();
