@@ -11,14 +11,14 @@ const profile = c => ({ age: whole(c.age, 3, 12, null), gender: c.gender === 'gi
   rounds: whole(c.rounds, 0, 3, 0), place: Object.fromEntries(Object.entries(obj(c.place) ? c.place : {}).filter(([k, v]) => /^\d{1,3}$/.test(k) && Number.isInteger(v) && v > 0 && v < 300).slice(0, 40)), best: Object.fromEntries(['fly', 'snake', 'run'].map(k => [k, whole(obj(c.best) ? c.best[k] : 0, 0, 1e5, 0)])), recent: Array.isArray(c.recent) ? c.recent.map(x => whole(x, 1, 3, 2)).slice(-6) : [], support: ['more', 'usual', 'less'].includes(c.support) ? c.support : 'auto', fixed: Array.isArray(c.fixed) ? c.fixed.filter(x => typeof x === 'string' && x.length < 12).slice(-60) : [],
   level: whole(c.level, 1, 4, 1), talked: typeof c.talked === 'string' ? c.talked.slice(0, 10) : '', updated: whole(c.updated, 0, Number.MAX_SAFE_INTEGER, 0) });
 
-export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun', lang: 'ar', speaker: 'auto', hints: true, digits: 'ar', fun: true, english: true, pace: 'usual', limit: 0, quran: { mode: 'after', reader: 'hosary', times: 1, turn: 1, slow: false, record: false, kids: true } }, owner: null, deleted: [] });
+export const empty = () => ({ version: 1, active: null, children: [], settings: { voice: true, sfx: true, look: 'sun', lang: 'ar', speaker: 'auto', hints: true, digits: 'ar', fun: true, english: true, math: true, pace: 'usual', limit: 0, quran: { mode: 'after', reader: 'hosary', times: 1, turn: 1, slow: false, record: false, kids: true } }, owner: null, deleted: [] });
 export const LOOKS = ['sun', 'sea', 'rose', 'forest'];
 
 export function parse(raw) {
   let d; try { d = JSON.parse(raw); } catch { d = null; }
   const s = empty();
   if (!obj(d)) return s;
-  if (obj(d.settings)) for (const k of ['voice', 'sfx', 'hints', 'fun', 'english']) if (typeof d.settings[k] === 'boolean') s.settings[k] = d.settings[k];
+  if (obj(d.settings)) for (const k of ['voice', 'sfx', 'hints', 'fun', 'english', 'math']) if (typeof d.settings[k] === 'boolean') s.settings[k] = d.settings[k];
   if (obj(d.settings) && ['calm', 'usual', 'fast'].includes(d.settings.pace)) s.settings.pace = d.settings.pace;
   if (obj(d.settings) && [15, 30, 45, 60].includes(d.settings.limit)) s.settings.limit = d.settings.limit;
   if (obj(d.settings) && d.settings.digits === 'en') s.settings.digits = 'en';
@@ -90,7 +90,7 @@ const finishedWorld = (c, w) => w.stops.every(s => c.done[s.id]);
 export const worldOpen = (c, worlds, w) => w >= 3 || w < c.level || finishedWorld(c, worlds[w - 1]);
 export function isOpen(c, worlds, w, i) {
   const stops = worlds[w].stops;
-  return worldOpen(c, worlds, w) && (i === 0 || w < c.level - 1 || (w > 0 && w === c.level - 1 && w < 3) || !!c.done[stops[i].id] || !!c.done[stops[i - 1].id]);
+  return worldOpen(c, worlds, w) && (i === 0 || (stops[i].age && (c.age ?? 6) >= stops[i].age) || w < c.level - 1 || (w > 0 && w === c.level - 1 && w < 3) || !!c.done[stops[i].id] || !!c.done[stops[i - 1].id]);
 }
 /** The world to show first: the child's level, or the next unfinished one after it. */
 export function homeWorld(c, worlds) {

@@ -40,7 +40,7 @@ test('content: a full lesson for each of the 28 letters', () => {
     const [x, y, w, h] = l.ayah.box;
     assert.ok(SURAHS[l.ayah.surah].rects[l.ayah.n].some(r => x >= r[0] - 2 && x + w <= r[0] + r[2] + 2 && y + h / 2 > r[1] && y + h / 2 < r[1] + r[3]), `${l.char} box sits on its ayah`);
   }
-  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 12 + 14 + 20 + 28 + 26);
+  assert.equal(new Set(ALL_STOPS.map(s => s.id)).size, 28 + 6 + 14 + 20 + 28 + 26 + 25);
   for (const a of AVATARS) assert.ok(existsSync(pic(a)));
   for (const h of HARAKAT) for (const r of h.rounds) assert.equal(new Set(r).size, 3);
   for (const w of WORDS) for (const [t, p] of w.items) { assert.ok(existsSync(pic(p))); assert.equal(pieces(t).join(''), t); }
@@ -187,4 +187,9 @@ test('nothing prints "false" where an optional part is left out', () => {
 test('words: fourteen islands, no word twice, no letter tile that cannot be told apart', () => {
   const all = WORDS.flatMap(w => w.items); assert.equal(WORDS.length, 14); assert.equal(new Set(all.map(i => i[0])).size, 42); assert.equal(new Set(all.map(i => i[1])).size, 42);
   for (const w of WORDS) { assert.equal(w.items.length, 3); for (const [t] of w.items) assert.ok(pieces(t).length >= 2 && pieces(t).length <= 7, t); }
+});
+test('maths: every sum is right, answers are different, every number has a name and can be written', async () => {
+  const M = await import('../js/math.js'); assert.equal(M.MATH.length, 25); assert.equal(new Set(M.MATH.map(s => s.id)).size, 25);
+  for (const s of M.MATH.filter(s => ['add', 'take', 'times'].includes(s.type))) for (let k = 0; k < 40; k++) for (const [a, b, r] of M.sums(s)) { assert.equal(r, s.type === 'add' ? a + b : s.type === 'take' ? a - b : a * b); if (s.top) assert.ok(a <= s.top && r <= s.top && r >= 1); for (const x of [a, b, r]) assert.ok(M.numberName(x), x); const o = M.near(r, 4, s.type === 'times' ? b : 1); assert.equal(new Set(o).size, o.length); assert.ok(o.length >= 3 && o[0] === r); }
+  for (const set of ['ar', 'en']) for (let n = 1; n <= 10; n++) assert.ok(M.WRITE[set][n].length, `${set} ${n}`); for (const n of M.NUMBERS) assert.ok(english(M.numberName(n)), n);
 });

@@ -7,7 +7,7 @@ import { coin } from '../play.js';
 import { live } from '../friends.js';
 import { praise, comfort } from '../talk.js';
 
-const WORLD = ['letters', 'harakat', 'words', 'quran', 'english'];
+const WORLD = ['letters', 'harakat', 'words', 'quran', 'english', 'math'];
 const HINT_AFTER = { more: 1, usual: 2, less: 3 };
 export function activity(root, app, { id, theme, steps, finish, practice }) {
   const help = support(app.child);
@@ -41,13 +41,13 @@ export function activity(root, app, { id, theme, steps, finish, practice }) {
 }
 
 /** One question with big cards. `first` is the answer. */
-export function choose(ctx, { ask, spoken = ask, options, first = options[0], show, picture, wide, yes, on = () => ctx.advance() }) {
+export function choose(ctx, { ask, spoken = ask, options, first = options[0], show, picture, face, names = o => o, wide, yes, on = () => ctx.advance() }) {
   let tries = 0, solved = false;
   // A sound that is not recorded yet is shown instead, so the question is always clear.
-  const cue = Array.isArray(spoken) && !picture && !canSay(spoken.at(-1)) ? h('div', { class: 'read target' }, first) : '';
+  const cue = Array.isArray(spoken) && !picture && !face && !show && !canSay(spoken.at(-1)) ? h('div', { class: 'read target' }, first) : '';
   const again = () => ctx.g.tell(ask, spoken, 'point');
   const cards = shuffle(options).map(o => {
-    const b = h('button', { type: 'button', class: 'card', 'aria-label': picture ? o : `الإجابة ${o}`, 'data-answer': o === first ? 'yes' : null, onclick: async () => {
+    const b = h('button', { type: 'button', class: 'card', 'aria-label': picture ? o : `الإجابة ${names(o)}`, 'data-answer': o === first ? 'yes' : null, onclick: async () => {
       if (solved) return;
       if (o === first) {
         solved = true; effect('good'); b.classList.add('yes'); if (tries) ctx.miss();
@@ -58,7 +58,7 @@ export function choose(ctx, { ask, spoken = ask, options, first = options[0], sh
         if (ctx.help === 'more') b.disabled = true; // one wrong choice fewer
         ctx.g.tell(comfort(ctx.name), undefined, 'think');
       }
-    } }, picture ? h('img', { src: picture(o), alt: '' }) : o);
+    } }, picture ? h('img', { src: picture(o), alt: '' }) : face ? face(o) : o);
     return b;
   });
   ctx.stage.append(h('div', { class: `choose${wide ? ' wide-cards' : ''}` }, h('div', { class: 'prompt' }, show ?? cue, button('listen', 'لنستمع مرة أخرى', icon.sound, again)), h('div', { class: 'cards', style: `--n:${options.length}` }, cards)));

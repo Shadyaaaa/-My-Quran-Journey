@@ -133,7 +133,7 @@ export const byChar = ch => LETTERS.find(l => l.char === ch || l.base === ch);
 export const pic = name => `assets/pics/${({ rabbit: 'rabbit_face', cat_face: 'cat' })[name] ?? name}.webp`;
 
 // Short vowels. In every round the first option is the answer.
-export const HARAKAT = [
+const ALL_HARAKAT = [
   { id: 'fatha', name: 'الفتحة', sign: 'بَ', hint: 'الفتحة خطّ صغير فوق الحرف.', rounds: [['بَ', 'بِ', 'بُ'], ['سَ', 'سِ', 'سُ'], ['مَ', 'مِ', 'مُ'], ['كَ', 'كِ', 'كُ']] },
   { id: 'fatha-2', name: 'فتحات أكثر', sign: 'تَ', hint: 'الفتحة خطّ صغير فوق الحرف.', rounds: [['تَ', 'تِ', 'تُ'], ['دَ', 'دِ', 'دُ'], ['جَ', 'جِ', 'جُ'], ['شَ', 'شِ', 'شُ']] },
   { id: 'kasra', name: 'الكسرة', sign: 'بِ', hint: 'الكسرة خطّ صغير تحت الحرف.', rounds: [['بِ', 'بَ', 'بُ'], ['لِ', 'لَ', 'لُ'], ['نِ', 'نَ', 'نُ'], ['فِ', 'فَ', 'فُ']] },
@@ -147,6 +147,9 @@ export const HARAKAT = [
   { id: 'shadda', name: 'الشدّة', sign: 'بَّ', hint: 'الشدّة تجعل الحرف قويًّا، كأنّه حرفان.', rounds: [['مَدَّ', 'مَدَ', 'مَدِ'], ['رَنَّ', 'رَنَ', 'رَنِ'], ['شَمَّ', 'شَمَ', 'شَمِ'], ['حَبَّ', 'حَبَ', 'حَبُ']] },
   { id: 'tanween', name: 'التنوين', sign: 'بٌ', hint: 'التنوين نون نسمعها في آخر الكلمة ولا نكتبها.', rounds: [['بٌ', 'بٍ', 'بًا'], ['تٍ', 'تٌ', 'تًا'], ['دًا', 'دٌ', 'دٍ'], ['مٌ', 'مٍ', 'مًا']] },
 ];
+// These wait for a correct recording: a child never meets a lesson that cannot be heard.
+const WAITING = new Set(['kasra-2', 'damma-2', 'mix', 'madd-2', 'shadda', 'tanween']);
+export const HARAKAT = ALL_HARAKAT.filter(k => !WAITING.has(k.id));
 export const WORDS = [
   { id: 'words-1', name: 'كلمات قصيرة', items: [['باب', 'door'], ['بَيْت', 'house'], ['قَلَم', 'pencil']] },
   { id: 'words-2', name: 'ثلاثة حروف', items: [['قَمَر', 'crescent_moon'], ['جَمَل', 'camel'], ['مَوْز', 'banana']] },
@@ -170,12 +173,14 @@ const Q = [1, 112, 113, 114, 108, 110, 111, 106, 109, 107]; // the shortest and 
 const LONGER = Array.from({ length: 28 }, (_, i) => 105 - i); // then the rest of Juz Amma, back to An-Naba
 /** Al-Fatiha and Juz Amma in the order of the mushaf. */
 export const INDEX = [1, ...Array.from({ length: 37 }, (_, i) => 78 + i)];
+import { MATH } from './math.js';
 export const WORLDS = [
   { id: 'letters', name: 'الحروف', stops: LETTERS.map(l => ({ id: l.id, kind: 'letter' })) },
   { id: 'harakat', name: 'الحركات', stops: HARAKAT.map(h => ({ id: h.id, kind: 'haraka' })) },
   { id: 'words', name: 'الكلمات', stops: WORDS.map(w => ({ id: w.id, kind: 'words' })) },
   { id: 'quran', name: 'القرآن', stops: Q.flatMap(n => [{ id: `surah-${n}`, kind: 'surah', surah: n }, { id: `find-${n}`, kind: 'find', surah: n }]).concat(LONGER.map(n => ({ id: `surah-${n}`, kind: 'surah', surah: n }))) },
   { id: 'english', name: 'English', stops: ENGLISH.map(l => ({ id: l.id, kind: 'letter' })) },
+  { id: 'math', name: 'الرياضيات', stops: MATH },
 ];
 export const ALL_STOPS = WORLDS.flatMap(w => w.stops);
 
