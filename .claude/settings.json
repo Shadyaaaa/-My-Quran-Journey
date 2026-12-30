@@ -3,8 +3,7 @@
     "ponytail@ponytail": true,
     "egm@egm": true,
     "earshot@earshot": true,
-    "sfxwright@sfxwright": true,
-    "higgsfield@higgsfield": true
+    "sfxwright@sfxwright": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -30,12 +29,6 @@
       "source": {
         "source": "github",
         "repo": "m4bwav/sfxwright"
-      }
-    },
-    "higgsfield": {
-      "source": {
-        "source": "github",
-        "repo": "higgsfield-ai/skills"
       }
     }
   }
