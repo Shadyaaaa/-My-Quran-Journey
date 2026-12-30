@@ -1,0 +1,5 @@
+# Made on first use
+library_index.json
+__pycache__/
+vendor/venv/
+vendor/models/

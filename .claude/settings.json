@@ -1,7 +1,10 @@
 {
   "enabledPlugins": {
     "ponytail@ponytail": true,
-    "egm@egm": true
+    "egm@egm": true,
+    "earshot@earshot": true,
+    "sfxwright@sfxwright": true,
+    "example-skills@anthropic-agent-skills": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -15,6 +18,24 @@
         "source": "github",
         "repo": "google/elephant-goldfish-model",
         "ref": "v0.2.0"
+      }
+    },
+    "earshot": {
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/earshot"
+      }
+    },
+    "sfxwright": {
+      "source": {
+        "source": "github",
+        "repo": "m4bwav/sfxwright"
+      }
+    },
+    "anthropic-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills"
       }
     }
   }
