@@ -1,7 +1,8 @@
 {
   "enabledPlugins": {
     "ponytail@ponytail": true,
-    "egm@egm": true
+    "egm@egm": true,
+    "earshot@earshot": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -15,6 +16,12 @@
         "source": "github",
         "repo": "google/elephant-goldfish-model",
         "ref": "v0.2.0"
+      }
+    },
+    "earshot": {
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/earshot"
       }
     }
   }
