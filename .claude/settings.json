@@ -3,7 +3,8 @@
     "ponytail@ponytail": true,
     "egm@egm": true,
     "earshot@earshot": true,
-    "sfxwright@sfxwright": true
+    "sfxwright@sfxwright": true,
+    "example-skills@anthropic-agent-skills": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -29,6 +30,12 @@
       "source": {
         "source": "github",
         "repo": "m4bwav/sfxwright"
+      }
+    },
+    "anthropic-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills"
       }
     }
   }
